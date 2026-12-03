@@ -80,48 +80,75 @@ h1 { font-family: var(--display); font-weight: 900; font-size: clamp(52px, 10vw,
 .empty-note { font: italic 500 17px/1.4 var(--serif); color: var(--ink-2); text-align: center; padding: 40px 10px; margin: 0; }
 .legend button { all: unset; cursor: pointer; display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; border: 1px solid transparent; }
 .legend button[aria-pressed="true"] { border-color: var(--line); background: rgba(232,195,114,.08); color: var(--ink); }
-.topic { display: grid; grid-template-columns: 150px 1fr 48px; gap: 10px; align-items: center; padding: 6px 4px; font-size: 14px; }
-.topic .bar-track { height: 10px; border-radius: 5px; background: rgba(232,195,114,.06); overflow: hidden; }
-.topic .bar-fill { height: 100%; border-radius: 5px; }
-.topic .pct { text-align: right; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.topic { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: grid; grid-template-columns: 140px 1fr 44px; gap: 12px; align-items: center; padding: 7px 10px; margin: 0 -6px; border-radius: 10px; font-size: 14px; color: var(--ink-2); transition: background .2s, color .2s; }
+.topic:hover { background: rgba(232,195,114,.06); color: var(--ink); }
+.topic[aria-selected="true"] { background: rgba(232,195,114,.11); color: var(--ink); box-shadow: inset 2px 0 0 var(--gold); }
+.topic:focus-visible { outline: 2px solid var(--gold); }
+.topic .bar-track { height: 12px; border-radius: 6px; background: rgba(232,195,114,.06); overflow: hidden; }
+.topic .bar-fill { height: 100%; display: flex; border-radius: 6px; overflow: hidden; transform-origin: left; animation: grow .9s cubic-bezier(.2,.8,.2,1) both; }
+.topic .bar-fill i { display: block; height: 100%; }
+@keyframes grow { from { transform: scaleX(0); } }
+.topic .pct { text-align: right; color: var(--ink-2); font-variant-numeric: tabular-nums; font-weight: 600; }
+#topic-detail { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.td-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.td-head b { font: 700 17px var(--caps); color: var(--gold); }
+.td-head span { font-size: 12.5px; color: var(--ink-3); }
+.td-mood { display: flex; gap: 14px; font-size: 12.5px; color: var(--ink-2); margin: 6px 0 12px; }
+.td-mood span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--c); }
+.quote { display: block; text-decoration: none; color: var(--ink); padding: 10px 12px; margin-bottom: 8px; border-radius: 10px; background: rgba(255,255,255,.035); border-left: 3px solid var(--c); transition: background .2s, transform .2s; }
+.quote:hover { background: rgba(255,255,255,.07); transform: translateX(3px); }
+.quote p { margin: 0; font: 500 15.5px/1.4 var(--serif); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.quote small { display: block; margin-top: 4px; font-size: 11.5px; color: var(--ink-3); }
+.quote small i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--net); margin-right: 5px; }
 .sent-scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-3); margin: 10px 4px 0; }
 .sent-scale span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
-.story { border-left: 3px solid var(--c, var(--gold)); padding: 4px 0 4px 14px; margin: 0 4px 16px; }
-.story b { font: 700 17px/1.3 var(--caps); display: block; }
-.story p { font: 500 16px/1.4 var(--serif); color: var(--ink-2); margin: 4px 0 6px; }
-.story a { font-size: 12.5px; margin-right: 10px; }
+#storylines { counter-reset: story; display: grid; gap: 12px; }
+.story { counter-increment: story; position: relative; padding: 14px 16px 12px 52px; border-radius: 12px; background: rgba(255,255,255,.035); border: 1px solid rgba(232,195,114,.1); transition: border-color .2s, background .2s; }
+.story:hover { border-color: rgba(232,195,114,.3); background: rgba(255,255,255,.05); }
+.story::before { content: counter(story); position: absolute; left: 14px; top: 14px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 700 13px var(--caps); color: #1a1405; background: var(--c, var(--gold)); box-shadow: 0 0 14px color-mix(in srgb, var(--c, var(--gold)) 45%, transparent); }
+.story-top { display: flex; justify-content: space-between; gap: 10px; align-items: start; }
+.story b { font: 700 16px/1.3 var(--caps); display: block; }
+.story .chip { flex: none; }
+.story p { font: 500 15.5px/1.4 var(--serif); color: var(--ink-2); margin: 6px 0 10px; }
+.sources { display: flex; flex-wrap: wrap; gap: 6px; }
+.sources a { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 10px 3px 4px; border-radius: 999px; font-size: 12px; color: var(--ink-2); text-decoration: none; background: rgba(11,16,48,.7); border: 1px solid var(--line); }
+.sources a:hover { color: var(--gold); border-color: var(--gold); }
+.sources a span { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font: 700 9px var(--sans); color: #fff; background: var(--net); flex: none; }
+.sources a em { font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
 .wall-title { font: 700 28px/1.2 var(--caps); margin: 40px 0 4px; }
 .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 16px; }
 .tabs button { cursor: pointer; font: 600 13px var(--sans); color: var(--ink-2); background: rgba(11,16,48,.6); border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; }
 .tabs button[aria-selected="true"] { color: #2a1a05; background: linear-gradient(180deg, #f7dd9a, #d6a64a); border-color: transparent; }
 .tabs button span { opacity: .7; margin-left: 4px; font-weight: 500; }
-.wall { columns: 3 300px; column-gap: 18px; }
-.wcard { break-inside: avoid; margin: 0 0 18px; padding: 14px 16px 12px; border-radius: 16px; background: linear-gradient(170deg, rgba(35,42,99,.92), rgba(13,18,54,.96)); border: 1px solid var(--line);
+.wall { columns: 4 230px; column-gap: 14px; }
+.wcard { break-inside: avoid; margin: 0 0 14px; padding: 12px 13px 10px; border-radius: 14px; background: linear-gradient(170deg, rgba(35,42,99,.92), rgba(13,18,54,.96)); border: 1px solid var(--line);
   box-shadow: 0 14px 30px -18px rgba(0,0,0,.8); transform: rotate(var(--r)); transition: transform .25s, box-shadow .25s; position: relative; overflow: hidden; }
 .wcard::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--net); opacity: .75; }
 .wcard:hover { transform: rotate(0deg) translateY(-3px); box-shadow: 0 22px 40px -20px rgba(0,0,0,.9); }
-.wcard .who { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 10px; }
-.wcard .ava { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: rgba(232,195,114,.18); color: var(--gold); font: 700 15px var(--sans); border: 1px solid rgba(232,195,114,.35); }
+.wcard .who { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 8px; }
+.wcard .ava { width: 30px; height: 30px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: rgba(232,195,114,.18); color: var(--gold); font: 700 15px var(--sans); border: 1px solid rgba(232,195,114,.35); }
 .wcard .ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .wcard .who-text { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
-.wcard .who-text b { color: var(--ink); font: 600 14px var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wcard .who-text small { font-size: 12px; color: var(--ink-3); }
+.wcard .who-text b { color: var(--ink); font: 600 13px var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wcard .who-text small { font-size: 11px; color: var(--ink-3); }
 .wcard .net { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--net); margin-right: 6px; vertical-align: 1px; }
 .wcard .open { color: var(--ink-3); text-decoration: none; font-size: 16px; padding: 4px; }
 .wcard .open:hover { color: var(--gold); }
 .wcard .reply-to { margin: 10px 0 0; padding: 6px 10px; border-left: 2px solid var(--net); border-radius: 0 6px 6px 0; background: rgba(255,255,255,.04); font: 500 12px/1.4 var(--sans); color: var(--ink-3); }
-.wmedia { display: block; position: relative; margin: 12px -16px 0; background: #0a0d26; }
-.wmedia img { display: block; width: 100%; max-height: 420px; object-fit: cover; }
-.wmedia.is-video img { aspect-ratio: 4 / 5; max-height: 380px; }
-.wmedia .play { position: absolute; inset: 0; margin: auto; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; color: #fff;
+.wmedia { display: block; position: relative; margin: 10px -13px 0; background: #0a0d26; }
+.wmedia img { display: block; width: 100%; max-height: 260px; object-fit: cover; }
+.wmedia.is-video img { aspect-ratio: 4 / 5; max-height: 280px; }
+.wmedia .play { position: absolute; inset: 0; margin: auto; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #fff;
   background: rgba(10,12,35,.55); border: 1.5px solid rgba(255,255,255,.8); backdrop-filter: blur(4px); transition: transform .2s; }
 .wmedia .play svg { width: 24px; height: 24px; margin-left: 3px; }
 .wmedia:hover .play { transform: scale(1.08); }
 .wmedia::after { content: ""; position: absolute; inset: auto 0 0; height: 40%; background: linear-gradient(transparent, rgba(13,18,54,.55)); pointer-events: none; }
-.wcard p { font: 500 16.5px/1.45 var(--serif); margin: 12px 0 10px; white-space: pre-line; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden; }
-.wcard.has-media p { -webkit-line-clamp: 4; }
-.wcard .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-3); padding-top: 8px; border-top: 1px solid rgba(255,255,255,.06); }
-.wcard .stats { display: flex; gap: 12px; }
+.wcard p { font: 500 15px/1.42 var(--serif); margin: 10px 0 8px; white-space: pre-line; overflow-wrap: anywhere; }
+.wcard .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11.5px; color: var(--ink-3); padding-top: 8px; border-top: 1px solid rgba(255,255,255,.06); }
+.wcard .stats { display: flex; gap: 10px; }
+.wall-more { display: flex; justify-content: center; margin: 6px 0 0; }
+.wall-more button { cursor: pointer; font: 700 13px var(--caps); letter-spacing: .05em; color: var(--gold); background: rgba(11,16,48,.6); border: 1px solid var(--gold); border-radius: 999px; padding: 11px 22px; transition: background .2s; }
+.wall-more button:hover { background: rgba(232,195,114,.12); }
 .wcard .tr { all: unset; cursor: pointer; display: inline-block; margin: -4px 0 10px; font: 600 12px var(--sans); color: var(--gold); border-bottom: 1px dotted currentColor; }
 .wcard .tr-stage { display: grid; overflow: hidden; }
 .wcard .tr-stage > p { grid-area: 1 / 1; transition: transform .45s cubic-bezier(.2,.8,.2,1), opacity .35s; }
@@ -219,6 +246,12 @@ dialog#episode-dialog::backdrop { background: rgba(3,4,15,.78); backdrop-filter:
 .ep-sheet .talk li { border-bottom-color: rgba(90,60,20,.25); }
 .ep-sheet .talk .name { color: var(--parchment-ink); }
 .ep-sheet a { color: var(--wax); }
+.ep-sheet .story { background: rgba(255,250,235,.5); border-color: rgba(90,60,20,.25); }
+.ep-sheet .story b { color: var(--parchment-ink); }
+.ep-sheet .story p { color: var(--parchment-ink-2); }
+.ep-sheet .sources a { background: rgba(255,250,235,.7); border-color: rgba(90,60,20,.3); }
+.ep-sheet .sources a em { color: var(--parchment-ink); }
+.ep-sheet .sources a:hover { border-color: var(--wax); }
 
 @media (max-width: 860px) {
   .social-grid, .ep-charts, .reviews { grid-template-columns: 1fr; }
@@ -305,14 +338,16 @@ details.table td, details.table th { padding: 3px 14px 3px 0; text-align: left; 
 .letter .meta b { font: 700 14px/1.1 var(--caps); letter-spacing: .06em; color: var(--parchment-ink); }
 .letter .meta span { font: italic 500 14px/1.1 var(--serif); }
 .letter.open { background: linear-gradient(160deg, #f6ead0, var(--parchment)); }
-.letter.open::before, .letter.open .seal { display: none; }
-.letter .inside { display: none; padding: 14px 16px; height: 100%; flex-direction: column; justify-content: space-between; }
-.letter.open .inside { display: flex; }
-.inside .score { font: 700 40px/1 var(--caps); color: var(--wax); }
+.letter.open { cursor: pointer; box-shadow: 0 18px 30px -18px rgba(0,0,0,.9), 0 0 0 1px rgba(232,195,114,.6), 0 0 28px rgba(232,195,114,.25); }
+.letter.open:hover .read { color: var(--wax); }
+.inside .sub2 { font: 600 11.5px var(--sans); color: var(--parchment-ink-2); }
 .inside small { font-size: 11.5px; color: var(--parchment-ink-2); }
 
 /* map */
-.map-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 22px; align-items: stretch; }
+.map-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 22px; align-items: start; }
+.ledger { display: flex; flex-direction: column; min-height: 0; }
+.ledger #ledger-places { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin-bottom: 0; padding-right: 6px; scrollbar-width: thin; scrollbar-color: rgba(90,60,20,.45) transparent;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); padding-bottom: 20px; }
 .parchment { position: relative; border-radius: 10px; color: var(--parchment-ink); background:
    radial-gradient(130% 90% at 30% 20%, #f4e6c4 0%, var(--parchment) 45%, #d4bb85 100%);
   box-shadow: 0 30px 60px -30px rgba(0,0,0,.9), inset 0 0 60px rgba(110,70,20,.35), inset 0 0 0 1px rgba(90,60,20,.3); overflow: hidden; }
@@ -365,33 +400,101 @@ body { background: transparent; }
 .talk .c { font: 600 14px var(--sans); color: var(--ink-2); }
 
 /* whispers */
-.whispers { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
-.whisper { position: relative; padding: 18px 20px 16px; border-radius: 4px; color: var(--parchment-ink); background: linear-gradient(170deg, #f3e5c3, var(--parchment-2)); box-shadow: 0 14px 24px -16px rgba(0,0,0,.9); transform: rotate(var(--r)); }
-.whisper q { font: italic 500 21px/1.25 var(--serif); quotes: "“" "”"; }
+.oracle { display: flex; align-items: center; gap: 14px; max-width: 720px; margin: 0 0 18px; padding: 16px 22px; border-radius: 999px; text-decoration: none; color: var(--ink);
+  background: linear-gradient(180deg, rgba(35,42,99,.9), rgba(13,18,54,.95)); border: 1px solid rgba(232,195,114,.35); box-shadow: 0 0 0 6px rgba(232,195,114,.05), 0 20px 50px -24px rgba(232,195,114,.45); }
+.oracle svg { width: 22px; height: 22px; color: var(--gold); flex: none; }
+.oracle .typed { font: 500 clamp(19px, 2.4vw, 24px)/1.2 var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.oracle .caret { width: 2px; height: 1.3em; background: var(--gold); animation: caret 1s steps(1) infinite; flex: none; margin-left: -10px; }
+@keyframes caret { 50% { opacity: 0; } }
+.oracle .oracle-pct { margin-left: auto; font: 700 18px var(--serif); color: var(--gold); white-space: nowrap; opacity: 0; transform: translateY(6px); transition: opacity .4s, transform .4s; }
+.oracle .oracle-pct.on { opacity: 1; transform: none; }
+.whisper-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
+.whisper-filters button { cursor: pointer; font: 600 12.5px var(--sans); color: var(--ink-2); background: rgba(11,16,48,.6); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; }
+.whisper-filters button[aria-pressed="true"] { color: #2a1a05; background: linear-gradient(180deg, #f7dd9a, #d6a64a); border-color: transparent; }
+.whispers { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+.whisper { position: relative; display: flex; flex-direction: column; padding: 16px 18px 14px; border-radius: 4px; color: var(--parchment-ink); text-decoration: none; background: linear-gradient(170deg, #f3e5c3, var(--parchment-2)); box-shadow: 0 14px 24px -16px rgba(0,0,0,.9);
+  transform: rotate(var(--r)); transition: transform .3s cubic-bezier(.2,.8,.2,1), box-shadow .3s; opacity: 0; animation: rise .7s cubic-bezier(.2,.8,.2,1) forwards; animation-delay: var(--d); }
+@keyframes rise { from { opacity: 0; transform: translateY(24px) rotate(var(--r)); } to { opacity: 1; transform: rotate(var(--r)); } }
+.whisper:hover { transform: rotate(0deg) translateY(-5px) scale(1.02); box-shadow: 0 22px 34px -18px rgba(0,0,0,.95), 0 0 0 1px rgba(142,28,28,.3); }
+.whisper.lit { box-shadow: 0 0 0 2px var(--gold), 0 0 30px rgba(232,195,114,.5); }
+.whisper .rank { position: absolute; top: 10px; right: 12px; font: 700 12px var(--caps); color: var(--parchment-ink-2); opacity: .7; }
+.whisper q { font: italic 500 20px/1.25 var(--serif); quotes: "“" "”"; padding-right: 22px; }
 .whisper .whisper-term { display: block; margin-top: 6px; font: 500 12px var(--sans); color: var(--parchment-ink-2); }
 .whisper .whisper-pct { display: inline-block; margin-top: 10px; font: 700 22px/1 var(--serif); color: var(--wax); font-variant-numeric: tabular-nums; }
 .whisper .whisper-tag { display: inline-block; margin-left: 10px; padding: 3px 7px; border: 1px solid currentColor; border-radius: 3px; vertical-align: 3px; font: 700 10px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--wax); }
+.whisper .ink { margin-top: auto; padding-top: 10px; }
+.whisper .ink i { display: block; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--wax-2), var(--wax)); width: 0; transition: width 1.2s cubic-bezier(.2,.8,.2,1) .2s; }
+.whisper .go { margin-top: 8px; font: 600 11.5px var(--sans); color: var(--wax); opacity: 0; transition: opacity .2s; }
+.whisper:hover .go, .whisper:focus-visible .go { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .whisper { opacity: 1; animation: none; } .oracle .caret { animation: none; } }
 
 /* footer */
 footer { margin-top: 90px; padding: 56px 0 40px; border-top: 1px solid var(--line); background: linear-gradient(180deg, transparent, rgba(11,16,48,.6)); font-size: 14px; color: var(--ink-2); }
 .foot-title { margin: 0 0 22px; }
-.foot { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; }
-.foot h3 { font: 700 18px var(--caps); color: var(--ink); margin: 0 0 12px; }
+.foot-title { margin: 0 0 22px; }
+.faq { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; align-items: start; }
+.faq > div { border-top: 1px solid var(--line); }
 .faq details { border-bottom: 1px solid var(--line); }
-.faq details:first-child { border-top: 1px solid var(--line); }
 .faq summary { cursor: pointer; list-style: none; padding: 15px 30px 15px 0; position: relative; font: 600 17px/1.35 var(--serif); color: var(--ink); }
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary::after { content: "+"; position: absolute; right: 4px; top: 12px; font: 400 22px var(--sans); color: var(--gold); transition: transform .2s; }
 .faq details[open] summary::after { transform: rotate(45deg); }
 .faq summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .faq details p { margin: 0 0 16px; line-height: 1.6; max-width: 62ch; }
-.actor-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.actor-list li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
-.actor-list a { text-decoration: none; color: var(--ink); min-width: 0; }
-.actor-list a b { display: block; font-weight: 600; }
-.actor-list a code { display: block; font: 11.5px ui-monospace, Menlo, monospace; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.actor-list a:hover b { color: var(--gold); }
-.actor-list span { color: var(--ink-2); }
+.usage-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin: 56px 0 18px; }
+.usage-title { font: 700 clamp(24px, 3vw, 32px)/1.15 var(--caps); color: var(--ink); margin: 0 0 6px; }
+.usage-sub { margin: 0; max-width: 44ch; font: 500 17px/1.45 var(--serif); color: var(--ink-2); }
+.usage-total { display: flex; gap: 26px; align-items: flex-end; flex-wrap: wrap; text-align: right; }
+.usage-total div { display: flex; align-items: baseline; gap: 8px; }
+.usage-total b { font: 700 clamp(36px, 5vw, 56px)/1 var(--caps); color: var(--gold); text-shadow: 0 0 22px rgba(232,195,114,.35); }
+.usage-total span { font-size: 15px; color: var(--ink-2); }
+.usage-total small { flex-basis: 100%; font-size: 12.5px; color: var(--ink-3); }
+.actor-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.acard { display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 14px; border-radius: 14px; text-decoration: none; color: var(--ink); background: linear-gradient(170deg, rgba(35,42,99,.6), rgba(13,18,54,.8)); border: 1px solid var(--line); transition: border-color .2s, transform .2s; }
+.acard:hover { border-color: rgba(232,195,114,.5); transform: translateY(-2px); }
+.acard .top { display: grid; grid-template-columns: 38px 1fr auto; gap: 10px; align-items: center; }
+.acard .ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font: 700 14px var(--sans); color: #fff; background: var(--c); }
+.acard .nm { min-width: 0; }
+.acard .nm b { display: block; font: 600 15px var(--sans); }
+.acard .nm code { display: block; font: 11px ui-monospace, Menlo, monospace; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acard .arrow { color: var(--ink-3); }
+.acard p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--ink-2); flex: 1; }
+.acard .use { display: flex; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.07); font-size: 12px; color: var(--ink-3); }
+.acard .use b { font: 700 20px var(--caps); color: var(--ink); margin-right: 5px; }
+.acard .use .usd { color: var(--gold); font-weight: 600; font-size: 13px; align-self: flex-end; }
+/* share + prompts */
+.spellbook { position: relative; padding: 90px 0 30px; text-align: center; overflow: hidden; }
+.spellbook::before { content: ""; position: absolute; left: 50%; top: 0; width: min(900px, 90%); height: 1px; transform: translateX(-50%); background: linear-gradient(90deg, transparent, var(--gold), transparent); box-shadow: 0 0 24px 2px rgba(232,195,114,.5); }
+.spell-title { font: 900 clamp(34px, 6vw, 72px)/1.05 var(--display); max-width: 15ch; margin: 0 auto 28px; background: linear-gradient(180deg, #fff6d8 0%, #f2d28a 45%, #c99437 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 16px rgba(232,195,114,.35)); }
+.spell-ctas { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+.btn-magic, .btn-ghost { display: inline-flex; align-items: center; padding: 14px 24px; border-radius: 12px; font: 700 15px var(--caps); letter-spacing: .03em; text-decoration: none; }
+.btn-magic { color: #1a1405; background: linear-gradient(180deg, #f7dd9a, #d6a64a); box-shadow: 0 10px 30px -10px rgba(232,195,114,.7); }
+.btn-magic:hover { filter: brightness(1.08); }
+.btn-ghost { color: var(--gold); border: 1px solid var(--gold); }
+.btn-ghost:hover { background: rgba(232,195,114,.1); }
+.share-row { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; font-size: 14px; color: var(--ink-2); }
+.share-row span { margin-right: 4px; }
+.share-row button { cursor: pointer; font: 600 14px var(--sans); color: var(--ink); background: transparent; border: 1px solid rgba(232,195,114,.45); border-radius: 999px; padding: 9px 16px; transition: background .2s, border-color .2s; }
+.share-row button:hover { background: rgba(232,195,114,.1); border-color: var(--gold); }
+.spell-h3 { font: 700 24px var(--caps); margin: 70px 0 6px; text-align: left; }
+.spell-sub { margin: 0 0 18px; text-align: left; color: var(--ink-2); }
+.spells { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; text-align: left; }
+.spell { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 14px; background: linear-gradient(170deg, rgba(35,42,99,.6), rgba(13,18,54,.8)); border: 1px solid var(--line); }
+.spell h4 { margin: 0; font: 700 19px var(--caps); }
+.spell > p { margin: 0; font: 500 16px/1.4 var(--serif); color: var(--ink-2); }
+.spell blockquote { position: relative; margin: 0; padding: 12px 14px; border-radius: 10px; background: rgba(6,9,23,.6); font-size: 13.5px; line-height: 1.5; color: var(--ink-2); max-height: 4.6em; overflow: hidden; transition: max-height .4s; }
+.spell blockquote::after { content: ""; position: absolute; inset: auto 0 0; height: 2.2em; background: linear-gradient(transparent, rgba(8,11,30,.95)); transition: opacity .3s; }
+.spell.open blockquote { max-height: 30em; }
+.spell.open blockquote::after { opacity: 0; }
+.spell .row { display: flex; align-items: center; gap: 14px; margin-top: auto; }
+.spell .row button { cursor: pointer; font: 600 13.5px var(--sans); border-radius: 10px; padding: 10px 14px; }
+.spell .copy { color: var(--ink); background: transparent; border: 1px solid rgba(232,195,114,.5); }
+.spell .copy:hover { border-color: var(--gold); color: var(--gold); }
+.spell .view { color: var(--gold); background: none; border: 0; text-decoration: underline dotted; text-underline-offset: 4px; padding: 0 !important; }
+.foot-end { padding: 30px 0 40px; font-size: 14px; color: var(--ink-2); }
+.toast { position: fixed; left: 50%; bottom: 24px; z-index: 80; transform: translate(-50%, 30px); opacity: 0; pointer-events: none; padding: 12px 18px; border-radius: 12px; font-size: 14px; color: var(--ink); background: rgba(11,16,48,.96); border: 1px solid var(--gold); box-shadow: 0 16px 40px -10px rgba(0,0,0,.8); transition: opacity .25s, transform .25s; max-width: calc(100% - 32px); }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 860px) { .faq, .spells { grid-template-columns: 1fr; } .faq > div + div { border-top: 0; } .usage-total { text-align: left; } }
 .cta { display: inline-block; margin-top: 16px; padding: 12px 18px; border-radius: 10px; border: 1px solid var(--gold); color: var(--gold); text-decoration: none; font: 700 14px var(--caps); letter-spacing: .04em; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .foot-links .cta { margin-top: 0; }
@@ -416,6 +519,7 @@ footer { margin-top: 90px; padding: 56px 0 40px; border-top: 1px solid var(--lin
 @media (max-width: 760px) { .actor-list li { grid-template-columns: 1fr; gap: 2px; } .byline { padding: 24px; } .byline h3 { font-size: 24px; } .foot-bottom { flex-direction: column; align-items: flex-start; } }
 
 @media (max-width: 860px) {
+  .ledger #ledger-places { max-height: 420px; }
   .letters { grid-template-columns: repeat(2, 1fr); }
   .map-grid, .cup-grid, .foot { grid-template-columns: 1fr; }
   .numbers { grid-template-columns: 1fr 1fr; }
@@ -555,8 +659,9 @@ footer { margin-top: 90px; padding: 56px 0 40px; border-top: 1px solid var(--lin
       <div class="social-grid">
         <div class="panel">
           <h3 class="panel-title">What they talk about</h3>
-          <p class="panel-sub">Share of posts by topic. Colour shows how warm the posts are.</p>
-          <div id="topics"></div>
+          <p class="panel-sub">Share of posts by topic, split by how warm they are. Pick a topic to read what people say.</p>
+          <div id="topics" role="tablist" aria-label="Topics"></div>
+          <div id="topic-detail" aria-live="polite"></div>
         </div>
         <div class="panel">
           <h3 class="panel-title">This week’s storylines</h3>
@@ -568,6 +673,7 @@ footer { margin-top: 90px; padding: 56px 0 40px; border-top: 1px solid var(--lin
       <p class="panel-sub">The most-engaged posts of the last 7 days, network by network.</p>
       <div class="tabs" id="wall-tabs" role="tablist"></div>
       <div class="wall" id="wall"></div>
+      <div class="wall-more" id="wall-more"></div>
     </div>
   </section>
   <section class="block" id="cup">
@@ -603,6 +709,12 @@ footer { margin-top: 90px; padding: 56px 0 40px; border-top: 1px solid var(--lin
         <p class="lede">The searches rising fastest next to the series, and by how much.</p>
         <div class="source">Google Trends rising queries over the last three months · growth compares each search with its own earlier level · “Breakout” marks growth above 5,000% · questions about the actors’ private lives and looks are left out</div>
       </div></div>
+      <a class="oracle" id="oracle" href="#" target="_blank" rel="noopener" aria-label="Rising searches, shown one by one">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span class="typed" id="typed"></span><span class="caret" aria-hidden="true"></span>
+        <span class="oracle-pct num" id="oracle-pct"></span>
+      </a>
+      <div class="whisper-filters" id="whisper-filters" role="group" aria-label="Rising next to"></div>
       <div class="whispers" id="whisper-list"></div>
     </div>
   </section>
@@ -664,45 +776,62 @@ footer { margin-top: 90px; padding: 56px 0 40px; border-top: 1px solid var(--lin
 <footer id="how">
   <div class="wrap">
     <h2 class="foot-title">How it works</h2>
-    <div class="foot">
-      <div class="faq">
+    <div class="faq">
+      <div>
         <details><summary>What is this?</summary><p>A live tracker of how HBO’s <em>Harry Potter and the Philosopher’s Stone</em> lands with the public, episode by episode: what people search for, what they post, how critics and viewers rate each episode, and whether fans travel to the places it was filmed.</p></details>
         <details><summary>Where does the data come from?</summary><p>Public sources only: Google Trends, seven social networks, IMDb, Rotten Tomatoes, Google News and Google Maps. Each is collected by an Apify Actor from the list below, and one orchestrator Actor runs them all and builds this page.</p></details>
-        <details><summary>How often does it update?</summary><p>Social posts every hour. For 12 hours after each episode airs, every 15 minutes, with X and Threads read through Apify server Actors that answer in seconds. Search interest, ratings, reviews and news update every morning, and Google Maps places weekly on Mondays. The page checks for new data by itself, so there is no need to reload. An episode’s letter opens the day after it airs, and its ratings, reviews and articles are tracked for four weeks.</p></details>
+        <details><summary>How often does it update?</summary><p>Social posts every hour. For 12 hours after each episode airs, every 15 minutes, with X and Threads read through Apify server Actors that answer in seconds. Search interest, ratings, reviews and news update every morning, and Google Maps places weekly on Mondays and two days after each episode, when new filming locations are looked up in the press. The page checks for new data by itself, so there is no need to reload. An episode’s letter opens the day after it airs. It collects posts until the next episode airs and is then sealed; its ratings, reviews and articles keep updating for four weeks.</p></details>
         <details><summary>How do you know how people feel?</summary><p>An LLM (Claude Haiku 5.5 through OpenRouter on Apify) reads up to 150 posts per network a day. For each it decides whether the post is about the series, how the writer feels (from −1 to +1), the main topic, and which characters the writer likes or dislikes. Posts that are only about the films, books or theme parks are left out.</p></details>
         <details><summary>How is the House Cup counted?</summary><p>A house earns one point for every post that likes one of its characters, Harry for Gryffindor, Draco for Slytherin and so on. Dislikes are shown but not subtracted. Each episode gets its own cup inside its letter.</p></details>
+      </div>
+      <div>
+        <details><summary>What does it cost to run?</summary><p>Every Actor run, server Actor request and LLM call is counted and priced as it happens; the totals are on the cards below and update with the page. Outside episode days the whole tracker costs a few dollars a day, on Apify’s pay-as-you-go pricing.</p></details>
         <details><summary>What are the whispers?</summary><p>Searches that Google Trends reports as rising fastest next to the series, with their growth over the last three months. Searches about the actors’ private lives or looks are left out. Several of the actors are children.</p></details>
         <details><summary>Why do some places on the map have no reviews?</summary><p>Google Maps doesn’t rate towns or streets, so places like Lustleigh or Borough High Street show no rating. The popups show only reviews that mention Harry Potter, so a place whose newest reviews are about something else says so.</p></details>
         <details><summary>Is this official?</summary><p>No. It is an independent data project by Apify and is not affiliated with or endorsed by Warner Bros., HBO, J.K. Rowling or the rights holders.</p></details>
         <details><summary>Can I build something like this?</summary><p>Yes. The code is open on GitHub and every Actor above runs on Apify’s free plan. Swap the keywords in one config file and it tracks a different show, launch or brand.</p></details>
       </div>
-      <div>
-        <h3>Built with Apify Actors</h3>
-        <ul class="actor-list">
-          <li><a href="https://apify.com/apify/google-trends-scraper?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>Google Trends</b><code>apify/google-trends-scraper</code></a><span>Search interest, rising searches and Google Shopping searches</span></li>
-          <li><a href="https://apify.com/topapi/facebook-search-posts-scraper?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>Facebook</b><code>topapi/facebook-search-posts-scraper</code></a><span>Posts about the series</span></li>
-          <li><a href="https://apify.com/apify/facebook-posts-scraper?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>Facebook pages</b><code>apify/facebook-posts-scraper</code></a><span>HBO’s own posts about the series</span></li>
-          <li><a href="https://apify.com/apify/facebook-comments-scraper?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>Facebook comments</b><code>apify/facebook-comments-scraper</code></a><span>Fans’ comments under HBO’s posts</span></li>
-          <li><a href="https://apify.com/apify/instagram-hashtag-scraper?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>Instagram</b><code>apify/instagram-hashtag-scraper</code></a><span>Posts under the series’ hashtags</span></li>
-          <li><a href="https://apify.com/clockworks/tiktok-scraper?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>TikTok</b><code>clockworks/tiktok-scraper</code></a><span>Videos under the series’ hashtags</span></li>
-          <li><a href="https://apify.com/apidojo/x-api?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>X</b><code>apidojo/x-api</code></a><span>Posts about the series, through a server Actor that answers in seconds</span></li>
-          <li><a href="https://apify.com/streamers/youtube-scraper?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>YouTube</b><code>streamers/youtube-scraper</code></a><span>New videos about the series</span></li>
-          <li><a href="https://apify.com/lergassy/threads-scraper?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>Threads</b><code>lergassy/threads-scraper</code></a><span>Posts about the series, through its server Actor</span></li>
-          <li><a href="https://apify.com/apify/reddit-scraper?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>Reddit</b><code>apify/reddit-scraper</code></a><span>r/HarryPotteronHBO and HBO posts in r/harrypotter</span></li>
-          <li><a href="https://apify.com/logiover/imdb-scraper?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>IMDb</b><code>logiover/imdb-scraper</code></a><span>Episode ratings and user reviews</span></li>
-          <li><a href="https://apify.com/omkar-cloud/rotten-tomatoes-movie-scraper?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>Rotten Tomatoes</b><code>omkar-cloud/rotten-tomatoes-movie-scraper</code></a><span>Tomatometer and critic reviews</span></li>
-          <li><a href="https://apify.com/lhotanova/google-news-scraper?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>Google News</b><code>lhotanova/google-news-scraper</code></a><span>Review articles and filming-location news</span></li>
-          <li><a href="https://apify.com/apify/website-content-crawler?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>Website Content Crawler</b><code>apify/website-content-crawler</code></a><span>The text of each article, for its summary</span></li>
-          <li><a href="https://apify.com/compass/crawler-google-places?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>Google Maps</b><code>compass/crawler-google-places</code></a><span>Ratings and reviews of the filming locations</span></li>
-          <li><a href="https://apify.com/apify/openrouter?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>OpenRouter</b><code>apify/openrouter</code></a><span>The LLM that reads posts, reviews and articles</span></li>
-        </ul>
-        <div class="foot-links">
-          <a class="cta" href="https://github.com/danielarypl/hp-episode-pulse" target="_blank" rel="noopener">See the code on GitHub</a>
-          <a class="cta solid" href="https://console.apify.com/sign-up?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener">Try Apify for free</a>
-        </div>
-        <p id="updated"></p>
-      </div>
     </div>
+
+    <div class="usage-head">
+      <div>
+        <h3 class="usage-title">Built with Apify Actors</h3>
+        <p class="usage-sub">Each card is one Actor this page runs on, with the requests it has answered for the page and what they cost.</p>
+      </div>
+      <div class="usage-total" id="usage-total" hidden><div><b class="num" id="usage-req">–</b><span>requests</span></div><div><b class="num" id="usage-usd">–</b><span>spent</span></div><small id="usage-since"></small></div>
+    </div>
+    <div class="actor-cards" id="actor-cards"></div>
+    <div class="foot-links">
+      <a class="cta" href="https://github.com/danielarypl/hp-episode-pulse" target="_blank" rel="noopener">See the code on GitHub</a>
+      <a class="cta solid" href="https://console.apify.com/sign-up?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener">Try Apify for free</a>
+    </div>
+    <p id="updated"></p>
+  </div>
+</footer>
+
+<section class="spellbook" id="share">
+  <div class="wrap">
+    <h2 class="spell-title">Equip your AI agent with proper tools from Apify</h2>
+    <div class="spell-ctas">
+      <a class="btn-magic" href="https://console.apify.com/sign-up?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener">Build your own live tracker</a>
+      <a class="btn-ghost" href="https://mcp.apify.com/?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener">Connect the Apify MCP server</a>
+    </div>
+    <div class="share-row" role="group" aria-label="Share this page">
+      <span>Share the pulse</span>
+      <button type="button" data-share="x" aria-label="Share on X">X</button>
+      <button type="button" data-share="linkedin">LinkedIn</button>
+      <button type="button" data-share="reddit">Reddit</button>
+      <button type="button" data-share="facebook">Facebook</button>
+      <button type="button" data-share="instagram">Instagram</button>
+    </div>
+    <h3 class="spell-h3">Three spells to hand over</h3>
+    <p class="spell-sub">Paste one into Claude or ChatGPT with the Apify MCP server connected. <a href="https://mcp.apify.com/?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener">First time? Set it up at mcp.apify.com</a></p>
+    <div class="spells" id="spells"></div>
+  </div>
+</section>
+
+<div class="foot-end">
+  <div class="wrap">
     <div class="byline">
       <div><h3>Built by Daniela Ryplová</h3><p>Follow for more Apify builds and data experiments.</p></div>
       <div class="byline-links">
@@ -713,12 +842,13 @@ footer { margin-top: 90px; padding: 56px 0 40px; border-top: 1px solid var(--lin
     <div class="foot-bottom">
       <div>
         <p>An unofficial, independent data project. Not affiliated with or endorsed by Warner Bros., HBO, J.K. Rowling or the rights holders. Names are used only to describe what is measured. All illustrations are original.</p>
-        <p>Posts on the wall are public and link to their originals. To have one removed, write to <a href="mailto:hello@apify.com">hello@apify.com</a>.</p>
+        <p>Posts on the wall are public and link to their originals. To have one removed, write to <a href="mailto:hello@apify.com">hello@apify.com</a>. More in Apify’s <a href="https://apify.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</p>
       </div>
       <a class="foot-logo" href="https://apify.com/?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" aria-label="Apify"><img src="apify-logo-white.svg" alt="Apify"></a>
     </div>
   </div>
-</footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 /* Author links for the footer card. A button shows only when its URL is set. */
@@ -799,10 +929,38 @@ let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 214748364
     d.className = "candle";
     d.style.left = (rnd() * 96 + 2) + "%";
     d.style.top = (rnd() * 34 + 6) + "%";
+    d.dataset.left = d.style.left;
     const s = narrow ? .4 + rnd() * .3 : .55 + rnd() * .6; d.style.transform = `scale(${s})`; d.style.opacity = narrow ? .45 : (.55 + s * .4).toFixed(2);
     d.style.animationDelay = (-rnd() * 6).toFixed(2) + "s"; d.style.animationDuration = (5 + rnd() * 3).toFixed(2) + "s";
     c.appendChild(d);
   }
+  // Candles keep their places but step aside from the logo, the countdown and every line of text.
+  const placeCandles = () => {
+    const hero = $(".hero").getBoundingClientRect();
+    const boxes = [];
+    document.querySelectorAll("nav img, #countdown, #spark").forEach(e => boxes.push(e.getBoundingClientRect()));
+    document.querySelectorAll(".hero-copy .eyebrow, .hero-copy h1, .hero-copy .question, #verdict, #verdict-sub, .hero-links a").forEach(e => {
+      const r = document.createRange(); r.selectNodeContents(e); boxes.push(...r.getClientRects());
+    });
+    const pad = 14, hits = (a, b) => a.left < b.right + pad && a.right > b.left - pad && a.top < b.bottom + pad && a.bottom > b.top - pad;
+    c.querySelectorAll(".candle").forEach(d => {
+      d.style.left = d.dataset.left; d.style.visibility = "";
+      const r0 = d.getBoundingClientRect();
+      const box = {left: r0.left, right: r0.right, top: r0.top - 22, bottom: r0.bottom + 14}; // flame above, bob below
+      const blocking = boxes.filter(b => hits(box, b));
+      if (!blocking.length) return;
+      // Try the nearest free spot to the left or right of what it overlaps.
+      const w = r0.width, tries = [];
+      blocking.forEach(b => { tries.push(b.left - pad - w - 4, b.right + pad + 4); });
+      tries.sort((a, b) => Math.abs(a - r0.left) - Math.abs(b - r0.left));
+      const x = tries.find(x => x > hero.left + 8 && x + w < hero.right - 8 && !boxes.some(b => hits({...box, left: x, right: x + w}, b)));
+      if (x == null) d.style.visibility = "hidden";
+      else d.style.left = ((x - hero.left) / hero.width * 100).toFixed(2) + "%";
+    });
+  };
+  document.fonts.ready.then(placeCandles);
+  addEventListener("resize", () => { clearTimeout(placeCandles.t); placeCandles.t = setTimeout(placeCandles, 150); });
+  setTimeout(placeCandles, 1500); // after the verdict line is filled in
 })();
 
 /* ---------- line chart (pulse, books, episode ratings, sentiment) ---------- */
@@ -1080,10 +1238,57 @@ function renderHero(d) {
 }
 const addDaysIso = (iso, n) => new Date(day(iso).getTime() + n * 864e5).toISOString().slice(0, 10);
 
+/* Whispers: a search bar types the rising searches one after another, and the slips below light up as it does.
+   Each slip opens the search on Google Trends; chips filter by the term it rose next to. */
+const trendsUrl = q => `https://trends.google.com/trends/explore?date=today%203-m&q=${encodeURIComponent(q)}`;
+let whisperTimer = null;
 function renderWhispers(rising) {
-  $("#whisper-list").innerHTML = rising.slice(0, 12).map((r, i) => `<div class="whisper" style="--r:${((i * 53) % 5 - 2) * .7}deg">
-    <q>${esc(r.query)}</q><br><span class="whisper-pct num">+${r.growthPct.toLocaleString("en")}%</span>${r.breakout ? `<b class="whisper-tag">Breakout</b>` : ""}<small class="whisper-term">next to “${esc(r.term)}”</small></div>`).join("")
-    || `<p class="empty-note">No rising searches yet.</p>`;
+  const list = rising.slice(0, 15);
+  if (!list.length) { $("#whisper-list").innerHTML = `<p class="empty-note">No rising searches yet.</p>`; $("#oracle").hidden = true; return; }
+  const terms = [...new Set(list.map(r => r.term))];
+  if (!["all", ...terms].includes(UI.whisper)) UI.whisper = "all";
+  const maxLog = Math.log10(Math.max(...list.map(r => r.growthPct)) + 1);
+  const draw = () => {
+    $("#whisper-filters").innerHTML = terms.length > 1 ? ["all", ...terms].map(t => `<button type="button" aria-pressed="${t === UI.whisper}" data-t="${esc(t)}">${t === "all" ? "Everything" : "Next to “" + esc(t) + "”"}</button>`).join("") : "";
+    $("#whisper-filters").querySelectorAll("button").forEach(b => b.onclick = () => { UI.whisper = b.dataset.t; draw(); });
+    const shown = list.filter(r => UI.whisper === "all" || r.term === UI.whisper);
+    $("#whisper-list").innerHTML = shown.map((r, i) => `<a class="whisper" href="${trendsUrl(r.query)}" target="_blank" rel="noopener" data-q="${esc(r.query)}" style="--r:${((i * 53) % 5 - 2) * .7}deg;--d:${i * 70}ms">
+      <span class="rank">${list.indexOf(r) + 1}</span>
+      <q>${esc(r.query)}</q><span><span class="whisper-pct num">+${r.growthPct.toLocaleString("en")}%</span>${r.breakout ? `<b class="whisper-tag">Breakout</b>` : ""}</span>
+      <small class="whisper-term">next to “${esc(r.term)}”</small>
+      <span class="ink"><i data-w="${(Math.log10(r.growthPct + 1) / maxLog * 100).toFixed(0)}"></i></span><span class="go">Explore on Google Trends ↗</span></a>`).join("");
+    requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll(".whisper .ink i").forEach(i => { i.style.width = i.dataset.w + "%"; })));
+  };
+  draw();
+  // The search bar
+  clearTimeout(whisperTimer);
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let n = 0;
+  const show = (r, text) => { $("#typed").textContent = text; $("#oracle").href = trendsUrl(r.query); };
+  const next = () => {
+    const pool = list.filter(r => UI.whisper === "all" || r.term === UI.whisper);
+    const r = pool[n++ % pool.length], pctEl = $("#oracle-pct");
+    pctEl.classList.remove("on");
+    document.querySelectorAll(".whisper.lit").forEach(w => w.classList.remove("lit"));
+    if (calm) { show(r, r.query); pctEl.textContent = "+" + r.growthPct.toLocaleString("en") + "%"; pctEl.classList.add("on"); whisperTimer = setTimeout(next, 4000); return; }
+    let k = 0;
+    const type = () => {
+      show(r, r.query.slice(0, ++k));
+      if (k < r.query.length) { whisperTimer = setTimeout(type, 45 + Math.random() * 60); return; }
+      pctEl.textContent = "+" + r.growthPct.toLocaleString("en") + "%" + (r.breakout ? " · Breakout" : "");
+      pctEl.classList.add("on");
+      [...document.querySelectorAll(".whisper")].find(w => w.dataset.q === r.query)?.classList.add("lit");
+      whisperTimer = setTimeout(erase, 2600);
+    };
+    const erase = () => {
+      pctEl.classList.remove("on");
+      document.querySelectorAll(".whisper.lit").forEach(w => w.classList.remove("lit"));
+      if (k > 0) { show(r, r.query.slice(0, --k)); whisperTimer = setTimeout(erase, 18); return; }
+      whisperTimer = setTimeout(next, 300);
+    };
+    type();
+  };
+  next();
 }
 
 function renderBooks(d) {
@@ -1102,10 +1307,10 @@ function renderLetters(episodes) {
   $("#letters").innerHTML = episodes.map((e, i) => {
     const r = ((i * 37) % 7 - 3) * .6;
     const when = e.released ? `opens ${dfmt(e.opensOn)}` : `airs ${dfmt(e.releaseDate)}`;
-    const imdb = e.ratings.at?.(-1)?.imdbRating;
+    const imdb = e.ratings.at?.(-1)?.imdbRating, rt = e.ratings.at?.(-1)?.tomatometer;
     return `<article class="letter${e.open ? " open" : ""}" style="--r:${r}deg" aria-label="Episode ${e.number}" ${e.open ? `tabindex="0" role="button" data-ep="${e.number}"` : ""}>
       <div class="seal">${ROMAN[e.number - 1]}</div><div class="meta"><b>Episode ${ROMAN[e.number - 1]}</b><span>${when}</span></div>
-      <div class="inside"><small>Episode ${e.number}</small><div class="score num">${imdb ? imdb.toFixed(1) + " ★" : "Opened"}</div><span class="read">Read the letter</span></div>
+      <div class="inside"><small>Episode ${ROMAN[e.number - 1]} · IMDb</small><div class="score num">${imdb ? imdb.toFixed(1) + " ★" : "Opened"}</div>${rt != null ? `<span class="sub2">Rotten Tomatoes ${rt}%</span>` : ""}<span class="read">Read the letter →</span></div>
     </article>`;
   }).join("");
   document.querySelectorAll(".letter.open").forEach(l => {
@@ -1122,7 +1327,9 @@ function openEpisode(n) {
   const reviews = e.reviews.filter(r => r.text).slice(0, 12);
   $("#ep-body").innerHTML = `
     <h2 id="ep-title">Episode ${ROMAN[n - 1]}</h2>
-    <p class="sub">Aired ${dfmt(e.releaseDate)} · read on ${dfmt(new Date().toISOString().slice(0, 10))}</p>
+    <p class="sub">Aired ${dfmt(e.releaseDate)} · read on ${dfmt(new Date().toISOString().slice(0, 10))}${e.collectedUntil ? (Date.parse(e.collectedUntil) <= Date.now()
+      ? ` · posts sealed on ${dfmt(e.collectedUntil.slice(0, 10))}, when the next episode aired`
+      : ` · posts still coming in until ${dfmt(e.collectedUntil.slice(0, 10))}`) : ""}</p>
     <div class="ep-stats">
       <div><b class="num">${last.imdbRating?.toFixed(1) ?? "–"}</b><span>IMDb rating · ${fmt(last.imdbVotes ?? 0)} votes</span></div>
       <div><b class="num">${last.tomatometer != null ? last.tomatometer + "%" : "–"}</b><span>Rotten Tomatoes critics · ${fmt(last.criticReviews ?? 0)} reviews</span></div>
@@ -1251,12 +1458,18 @@ document.addEventListener("click", async e => {
   card.classList.add("translated"); b.dataset.on = "1"; b.textContent = "Show original";
 });
 
+const NET_ABBR = {facebook: "f", instagram: "IG", tiktok: "TT", x: "X", youtube: "YT", threads: "@", reddit: "r/"};
 function storylinesHtml(list) {
-  return list.map(s => `<div class="story" style="--c:${sentColor(s.sentiment)}"><b>${esc(s.title)}</b><p>${esc(s.summary)}</p>${s.posts.map(p => `<a href="${safeUrl(p.url)}" target="_blank" rel="noopener">${PLATFORM_NAMES[p.platform]} · ${esc(p.author)}</a>`).join("")}</div>`).join("");
+  return list.map(s => `<div class="story" style="--c:${sentColor(s.sentiment)}">
+    <div class="story-top"><b>${esc(s.title)}</b><span class="chip" style="--c:${sentColor(s.sentiment)}">${sentLabel(s.sentiment)}</span></div>
+    <p>${esc(s.summary)}</p>
+    <div class="sources">${s.posts.map(p => `<a href="${safeUrl(p.url)}" target="_blank" rel="noopener" title="${PLATFORM_NAMES[p.platform]} · ${esc(p.author)}" style="--net:${PLATFORM_COLORS[p.platform] === "#e7e9ea" ? "#3a3f55" : PLATFORM_COLORS[p.platform]}"><span>${NET_ABBR[p.platform]}</span><em>${esc(p.author)}</em></a>`).join("")}</div>
+  </div>`).join("");
 }
 
 // What the reader picked, kept when fresh data redraws the section.
-const UI = {sent: "all", wall: null};
+const WALL_PAGE = 10;
+const UI = {sent: "all", wall: null, topic: null, shown: {}, whisper: "all"};
 function renderSocial(soc) {
   $("#social-total").textContent = fmt(soc.week.posts);
   const series = soc.series.filter(r => r.volume > 0);
@@ -1273,20 +1486,49 @@ function renderSocial(soc) {
     };
     draw();
   }
-  const topics = soc.topics.slice(0, 8);
-  $("#topics").innerHTML = topics.length ? topics.map(t => `<div class="topic"><span>${TOPIC_NAMES[t.topic] ?? t.topic}</span>
-      <div class="bar-track"><div class="bar-fill" style="width:${(t.share / topics[0].share * 100).toFixed(0)}%;background:${sentColor(t.sentiment)}"></div></div><span class="pct">${Math.round(t.share * 100)}%</span></div>`).join("")
-      + `<div class="sent-scale"><span style="--c:#d0504a">cold</span><span style="--c:#a9a3b8">mixed</span><span style="--c:#e8c372">warm</span></div>`
-    : `<p class="empty-note">Topics appear after the first scored posts.</p>`;
+  renderTopics(soc.topics.slice(0, 8));
   $("#storylines").innerHTML = soc.storylines.length ? storylinesHtml(soc.storylines) : `<p class="empty-note">Storylines appear once enough posts are in.</p>`;
   const nets = Object.keys(PLATFORM_NAMES).filter(k => soc.walls[k]?.length);
   let tab = nets.includes(UI.wall) ? UI.wall : nets[0];
   const drawWall = () => {
     $("#wall-tabs").innerHTML = nets.map(k => `<button role="tab" aria-selected="${k === tab}" data-k="${k}">${PLATFORM_NAMES[k]}<span>${soc.week.byPlatform[k] ?? 0}</span></button>`).join("");
     $("#wall-tabs").querySelectorAll("button").forEach(b => b.onclick = () => { tab = UI.wall = b.dataset.k; drawWall(); });
-    $("#wall").innerHTML = tab ? soc.walls[tab].map(wallCard).join("") : `<p class="empty-note">The wall fills up with the first daily run.</p>`;
+    const all = tab ? soc.walls[tab] : [], shown = Math.min(all.length, UI.shown[tab] ?? WALL_PAGE);
+    $("#wall").innerHTML = tab ? all.slice(0, shown).map(wallCard).join("") : `<p class="empty-note">The wall fills up with the first daily run.</p>`;
+    const left = all.length - shown;
+    $("#wall-more").innerHTML = left > 0 ? `<button type="button">Show ${Math.min(WALL_PAGE, left)} more</button>` : "";
+    $("#wall-more button")?.addEventListener("click", () => { UI.shown[tab] = shown + WALL_PAGE; drawWall(); });
   };
   drawWall();
+}
+
+/* Topics: each bar is split into warm, mixed and cold posts; picking one shows what people say about it. */
+function renderTopics(topics) {
+  if (!topics.length) { $("#topics").innerHTML = `<p class="empty-note">Topics appear after the first scored posts.</p>`; $("#topic-detail").innerHTML = ""; return; }
+  if (!topics.some(t => t.topic === UI.topic)) UI.topic = (topics.find(t => t.examples?.length) ?? topics[0]).topic;
+  const split = t => {
+    const n = (t.warm ?? 0) + (t.mixed ?? 0) + (t.cold ?? 0);
+    if (!n) return `<i style="width:100%;background:${sentColor(t.sentiment)}"></i>`;
+    return [["warm", "#e8c372"], ["mixed", "#a9a3b8"], ["cold", "#d0504a"]].map(([k, c]) => `<i style="width:${(t[k] / n * 100).toFixed(1)}%;background:${c}" title="${t[k]} ${k}"></i>`).join("");
+  };
+  $("#topics").innerHTML = topics.map((t, i) => `<button class="topic" role="tab" aria-selected="${t.topic === UI.topic}" data-t="${t.topic}"><span>${TOPIC_NAMES[t.topic] ?? t.topic}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${(t.share / topics[0].share * 100).toFixed(0)}%;animation-delay:${i * 60}ms">${split(t)}</div></div><span class="pct">${Math.round(t.share * 100)}%</span></button>`).join("")
+    + `<div class="sent-scale"><span style="--c:#e8c372">warm</span><span style="--c:#a9a3b8">mixed</span><span style="--c:#d0504a">cold</span></div>`;
+  const detail = () => {
+    const t = topics.find(x => x.topic === UI.topic);
+    const n = (t.warm ?? 0) + (t.mixed ?? 0) + (t.cold ?? 0);
+    const share = k => n ? Math.round(t[k] / n * 100) + "% " + k : "";
+    $("#topic-detail").innerHTML = `<div class="td-head"><b>${TOPIC_NAMES[t.topic] ?? t.topic}</b><span>${fmt(t.posts)} posts in 60 days · mood ${t.sentiment == null ? "–" : (t.sentiment > 0 ? "+" : "") + t.sentiment.toFixed(2)}</span></div>
+      ${n ? `<div class="td-mood"><span style="--c:#e8c372">${share("warm")}</span><span style="--c:#a9a3b8">${share("mixed")}</span><span style="--c:#d0504a">${share("cold")}</span><span style="--c:transparent">this week</span></div>` : ""}
+      ${(t.examples ?? []).map(p => `<a class="quote" href="${safeUrl(p.url)}" target="_blank" rel="noopener" style="--c:${sentColor(p.sentiment)};--net:${PLATFORM_COLORS[p.platform]}"><p>${esc(p.textEn && p.lang !== "en" ? p.textEn : p.text)}</p><small><i></i>${PLATFORM_NAMES[p.platform]} · ${esc(p.author)}${p.likes ? ` · ♥ ${fmt(p.likes)}` : ""}</small></a>`).join("")
+        || `<p class="empty-note" style="padding:14px 0">No posts on this topic this week.</p>`}`;
+  };
+  $("#topics").querySelectorAll(".topic").forEach(b => b.onclick = () => {
+    UI.topic = b.dataset.t;
+    $("#topics").querySelectorAll(".topic").forEach(x => x.setAttribute("aria-selected", x === b));
+    detail();
+  });
+  detail();
 }
 
 function volumeBars(box, rows) {
@@ -1390,6 +1632,9 @@ async function renderPlaces(places) {
     drawPins(); renderLedger();
   }));
   renderLedger();
+  // The ledger is as tall as the map and scrolls, so neither leaves blank parchment under it.
+  const fit = () => { const L = $(".ledger"); L.style.height = window.matchMedia("(max-width: 860px)").matches ? "" : $(".map-box").offsetHeight + "px"; };
+  fit(); new ResizeObserver(fit).observe($(".map-box"));
 }
 
 async function main() {
@@ -1401,6 +1646,7 @@ async function main() {
   renderLetters(d.episodes);
   renderSocial(d.social);
   renderCup(d.houseCup);
+  renderUsage(d.usage);
   await renderPlaces(d.places);
   $("#updated").textContent = `Data updated ${new Date(d.generatedAt).toLocaleString("en-GB", {dateStyle: "medium", timeStyle: "short", timeZone: "UTC"})} UTC.`;
 }
@@ -1421,6 +1667,7 @@ function poll() {
           renderLetters(d.episodes);
           renderSocial(d.social);
           renderCup(d.houseCup);
+          renderUsage(d.usage);
           $("#updated").textContent = `Data updated ${new Date(d.generatedAt).toLocaleString("en-GB", {dateStyle: "medium", timeStyle: "short", timeZone: "UTC"})} UTC.`;
         }
       }
@@ -1550,6 +1797,107 @@ document.querySelectorAll("section.block h2").forEach(h => {
 });
 </script>
 <script>
+/* ---------- the Actors behind the page, with their requests and cost ---------- */
+const UTM = "?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse";
+const ACTORS = [
+  {id: "apify/openrouter", name: "OpenRouter", ico: "AI", c: "#5b4bd6", desc: "The LLM that reads every post, review and article"},
+  {id: "apidojo/x-api", name: "X API", ico: "X", c: "#222634", desc: "Newest posts about the series, through a server Actor that answers in seconds"},
+  {id: "lergassy/threads-scraper", name: "Threads", ico: "@", c: "#222634", desc: "Recent Threads posts, through its server Actor"},
+  {id: "topapi/facebook-search-posts-scraper", name: "Facebook search", ico: "f", c: "#1877f2", desc: "Public posts about the series"},
+  {id: "apify/facebook-posts-scraper", name: "Facebook pages", ico: "f", c: "#1877f2", desc: "HBO’s own posts about the series"},
+  {id: "apify/facebook-comments-scraper", name: "Facebook comments", ico: "f", c: "#1877f2", desc: "Fans’ comments under HBO’s posts"},
+  {id: "apify/instagram-hashtag-scraper", name: "Instagram", ico: "IG", c: "#d62f73", desc: "Posts under the series’ hashtags"},
+  {id: "clockworks/tiktok-scraper", name: "TikTok", ico: "TT", c: "#0f8f8a", desc: "Videos under the series’ hashtags"},
+  {id: "streamers/youtube-scraper", name: "YouTube", ico: "YT", c: "#d93025", desc: "New videos about the series"},
+  {id: "apify/reddit-scraper", name: "Reddit", ico: "r/", c: "#ff4500", desc: "r/HarryPotteronHBO and HBO posts in r/harrypotter"},
+  {id: "apify/google-trends-scraper", name: "Google Trends", ico: "G", c: "#4285f4", desc: "Search interest, rising searches and Google Shopping searches"},
+  {id: "logiover/imdb-scraper", name: "IMDb", ico: "IM", c: "#c9a106", desc: "Episode ratings and user reviews"},
+  {id: "omkar-cloud/rotten-tomatoes-movie-scraper", name: "Rotten Tomatoes", ico: "RT", c: "#e0331a", desc: "Tomatometer and critic reviews"},
+  {id: "lhotanova/google-news-scraper", name: "Google News", ico: "N", c: "#3c78d8", desc: "Review articles and filming-location news"},
+  {id: "apify/website-content-crawler", name: "Website Content Crawler", ico: "W", c: "#2b8a5e", desc: "The text of each article, for its summary"},
+  {id: "compass/crawler-google-places", name: "Google Maps", ico: "M", c: "#34a853", desc: "Ratings and reviews of the filming locations"},
+  {id: "orchestrator", name: "Episode Pulse orchestrator", ico: "⚡", c: "#8e1c1c", desc: "Runs every Actor above on a schedule and builds this page", href: "https://github.com/danielarypl/hp-episode-pulse"},
+];
+const usd = n => n == null ? "–" : "$" + (n < 10 ? n.toFixed(2) : n.toFixed(0));
+function renderUsage(u) {
+  const by = u?.actors ?? {};
+  const has = Object.keys(by).length > 0;
+  const list = [...ACTORS].sort((a, b) => (by[b.id]?.requests ?? 0) - (by[a.id]?.requests ?? 0));
+  $("#actor-cards").innerHTML = list.map(a => {
+    const x = by[a.id];
+    return `<a class="acard" href="${a.href ?? `https://apify.com/${a.id}${UTM}`}" target="_blank" rel="noopener" style="--c:${a.c}">
+      <span class="top"><span class="ico" aria-hidden="true">${a.ico}</span><span class="nm"><b>${a.name}</b><code>${a.id === "orchestrator" ? "github.com/danielarypl/hp-episode-pulse" : a.id}</code></span><span class="arrow">↗</span></span>
+      <p>${a.desc}</p>
+      <span class="use">${x ? `<span><b class="num">${fmt(x.requests)}</b>requests</span><span class="usd num">${usd(x.usd)}</span>` : `<span>${has ? "Not called yet" : "Counting starts with the next update"}</span>`}</span></a>`;
+  }).join("");
+  if (has) {
+    const tot = Object.values(by).reduce((t, x) => ({r: t.r + x.requests, u: t.u + x.usd}), {r: 0, u: 0});
+    $("#usage-req").textContent = fmt(tot.r);
+    $("#usage-usd").textContent = usd(tot.u);
+    $("#usage-since").textContent = `since ${new Date(u.since).toLocaleDateString("en-GB", {day: "numeric", month: "short"})}, counted as the Actors answer`;
+    $("#usage-total").hidden = false;
+  }
+}
+
+/* ---------- prompts to hand to an AI agent ---------- */
+const SPELLS = [
+  {t: "Track your own premiere", d: "A live tracker like this one, for any show, launch or brand.",
+   p: "Build me a live tracker for <show or brand>. Every hour, use Apify Actors to collect new posts about it from X, Reddit, TikTok and Instagram. Score how each writer feels from -1 to +1 with an LLM, group the posts by topic, and every morning send me a short summary of what changed, with links to the five most-engaged posts."},
+  {t: "The verdict, no spoilers", d: "Ratings and fan reactions for each new episode, without a word of plot.",
+   p: "A new episode of the Harry Potter series airs on <date> and I can’t watch it until the weekend. Each evening for a week, use Apify Actors to get the episode’s IMDb rating and Rotten Tomatoes score, and collect what people post about it on X, Reddit, TikTok and Instagram. Tell me only the numbers, whether critics and viewers liked it, and how the mood on social media is leaning (warm, mixed or cold). No plot details, no quotes that could spoil it, no character names beyond the cast list."},
+  {t: "Plan the pilgrimage", d: "Filming locations near you, rated and in a sensible order.",
+   p: "I’m visiting <city or region> on <dates>. Use the Apify Google Maps Scraper to find Harry Potter filming locations and fan spots within two hours of me, with their Google rating, review count and opening hours. Leave out places that are closed on my dates, and sort the rest into a one-day route."},
+];
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 3600);
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {
+    const ta = Object.assign(document.createElement("textarea"), {value: text}); document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand("copy"); ta.remove(); return ok;
+  }
+}
+$("#spells").innerHTML = SPELLS.map((x, i) => `<div class="spell"><h4>${x.t}</h4><p>${x.d}</p><blockquote id="spell-${i}">${esc(x.p)}</blockquote>
+  <div class="row"><button type="button" class="copy" data-i="${i}">Copy prompt</button><button type="button" class="view" aria-expanded="false" aria-controls="spell-${i}">View prompt</button></div></div>`).join("");
+$("#spells").addEventListener("click", async e => {
+  const c = e.target.closest(".copy"), v = e.target.closest(".view");
+  if (c) toast(await copyText(SPELLS[c.dataset.i].p) ? "Prompt copied. Paste it into your AI agent." : "Could not copy; select the text instead.");
+  if (v) { const s = v.closest(".spell"), open = s.classList.toggle("open"); v.setAttribute("aria-expanded", open); v.textContent = open ? "Hide prompt" : "View prompt"; }
+});
+
+/* ---------- share: each network opens with a post drafted ---------- */
+function shareText() {
+  const d = DATA, curve = d?.pulse?.curve ?? [];
+  const pageUrl = location.origin + location.pathname;
+  let line = "How is the new Harry Potter series landing with the real world?";
+  if (curve.length) {
+    const ratio = curve.at(-1).value / (curve.reduce((a, p) => a + p.value, 0) / curve.length);
+    const posts = d.social?.week?.posts;
+    line = `Search interest in the Harry Potter series is ${ratio.toFixed(1)}× its usual level${posts ? `, and ${fmt(posts)} posts about it went up this week` : ""}.`;
+  }
+  return {text: `${line} I’m following it on Episode Pulse, a live tracker built with Apify ⚡`, url: pageUrl};
+}
+document.querySelector(".share-row").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-share]"); if (!b) return;
+  const {text, url} = shareText(), both = `${text}\n${url}`, q = encodeURIComponent;
+  const open = href => window.open(href, "_blank", "noopener,width=640,height=720");
+  switch (b.dataset.share) {
+    case "x": open(`https://x.com/intent/post?text=${q(text)}&url=${q(url)}`); break;
+    case "linkedin": open(`https://www.linkedin.com/feed/?shareActive=true&text=${q(both)}`); break;
+    case "reddit": open(`https://www.reddit.com/submit?url=${q(url)}&title=${q("Episode Pulse: a live tracker of how the Harry Potter series lands")}`); break;
+    case "facebook":
+      // Facebook takes only the link; the drafted text goes to the clipboard.
+      await copyText(both); toast("Post text copied. Paste it into Facebook.");
+      open(`https://www.facebook.com/sharer/sharer.php?u=${q(url)}`); break;
+    case "instagram":
+      // Instagram has no web share link: use the phone's share sheet, else copy the text.
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) { try { await navigator.share({text, url}); } catch { /* closed */ } break; }
+      await copyText(both); toast("Post text copied. Paste it into your Instagram story or post.");
+      open("https://www.instagram.com/"); break;
+  }
+});
+
 for (const [k, url] of Object.entries(AUTHOR)) { const a = document.getElementById("by-" + k); if (a && url) { a.href = url; a.hidden = false; } }
 </script>
 </body>

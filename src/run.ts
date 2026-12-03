@@ -2,6 +2,7 @@ import { log } from 'apify';
 import type { ExtendedApifyClient } from 'apify-orchestrator';
 
 import type { Budget, Step } from './budget.js';
+import { track } from './usage.js';
 
 export interface SubRun {
     actor: string;
@@ -39,7 +40,7 @@ export async function runActor<T = Record<string, unknown>>(
             ...(cap != null ? { maxTotalChargeUsd: cap } : {}),
             waitSecs: 1800,
         });
-        await budget.record(step, run);
+        track(actor, 1, await budget.record(step, run));
         SUB_RUNS.push({ actor, runId: run.id, datasetId: run.defaultDatasetId, status: run.status });
         if (run.status !== 'SUCCEEDED') {
             log.warning(`[${step}] ${actor} ended as ${run.status} (run ${run.id}); using no data from it`);

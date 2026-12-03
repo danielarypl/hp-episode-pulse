@@ -15,6 +15,35 @@ export function releasedEpisodes(day: string) {
 
 export const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
+/**
+ * An episode's letter collects posts from the moment it airs until the next episode airs
+ * (two weeks after the finale). After that its posts, storylines and House Cup are frozen.
+ * Episodes that air together (the Christmas double bill) share one window.
+ */
+export function episodeWindow(n: number) {
+    const e = CONFIG.episodes.find((x) => x.number === n)!;
+    const start = Date.parse(e.airsAt);
+    const next = CONFIG.episodes.find((x) => Date.parse(x.airsAt) > start);
+    return { start, end: next ? Date.parse(next.airsAt) : start + 14 * 864e5 };
+}
+
+/**
+ * The letter a post belongs to, or null. A post the LLM tied to an episode counts for it if it was posted inside
+ * that episode's window. An untagged post about the series counts for the episode whose window it falls in;
+ * on a double bill, for the first episode of the night, so no post is counted twice.
+ */
+export function episodeFor(p: { episode?: number | null; createdAt: string; relevant?: boolean | null }) {
+    const t = Date.parse(p.createdAt);
+    if (!Number.isFinite(t)) return null;
+    const inside = (n: number) => {
+        const w = episodeWindow(n);
+        return t >= w.start && t < w.end;
+    };
+    if (p.episode) return inside(p.episode) ? p.episode : null;
+    if (!p.relevant) return null;
+    return CONFIG.episodes.find((e) => inside(e.number))?.number ?? null;
+}
+
 export function addDays(day: string, n: number) {
     const d = new Date(`${day}T00:00:00Z`);
     d.setUTCDate(d.getUTCDate() + n);

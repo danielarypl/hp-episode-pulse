@@ -58,10 +58,14 @@ Up to `maxScoredPerPlatform` posts per network are scored per run: the most-enga
 ## Modes and schedules
 
 - **social**: new posts from the seven networks since the last update, scored and added to the page. Schedule it **every 15 minutes** (`*/15 * * * *`). Outside episode windows a run exits at once unless the last update was an hour ago, so the page updates hourly. From each episode's `airsAt` in [`config/series.json`](config/series.json), for 12 hours (36 for the Christmas premiere), every run collects. A run with **Run social update now** set ignores the cadence. Outside episode windows the slower feeds update less often, because they return the same posts for hours: YouTube every 6 hours, Instagram and TikTok every 2, Facebook comments every 3. Facebook search runs in monitor mode, so it only returns (and bills) posts it has not returned before.
-- **daily**: search interest, ratings, reviews, news and (on Mondays) places for the UTC day that just ended, then rebuilds the page data. Schedule it at 06:05 UTC. It collects social posts too only when no social update ran in the last three hours, as a fallback.
+- **daily**: search interest, ratings, reviews, news and (on Mondays, and two days after each episode) new filming locations and places for the UTC day that just ended, then rebuilds the page data. Schedule it at 06:05 UTC. It collects social posts too only when no social update ran in the last three hours, as a fallback.
 - **rebuild**: no scraping and no LLM calls. Rebuilds the page data from what is stored.
 
 Runs share one store, so each takes a lock. A social update that finds the store busy exits and the next one picks up from where the last finished; the daily run waits up to 15 minutes.
+
+### Episode letters
+
+Each letter opens the day after its episode airs (UTC). It collects posts from the episode's `airsAt` until the next episode's `airsAt` (two weeks after the finale): posts the LLM ties to the episode, plus untagged posts about the series made in that window. On the Christmas double bill, untagged posts go to episode 1 and only posts tied to episode 2 go to episode 2, so nothing is counted twice. When the window closes the letter's posts, storylines and House Cup are frozen. Ratings, reviews and news keep updating for four weeks after release. If HBO moves an air date, update `releaseDate` and `airsAt` in `config/series.json`.
 
 Storylines cost an LLM call each, so they refresh in the daily run and every six hours from social updates, every hour during an episode window. The page checks for new data every five minutes, every two during an episode window.
 

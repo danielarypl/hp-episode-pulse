@@ -1,7 +1,7 @@
 import { Actor, log } from 'apify';
 import { Orchestrator } from 'apify-orchestrator';
 
-import { foldPosts, houseCup, mergeTallies, sentimentSeries, walls } from './aggregate.js';
+import { foldPosts, houseCup, mergeTallies, sentimentSeries, topicDetails, walls } from './aggregate.js';
 import { Budget, STEPS } from './budget.js';
 import { discoverLocations } from './collectors/discover.js';
 import { collectEpisodes, collectNews, readArticles } from './collectors/episodes.js';
@@ -10,12 +10,14 @@ import { collectPlaces, HP_REVIEW } from './collectors/places.js';
 import type { OfficialPost, SocialWindow } from './collectors/social.js';
 import { collectOfficialPosts, collectSocial, mentionsSeries } from './collectors/social.js';
 import { collectTrends, isPersonalQuery } from './collectors/trends.js';
-import { addDays, CONFIG, isoDay, releasedEpisodes } from './config.js';
+import { addDays, CONFIG, episodeFor, episodeWindow, isoDay, releasedEpisodes } from './config.js';
 import { SUB_RUNS } from './run.js';
 import { scorePosts, storylines, summarizeNews, summarizePlaces } from './score.js';
 import { ratingPoint, Store } from './store.js';
 import type { Location, Platform, Post, Review } from './types.js';
 import { PLATFORMS } from './types.js';
+import type { UsageRecord } from './usage.js';
+import { mergeUsage, track } from './usage.js';
 
 interface Input {
     mode?: 'daily' | 'social' | 'rebuild';
@@ -197,7 +199,11 @@ if (mode === 'daily') {
     const placesMode = input.refreshPlaces ?? 'auto';
     const refreshPlaces =
         placesMode === 'always' ||
-        (placesMode === 'auto' && (new Date(`${today}T00:00:00Z`).getUTCDay() === 1 || placesLog.length === 0));
+        (placesMode === 'auto' &&
+            (new Date(`${today}T00:00:00Z`).getUTCDay() === 1 ||
+                placesLog.length === 0 ||
+                // Two days after each episode, when the press has written about where it was filmed.
+                CONFIG.episodes.some((e) => addDays(e.releaseDate, 2) === today)));
     // Episodes still collecting: released, and within four weeks of release.
     const watchEpisodes = released.filter((e) => e.releaseDate >= addDays(today, -28));
 
@@ -305,7 +311,14 @@ const weekTallies = mergeTallies(dayKeys.filter((d) => d >= weekFrom).map((d) =>
 const refreshStorylines =
     mode === 'daily' || (mode === 'social' && minutesSince(social.storylinesAt) >= (liveEpisode ? 60 : 360));
 if (refreshStorylines) social = { ...social, storylinesAt: now.toISOString() };
-const previous = await store.read<{ episodes?: { number: number; social?: { storylines?: unknown[] } }[] } | null>(
+interface EpisodeSocial {
+    posts: number;
+    sentiment: number | null;
+    houseCup: ReturnType<typeof houseCup>;
+    wall: ReturnType<typeof walls>;
+    storylines: unknown[];
+}
+const previous = await store.read<{ episodes?: { number: number; social?: EpisodeSocial }[] } | null>(
     'dashboard',
     null,
 );
@@ -315,26 +328,36 @@ for (const e of CONFIG.episodes) {
     const isOut = e.releaseDate <= today;
     const opens = addDays(e.releaseDate, 1);
     const rec = isOut ? await store.episode(e.number) : null;
-    // Posts about this episode: tagged by the LLM, or posted in its first week while no later episode was out.
-    const next = CONFIG.episodes.find((x) => x.releaseDate > e.releaseDate)?.releaseDate ?? addDays(e.releaseDate, 7);
-    const epPosts = isOut
-        ? recent.filter(
-              (p) =>
-                  p.episode === e.number ||
-                  (p.episode == null &&
-                      p.relevant &&
-                      p.createdAt.slice(0, 10) >= e.releaseDate &&
-                      p.createdAt.slice(0, 10) < next),
-          )
-        : [];
-    const tallies = mergeTallies(dayKeys.map((d) => history[d].episodes[String(e.number)]?.characters ?? {}));
-    const scored = epPosts.filter((p) => p.relevant);
+    const win = episodeWindow(e.number);
+    // Once the next episode airs, this letter's social side is final: keep what it showed at that moment.
+    const prevSocial = previous?.episodes?.find((x) => x.number === e.number)?.social;
+    const frozen = isOut && now.getTime() >= win.end && !!prevSocial && prevSocial.posts > 0;
+    let epSocial: EpisodeSocial;
+    if (frozen) {
+        epSocial = prevSocial!;
+    } else {
+        const epPosts = isOut ? recent.filter((p) => episodeFor(p) === e.number) : [];
+        const tallies = mergeTallies(dayKeys.map((d) => history[d].episodes[String(e.number)]?.characters ?? {}));
+        const scored = epPosts.filter((p) => p.relevant);
+        epSocial = {
+            posts: epPosts.length,
+            sentiment: scored.length ? scored.reduce((a, p) => a + (p.sentiment ?? 0), 0) / scored.length : null,
+            houseCup: houseCup(tallies),
+            wall: walls(epPosts, 6),
+            storylines:
+                refreshStorylines && isOut && now.getTime() < win.end
+                    ? await storylines(budget, epPosts, `episode ${e.number}`)
+                    : (prevSocial?.storylines ?? []),
+        };
+    }
     episodes.push({
         number: e.number,
         releaseDate: e.releaseDate,
         released: isOut,
         open: today >= opens,
         opensOn: opens,
+        // Posts, storylines and the House Cup stop here; ratings, reviews and news keep updating for four weeks.
+        collectedUntil: new Date(win.end).toISOString(),
         ratings: rec?.ratings ?? [],
         reviews: (rec?.reviews ?? []).slice(0, 40),
         news: {
@@ -342,16 +365,7 @@ for (const e of CONFIG.episodes) {
             digest: rec?.newsDigest ?? null,
             articles: (rec?.news ?? []).map(({ body, ...a }) => a),
         },
-        social: {
-            posts: epPosts.length,
-            sentiment: scored.length ? scored.reduce((a, p) => a + (p.sentiment ?? 0), 0) / scored.length : null,
-            houseCup: houseCup(tallies),
-            wall: walls(epPosts, 6),
-            storylines:
-                refreshStorylines && isOut && e.releaseDate >= addDays(today, -28)
-                    ? await storylines(budget, epPosts, `episode ${e.number}`)
-                    : (previous?.episodes?.find((x) => x.number === e.number)?.social?.storylines ?? []),
-        },
+        social: epSocial,
     });
 }
 
@@ -381,6 +395,22 @@ function seasonPhase(out: number) {
     return out < CONFIG.episodes.length ? 'season' : 'after';
 }
 
+const storyList = refreshStorylines
+    ? await storylines(budget, weekPosts, 'in the last 7 days')
+    : await store.read('dashboard-storylines', []);
+const details = topicDetails(weekPosts);
+
+// This orchestrator's own compute, read near the end of the Run (the last seconds are not counted).
+try {
+    const ownRunId = Actor.getEnv().actorRunId;
+    const self = ownRunId ? await client.run(ownRunId).get() : undefined;
+    if (self?.usageTotalUsd) track('orchestrator', 1, self.usageTotalUsd);
+} catch (err) {
+    log.debug(`Could not read own Run cost: ${(err as Error).message}`);
+}
+const usage = mergeUsage(await store.read<UsageRecord | null>('usage', null), new Date());
+await store.write('usage', usage);
+
 const dashboard = {
     generatedAt: new Date().toISOString(),
     // The page polls for new data; during an episode window it checks more often.
@@ -394,11 +424,9 @@ const dashboard = {
     shopping: trends?.shopping ?? [],
     social: {
         series,
-        topics,
-        walls: walls(weekPosts, 12),
-        storylines: refreshStorylines
-            ? await storylines(budget, weekPosts, 'in the last 7 days')
-            : await store.read('dashboard-storylines', []),
+        topics: topics.map((t) => ({ ...t, ...(details[t.topic] ?? { warm: 0, mixed: 0, cold: 0, examples: [] }) })),
+        walls: walls(weekPosts, 40),
+        storylines: storyList,
         week: {
             posts: weekPosts.length,
             byPlatform: Object.fromEntries(PLATFORMS.map((p) => [p, weekPosts.filter((x) => x.platform === p).length])),
@@ -409,6 +437,7 @@ const dashboard = {
     news: seriesNews.slice(0, 20).map(({ body, ...a }) => a),
     places: placesView(),
     costs: budget.summary(),
+    usage,
     sources: [...new Set(SUB_RUNS.map((r) => r.actor))],
 };
 if (refreshStorylines) await store.write('dashboard-storylines', dashboard.social.storylines);

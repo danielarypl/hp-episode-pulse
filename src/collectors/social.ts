@@ -6,6 +6,7 @@ import { addDays, CONFIG, isoDay } from '../config.js';
 import { get, num, runActor, str } from '../run.js';
 import { standby } from '../standby.js';
 import type { Platform, Post } from '../types.js';
+import { track } from '../usage.js';
 
 type Item = Record<string, unknown>;
 
@@ -208,6 +209,7 @@ async function collectX(budget: Budget, w: SocialWindow): Promise<Post[]> {
     for (let page = 0; page < Math.ceil(w.max / 20) + 1; page++) {
         if (!(await budget.hasRoom('social'))) break;
         budget.addDirectCost('social', X_PRICE);
+        track('apidojo/x-api', 1, X_PRICE);
         const res = await standby<{ data?: { tweets?: Item[]; cursor?: string } }>('apidojo/x-api', '/search', {
             query: { query, sort: 'Latest', cursor },
         });
@@ -257,7 +259,9 @@ async function collectThreads(budget: Budget, w: SocialWindow): Promise<Post[]> 
             includeRunSummary: false,
         },
     });
-    budget.addDirectCost('social', (res.charged?.post ?? res.rows?.length ?? 0) * THREADS_PRICE);
+    const threadsCost = (res.charged?.post ?? res.rows?.length ?? 0) * THREADS_PRICE;
+    budget.addDirectCost('social', threadsCost);
+    track('lergassy/threads-scraper', 1, threadsCost);
     return (res.rows ?? [])
         .filter((i) => i.type === 'post' && !i.isRepost)
         .map((i) =>

@@ -1,6 +1,7 @@
 import { log } from 'apify';
 
 import type { Budget } from './budget.js';
+import { track } from './usage.js';
 
 // apify/openrouter is a Standby Actor: call its HTTP endpoint, never `.call()` it.
 const ENDPOINT = 'https://openrouter.apify.actor/api/v1/chat/completions';
@@ -36,7 +37,9 @@ export async function chatJson<T>(
                 usage?: { prompt_tokens: number; completion_tokens: number; cost?: number };
             };
             const u = json.usage;
-            if (u) budget.addLlmCost(u.cost ?? (u.prompt_tokens * PRICE_IN + u.completion_tokens * PRICE_OUT) / 1e6);
+            const cost = u ? (u.cost ?? (u.prompt_tokens * PRICE_IN + u.completion_tokens * PRICE_OUT) / 1e6) : 0;
+            budget.addLlmCost(cost);
+            track('apify/openrouter', 1, cost);
             const content = json.choices[0]?.message?.content ?? '';
             const parsed = parseJson<T>(content);
             if (!parsed) log.warning(`LLM answer was not valid JSON: ${content.slice(0, 200)}`);

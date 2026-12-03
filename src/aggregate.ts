@@ -1,4 +1,4 @@
-import { CONFIG } from './config.js';
+import { CONFIG, episodeFor } from './config.js';
 import type { Platform, Post, Topic } from './types.js';
 import { PLATFORMS, TOPICS } from './types.js';
 
@@ -77,8 +77,9 @@ export function foldPosts(history: Record<string, DayStats>, posts: Post[]) {
         t.n++;
         t.sentimentSum += s;
         for (const c of p.characters ?? []) ensure(d.characters, c.name, emptyTally)[c.attitude]++;
-        if (p.episode) {
-            const e = ensure(d.episodes, String(p.episode), () => ({
+        const epNo = episodeFor(p);
+        if (epNo) {
+            const e = ensure(d.episodes, String(epNo), () => ({
                 posts: 0,
                 sentimentSum: 0,
                 scored: 0,
@@ -167,6 +168,27 @@ export function sentimentSeries(history: Record<string, DayStats>, from: string)
     return { series, topics };
 }
 
+/** Per topic, this week's warm, mixed and cold counts and the most-engaged posts, for the topic explorer. */
+export function topicDetails(posts: Post[]) {
+    const out: Record<string, { warm: number; mixed: number; cold: number; examples: ReturnType<typeof wallPost>[] }> = {};
+    const scored = posts.filter((p) => p.relevant !== false && p.sentiment != null && p.topic);
+    for (const t of TOPICS) {
+        const ps = scored.filter((p) => p.topic === t);
+        if (!ps.length) continue;
+        out[t] = {
+            warm: ps.filter((p) => p.sentiment! >= 0.2).length,
+            mixed: ps.filter((p) => p.sentiment! > -0.2 && p.sentiment! < 0.2).length,
+            cold: ps.filter((p) => p.sentiment! <= -0.2).length,
+            examples: ps
+                .filter((p) => p.text.length > 30)
+                .sort((a, b) => b.engagement - a.engagement)
+                .slice(0, 3)
+                .map(wallPost),
+        };
+    }
+    return out;
+}
+
 /** The wall: the most-engaged relevant posts per platform. */
 export function walls(posts: Post[], perPlatform = 12) {
     const out: Partial<Record<Platform, ReturnType<typeof wallPost>[]>> = {};
@@ -186,7 +208,7 @@ function wallPost(p: Post) {
         url: p.url,
         author: p.author,
         community: p.community ?? null,
-        text: p.text.slice(0, 500),
+        text: p.text.length > 1200 ? `${p.text.slice(0, 1200).replace(/\s+\S*$/, '')}…` : p.text,
         createdAt: p.createdAt,
         likes: p.likes,
         comments: p.comments,

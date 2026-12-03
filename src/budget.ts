@@ -100,6 +100,7 @@ export class Budget {
     }
 
     /** `usageTotalUsd` reads 0 right after a Run ends and then accrues; wait for it to settle. */
+    /** Returns the Run's cost as far as it has settled. */
     async record(step: Step, run: { id: string }) {
         const entry: LedgerEntry = { step, runId: run.id, counted: 0 };
         this.ledger.push(entry);
@@ -109,6 +110,7 @@ export class Budget {
             await this.reconcile();
             if (entry.counted > 0 && entry.counted === before) break;
         }
+        return entry.counted;
     }
 
     async reconcile() {
