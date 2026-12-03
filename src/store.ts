@@ -1,0 +1,83 @@
+import { Actor } from 'apify';
+
+import type { DayStats } from './aggregate.js';
+import type { EpisodeSnapshot } from './collectors/episodes.js';
+import type { PlaceSnapshot } from './collectors/places.js';
+import type { NewsArticle, Post, Review } from './types.js';
+
+export interface RatingPoint {
+    date: string;
+    imdbRating: number | null;
+    imdbVotes: number;
+    tomatometer: number | null;
+    criticReviews: number;
+    popcornmeter: number | null;
+}
+
+export interface EpisodeRecord {
+    number: number;
+    ratings: RatingPoint[];
+    reviews: Review[];
+    news: NewsArticle[];
+    newsDigest: string | null;
+    newsUpdated: string | null;
+}
+
+/**
+ * Everything the Actor keeps between daily runs lives in one named key-value store
+ * (named storages survive the data-retention period), plus one named dataset with every scored post.
+ */
+export class Store {
+    private constructor(
+        private readonly kv: Awaited<ReturnType<typeof Actor.openKeyValueStore>>,
+        private readonly posts: Awaited<ReturnType<typeof Actor.openDataset>>,
+        readonly name: string,
+    ) {}
+
+    static async open(name: string) {
+        return new Store(await Actor.openKeyValueStore(name), await Actor.openDataset(`${name}-posts`), name);
+    }
+
+    get storeId() {
+        return this.kv.id;
+    }
+
+    async read<T>(key: string, fallback: T): Promise<T> {
+        return ((await this.kv.getValue<T>(key)) ?? fallback) as T;
+    }
+
+    async write(key: string, value: unknown) {
+        await this.kv.setValue(key, value);
+    }
+
+    history = async () => this.read<Record<string, DayStats>>('history', {});
+    seen = async () => this.read<string[]>('seen-posts', []);
+    places = async () => this.read<{ date: string; places: PlaceSnapshot[] }[]>('places', []);
+    episode = async (n: number) =>
+        this.read<EpisodeRecord>(`episode-${n}`, {
+            number: n,
+            ratings: [],
+            reviews: [],
+            news: [],
+            newsDigest: null,
+            newsUpdated: null,
+        });
+
+    /** Recent relevant posts kept whole for walls and per-episode views (bounded so the record stays small). */
+    recentPosts = async () => this.read<Post[]>('recent-posts', []);
+
+    async addPosts(newPosts: Post[]) {
+        if (newPosts.length) await this.posts.pushData(newPosts);
+    }
+}
+
+export function ratingPoint(date: string, s: EpisodeSnapshot): RatingPoint {
+    return {
+        date,
+        imdbRating: s.imdb.rating,
+        imdbVotes: s.imdb.votes,
+        tomatometer: s.rt.tomatometer,
+        criticReviews: s.rt.criticReviews,
+        popcornmeter: s.rt.popcornmeter,
+    };
+}

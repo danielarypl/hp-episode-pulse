@@ -1,0 +1,161 @@
+{
+    "actorSpecification": 1,
+    "fields": {
+        "type": "object",
+        "properties": {
+            "platform": {
+                "type": "string"
+            },
+            "id": {
+                "type": "string"
+            },
+            "url": {
+                "type": "string"
+            },
+            "author": {
+                "type": "string"
+            },
+            "text": {
+                "type": "string"
+            },
+            "createdAt": {
+                "type": "string"
+            },
+            "likes": {
+                "type": "number"
+            },
+            "comments": {
+                "type": "number"
+            },
+            "shares": {
+                "type": "number"
+            },
+            "views": {
+                "type": "number"
+            },
+            "engagement": {
+                "type": "number"
+            },
+            "relevant": {
+                "type": [
+                    "boolean",
+                    "null"
+                ]
+            },
+            "sentiment": {
+                "type": [
+                    "number",
+                    "null"
+                ]
+            },
+            "topic": {
+                "type": [
+                    "string",
+                    "null"
+                ]
+            },
+            "characters": {
+                "type": "array"
+            },
+            "episode": {
+                "type": [
+                    "number",
+                    "null"
+                ]
+            },
+            "community": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Reddit: the subreddit the post is in."
+            },
+            "replyTo": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Facebook comments: the official HBO post the comment answers."
+            },
+            "lang": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "Language of the post (ISO 639-1), from the LLM."
+            },
+            "textEn": {
+                "type": [
+                    "string",
+                    "null"
+                ],
+                "description": "English translation when the post is in another language."
+            }
+        }
+    },
+    "views": {
+        "overview": {
+            "title": "Scored posts",
+            "transformation": {
+                "fields": [
+                    "platform",
+                    "createdAt",
+                    "author",
+                    "text",
+                    "sentiment",
+                    "topic",
+                    "episode",
+                    "likes",
+                    "comments",
+                    "views",
+                    "url"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "platform": {
+                        "label": "Network"
+                    },
+                    "createdAt": {
+                        "label": "Posted",
+                        "format": "date"
+                    },
+                    "author": {
+                        "label": "Author"
+                    },
+                    "text": {
+                        "label": "Text"
+                    },
+                    "sentiment": {
+                        "label": "Sentiment",
+                        "format": "number"
+                    },
+                    "topic": {
+                        "label": "Topic"
+                    },
+                    "episode": {
+                        "label": "Episode",
+                        "format": "number"
+                    },
+                    "likes": {
+                        "label": "Likes",
+                        "format": "number"
+                    },
+                    "comments": {
+                        "label": "Comments",
+                        "format": "number"
+                    },
+                    "views": {
+                        "label": "Views",
+                        "format": "number"
+                    },
+                    "url": {
+                        "label": "Link",
+                        "format": "link"
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,1554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Episode Pulse</title>
+<meta name="description" content="How each episode of the new Harry Potter TV series moves real-world interest: search, AI answers, film locations, tours, hotels, books and social. Live data from Apify Actors.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --night-0: #060917; --night-1: #0b1030; --night-2: #151b47; --night-3: #232a63;
+  --ink: #f3ead7; --ink-2: #cfc5ad; --ink-3: #928ea3;
+  --gold: #e8c372; --gold-2: #b8893a; --gold-3: #7d5a1f; --gold-glow: rgba(232,195,114,.55);
+  --parchment: #ecdcb5; --parchment-2: #dcc796; --parchment-ink: #3b2a17; --parchment-ink-2: #6b5234;
+  --wax: #8e1c1c; --wax-2: #5e0f0f;
+  --gryffindor: #b0302b; --slytherin: #2c8253; --ravenclaw: #3a68b0; --hufflepuff: #d9a520;
+  --line: rgba(232,195,114,.18);
+  --display: "Cinzel Decorative", "Cinzel", Georgia, serif;
+  --caps: "Cinzel", Georgia, serif;
+  --serif: "Cormorant Garamond", Georgia, serif;
+  --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--night-0); color: var(--ink); font: 16px/1.55 var(--sans); overflow-x: hidden; }
+a { color: var(--gold); text-decoration-color: rgba(232,195,114,.4); text-underline-offset: 3px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- nav ---------- */
+nav { position: absolute; inset: 0 0 auto 0; z-index: 10; }
+nav .wrap { display: flex; justify-content: space-between; align-items: center; padding-top: 20px; }
+nav img { height: 26px; display: block; }
+.pill { font: 600 12px/1 var(--sans); letter-spacing: .04em; color: var(--ink); background: rgba(11,16,48,.6); border: 1px solid var(--line); padding: 9px 14px; border-radius: 999px; backdrop-filter: blur(6px); }
+.pill b { color: var(--gold); }
+
+/* ---------- hero ---------- */
+.hero { position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; background: var(--night-1); isolation: isolate; }
+.scene { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
+.hero::after { content: ""; position: absolute; inset: auto 0 0 0; height: 70px; background: linear-gradient(transparent, var(--night-0)); z-index: -1; }
+.hero-copy { position: relative; padding-top: clamp(88px, 13vh, 130px); padding-bottom: 30vh; max-width: 760px; }
+.hero-copy::before { content: ""; position: absolute; left: -12%; right: -18%; top: 40%; bottom: 22%; z-index: -1; background: radial-gradient(closest-side, rgba(6,9,23,.55), transparent); filter: blur(10px); }
+.eyebrow { font: 600 12px/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; color: var(--gold); opacity: .9; }
+h1 { font-family: var(--display); font-weight: 900; font-size: clamp(52px, 10vw, 128px); line-height: .95; margin: 14px 0 18px; letter-spacing: .01em;
+  background: linear-gradient(180deg, #fff6d8 0%, #f2d28a 38%, #c99437 70%, #f5dc9d 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 18px rgba(232,195,114,.45)) drop-shadow(0 2px 0 rgba(60,35,5,.6)); }
+.question { font: 500 clamp(22px, 3.2vw, 34px)/1.2 var(--serif); color: var(--ink); margin: 0; }
+.verdict { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin: 18px 0 10px; }
+.verdict strong { font: 700 clamp(30px, 5vw, 54px)/1.05 var(--caps); color: var(--gold); text-shadow: 0 0 24px var(--gold-glow); }
+.verdict svg { width: 150px; height: 34px; background: rgba(11,16,48,.55); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+.verdict-sub { font: 500 clamp(17px, 2.1vw, 21px)/1.45 var(--serif); color: var(--ink-2); max-width: 620px; margin: 0; }
+.verdict-sub b { color: var(--gold); font-weight: 600; }
+.hero-links { margin-top: 18px; font-size: 13px; color: var(--ink-3); display: flex; gap: 18px; flex-wrap: wrap; }
+.hero-links a { color: var(--ink-2); }
+
+.candles { position: absolute; inset: 0; pointer-events: none; z-index: -1; }
+.candle { position: absolute; width: 9px; height: 34px; border-radius: 2px; background: linear-gradient(90deg, #d9cba8, #fff6e0 45%, #cdbd97); animation: bob 6s ease-in-out infinite; opacity: .95; }
+.candle::before { content: ""; position: absolute; left: 50%; top: -15px; width: 8px; height: 14px; transform: translateX(-50%); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: radial-gradient(circle at 50% 70%, #fff7d6 0 25%, #ffcf5a 45%, #ff8a1f 80%); box-shadow: 0 0 12px 4px rgba(255,190,80,.55), 0 0 40px 14px rgba(255,170,60,.18); animation: flicker 1.8s ease-in-out infinite alternate; }
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+@keyframes flicker { 0% { transform: translateX(-50%) scale(1, 1); opacity: 1; } 100% { transform: translateX(-50%) scale(.85, 1.08); opacity: .85; } }
+.twinkle { animation: twinkle 3s ease-in-out infinite alternate; }
+@keyframes twinkle { from { opacity: .25; } to { opacity: 1; } }
+.train { animation: train 46s linear infinite; }
+@keyframes train { from { transform: translateX(-470px); } to { transform: translateX(2800px); } }
+.puff { animation: puff 3s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes puff { from { opacity: .7; transform: translate(0,0) scale(.6); } to { opacity: 0; transform: translate(-40px,-60px) scale(2.2); } }
+.window-glow { animation: glow 5s ease-in-out infinite alternate; }
+@keyframes glow { from { opacity: .7; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; } .flyers, .spark { display: none !important; } }
+
+/* ---------- social: sentiment, topics, storylines, wall ---------- */
+.social-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+.panel-title { font: 700 20px/1.2 var(--caps); margin: 4px 4px 2px; }
+.panel-sub { font: 500 16px/1.4 var(--serif); color: var(--ink-2); margin: 0 4px 14px; }
+.empty-note { font: italic 500 17px/1.4 var(--serif); color: var(--ink-2); text-align: center; padding: 40px 10px; margin: 0; }
+.legend button { all: unset; cursor: pointer; display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; border: 1px solid transparent; }
+.legend button[aria-pressed="true"] { border-color: var(--line); background: rgba(232,195,114,.08); color: var(--ink); }
+.topic { display: grid; grid-template-columns: 150px 1fr 48px; gap: 10px; align-items: center; padding: 6px 4px; font-size: 14px; }
+.topic .bar-track { height: 10px; border-radius: 5px; background: rgba(232,195,114,.06); overflow: hidden; }
+.topic .bar-fill { height: 100%; border-radius: 5px; }
+.topic .pct { text-align: right; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.sent-scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-3); margin: 10px 4px 0; }
+.sent-scale span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
+.story { border-left: 3px solid var(--c, var(--gold)); padding: 4px 0 4px 14px; margin: 0 4px 16px; }
+.story b { font: 700 17px/1.3 var(--caps); display: block; }
+.story p { font: 500 16px/1.4 var(--serif); color: var(--ink-2); margin: 4px 0 6px; }
+.story a { font-size: 12.5px; margin-right: 10px; }
+.wall-title { font: 700 28px/1.2 var(--caps); margin: 40px 0 4px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 16px; }
+.tabs button { cursor: pointer; font: 600 13px var(--sans); color: var(--ink-2); background: rgba(11,16,48,.6); border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; }
+.tabs button[aria-selected="true"] { color: #2a1a05; background: linear-gradient(180deg, #f7dd9a, #d6a64a); border-color: transparent; }
+.tabs button span { opacity: .7; margin-left: 4px; font-weight: 500; }
+.wall { columns: 3 300px; column-gap: 18px; }
+.wcard { break-inside: avoid; margin: 0 0 18px; padding: 14px 16px 12px; border-radius: 16px; background: linear-gradient(170deg, rgba(35,42,99,.92), rgba(13,18,54,.96)); border: 1px solid var(--line);
+  box-shadow: 0 14px 30px -18px rgba(0,0,0,.8); transform: rotate(var(--r)); transition: transform .25s, box-shadow .25s; position: relative; overflow: hidden; }
+.wcard::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--net); opacity: .75; }
+.wcard:hover { transform: rotate(0deg) translateY(-3px); box-shadow: 0 22px 40px -20px rgba(0,0,0,.9); }
+.wcard .who { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 10px; }
+.wcard .ava { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: rgba(232,195,114,.18); color: var(--gold); font: 700 15px var(--sans); border: 1px solid rgba(232,195,114,.35); }
+.wcard .ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wcard .who-text { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.wcard .who-text b { color: var(--ink); font: 600 14px var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wcard .who-text small { font-size: 12px; color: var(--ink-3); }
+.wcard .net { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--net); margin-right: 6px; vertical-align: 1px; }
+.wcard .open { color: var(--ink-3); text-decoration: none; font-size: 16px; padding: 4px; }
+.wcard .open:hover { color: var(--gold); }
+.wcard .reply-to { margin: 10px 0 0; padding: 6px 10px; border-left: 2px solid var(--net); border-radius: 0 6px 6px 0; background: rgba(255,255,255,.04); font: 500 12px/1.4 var(--sans); color: var(--ink-3); }
+.wmedia { display: block; position: relative; margin: 12px -16px 0; background: #0a0d26; }
+.wmedia img { display: block; width: 100%; max-height: 420px; object-fit: cover; }
+.wmedia.is-video img { aspect-ratio: 4 / 5; max-height: 380px; }
+.wmedia .play { position: absolute; inset: 0; margin: auto; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; color: #fff;
+  background: rgba(10,12,35,.55); border: 1.5px solid rgba(255,255,255,.8); backdrop-filter: blur(4px); transition: transform .2s; }
+.wmedia .play svg { width: 24px; height: 24px; margin-left: 3px; }
+.wmedia:hover .play { transform: scale(1.08); }
+.wmedia::after { content: ""; position: absolute; inset: auto 0 0; height: 40%; background: linear-gradient(transparent, rgba(13,18,54,.55)); pointer-events: none; }
+.wcard p { font: 500 16.5px/1.45 var(--serif); margin: 12px 0 10px; white-space: pre-line; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 8; -webkit-box-orient: vertical; overflow: hidden; }
+.wcard.has-media p { -webkit-line-clamp: 4; }
+.wcard .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-3); padding-top: 8px; border-top: 1px solid rgba(255,255,255,.06); }
+.wcard .stats { display: flex; gap: 12px; }
+.wcard .tr { all: unset; cursor: pointer; display: inline-block; margin: -4px 0 10px; font: 600 12px var(--sans); color: var(--gold); border-bottom: 1px dotted currentColor; }
+.wcard .tr-stage { display: grid; overflow: hidden; }
+.wcard .tr-stage > p { grid-area: 1 / 1; transition: transform .45s cubic-bezier(.2,.8,.2,1), opacity .35s; }
+.wcard .tr-en { transform: translateX(105%); opacity: 0; }
+.wcard .tr-en::before { content: attr(data-from); display: block; font: 600 11px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+.wcard.translated .tr-orig { transform: translateX(-105%); opacity: 0; }
+.wcard.translated .tr-en { transform: none; opacity: 1; }
+.wcard .tr[disabled] { opacity: .6; cursor: progress; }
+@media (prefers-reduced-motion: reduce) { .wcard .tr-stage > p { transition: none; } }
+.chip { display: inline-block; font: 700 10.5px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; padding: 4px 7px; border-radius: 999px; color: #160d03; background: var(--c); }
+.toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.toggle button { all: unset; cursor: pointer; font: 600 13px var(--sans); color: var(--ink-2); padding: 7px 14px; border-radius: 999px; }
+.toggle button.on { background: rgba(232,195,114,.15); color: var(--gold); }
+.talk .split { display: flex; gap: 2px; margin-top: 5px; height: 4px; }
+.talk .split i { display: block; height: 100%; border-radius: 2px; }
+
+
+/* map seals and place popup */
+.map-svg .pin { cursor: pointer; outline: none; }
+.map-svg .pin:hover circle:nth-child(3), .map-svg .pin:focus circle:nth-child(3) { stroke: #e8c372; stroke-width: 3; }
+.parchment { position: relative; }
+.place-pop { position: absolute; z-index: 5; max-height: calc(100% - 24px); overflow: auto; padding: 14px 16px 10px; border-radius: 8px;
+  background: linear-gradient(170deg, #fbf3df, #efe0bb); box-shadow: 0 18px 40px -10px rgba(40,25,5,.6), inset 0 0 0 1px rgba(90,60,20,.35); color: var(--parchment-ink); }
+.place-pop h4 { font: 700 18px/1.2 var(--caps); margin: 0 28px 8px 0; }
+.pop-close { position: absolute; top: 8px; right: 10px; background: none; border: 0; cursor: pointer; font-size: 16px; color: var(--parchment-ink-2); }
+.place { padding: 10px 0; border-top: 1px dashed rgba(90,60,20,.35); font: 500 15px/1.4 var(--serif); }
+.place-hp { margin: 8px 0 4px; font: 600 12.5px/1.4 var(--sans); color: var(--parchment-ink-2); }
+.place-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.place-head b { font: 700 16px/1.2 var(--serif); }
+.place p { margin: 5px 0; }
+.place-stats { display: flex; flex-wrap: wrap; gap: 4px 12px; font: 600 12px var(--sans); color: var(--parchment-ink-2); margin: 6px 0; }
+.place-sum { font-style: italic; }
+.place blockquote { margin: 6px 0; padding: 6px 10px; background: rgba(255,250,235,.6); border-left: 2px solid var(--wax); font-size: 14px; }
+.place blockquote small { display: block; font: 600 11px var(--sans); color: var(--parchment-ink-2); margin-top: 3px; }
+.place-links { display: flex; gap: 14px; font: 600 12px var(--sans); margin-top: 4px; }
+.place-links a { color: var(--wax); }
+.map-key { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 600 12px var(--sans); color: var(--parchment-ink-2); margin: 0 0 12px; }
+.map-key button { display: inline-flex; align-items: center; gap: 0; padding: 5px 11px; border-radius: 999px; cursor: pointer;
+  font: inherit; color: var(--parchment-ink); background: rgba(255,250,235,.6); border: 1px solid rgba(90,60,20,.45); }
+.map-key button[aria-pressed="false"] { opacity: .45; background: transparent; border-style: dashed; text-decoration: line-through; }
+.map-key button:focus-visible { outline: 2px solid var(--wax); outline-offset: 2px; }
+.map-key .key-note { display: inline-flex; align-items: center; font-weight: 500; }
+.map-tools { position: absolute; top: 12px; left: 12px; z-index: 4; display: flex; flex-direction: column; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 8px rgba(40,25,5,.3); }
+.map-tools button { width: 34px; height: 32px; border: 0; border-bottom: 1px solid rgba(90,60,20,.25); cursor: pointer; font: 600 18px/1 var(--sans); color: var(--parchment-ink); background: #f6ead0; }
+.map-tools button:last-child { border-bottom: 0; font-size: 15px; }
+.map-tools button:hover:not(:disabled) { background: #fff6e2; }
+.map-tools button:disabled { opacity: .35; cursor: default; }
+.map-svg { touch-action: pan-y; }
+.map-svg.zoomed { cursor: grab; touch-action: none; }
+.map-svg.dragging { cursor: grabbing; }
+.map-key i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+.ledger li.ledger-h { display: block; font: 700 13px var(--caps); letter-spacing: .06em; color: var(--wax); border-bottom: 0; padding-top: 14px; }
+
+/* ---------- letters you can open ---------- */
+.letter.open { cursor: pointer; }
+.letter.open::before { display: block; clip-path: polygon(0 0, 100% 0, 50% 22%); opacity: .7; }
+.letter.open .seal { display: grid; top: 24%; width: 18%; transform: translate(-50%, -50%) rotate(-12deg); filter: saturate(.8); }
+.letter.open .seal::before { content: ""; position: absolute; inset: 40% -10%; border-top: 2px solid rgba(60,10,10,.6); transform: rotate(35deg); }
+.letter .inside { position: absolute; inset: 34% 8% 8%; display: none; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 4px; padding: 0; }
+.letter.open .inside { display: flex; }
+.letter.open .meta { display: none; }
+.inside .score { font: 700 clamp(22px, 3vw, 34px)/1 var(--caps); color: var(--wax); }
+.inside .read { font: 700 12px/1 var(--caps); letter-spacing: .08em; color: var(--parchment-ink); border-bottom: 1px solid currentColor; padding-bottom: 2px; margin-top: 4px; }
+
+/* ---------- episode dialog ---------- */
+dialog#episode-dialog { padding: 0; border: 0; background: transparent; max-width: min(980px, 94vw); width: 100%; max-height: 92vh; color: var(--parchment-ink); }
+dialog#episode-dialog::backdrop { background: rgba(3,4,15,.78); backdrop-filter: blur(3px); }
+.ep-sheet { position: relative; border-radius: 10px; padding: clamp(20px, 4vw, 44px); overflow: auto; max-height: 92vh;
+  background: radial-gradient(120% 80% at 30% 0%, #f7ebcf, var(--parchment) 55%, #d6bd88); box-shadow: inset 0 0 70px rgba(110,70,20,.35); }
+.ep-close { position: absolute; top: 14px; right: 16px; font-size: 20px; background: none; border: 0; cursor: pointer; color: var(--parchment-ink-2); }
+.ep-sheet h2 { color: var(--parchment-ink); margin-bottom: 2px; }
+.ep-sheet .sub { font: italic 500 18px var(--serif); color: var(--parchment-ink-2); margin: 0 0 22px; }
+.ep-sheet h3 { font: 700 20px/1.2 var(--caps); margin: 28px 0 10px; border-bottom: 1px dashed rgba(90,60,20,.4); padding-bottom: 6px; }
+.ep-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.ep-stats div { border-top: 2px solid rgba(90,60,20,.4); padding-top: 8px; }
+.ep-stats b { display: block; font: 700 28px/1.1 var(--caps); color: var(--wax); }
+.ep-stats span { font-size: 12.5px; color: var(--parchment-ink-2); }
+.ep-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.ep-charts svg { width: 100%; height: auto; }
+.ep-charts .cap { font: 600 13px var(--sans); color: var(--parchment-ink-2); }
+.digest { font: 500 18px/1.5 var(--serif); background: rgba(255,250,235,.45); border-left: 3px solid var(--wax); padding: 12px 16px; margin: 0 0 14px; }
+.articles { list-style: none; padding: 0; margin: 0; }
+.articles li { padding: 10px 0; border-bottom: 1px dashed rgba(90,60,20,.3); }
+.articles a { font: 700 17px/1.3 var(--serif); color: var(--parchment-ink); }
+.articles p { margin: 4px 0 0; font: 500 16px/1.4 var(--serif); color: var(--parchment-ink-2); }
+.articles small { font-size: 12px; color: var(--parchment-ink-2); }
+.reviews { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.review { background: rgba(255,250,235,.5); border-radius: 6px; padding: 12px 14px; font: 500 16px/1.4 var(--serif); }
+.review small { display: block; font: 600 12px var(--sans); color: var(--parchment-ink-2); margin-top: 6px; }
+.ep-sheet .muted { font: italic 500 16px var(--serif); color: var(--parchment-ink-2); }
+/* dark cards keep their own light ink inside the parchment sheet */
+.ep-sheet .wcard, .ep-sheet .wcard p { color: var(--ink); }
+.ep-sheet .wcard a { color: var(--gold); }
+.ep-sheet .hourglass .p, .ep-sheet .talk .c, .ep-sheet .talk .house { color: var(--parchment-ink-2); }
+.ep-sheet .talk li { border-bottom-color: rgba(90,60,20,.25); }
+.ep-sheet .talk .name { color: var(--parchment-ink); }
+.ep-sheet a { color: var(--wax); }
+
+@media (max-width: 860px) {
+  .social-grid, .ep-charts, .reviews { grid-template-columns: 1fr; }
+  .ep-stats { grid-template-columns: 1fr 1fr; }
+  .topic { grid-template-columns: 110px 1fr 42px; }
+}
+
+/* ---------- magic layer: flybys, sparkles, drifting letters, flourishes ---------- */
+.flyers { position: fixed; inset: 0; pointer-events: none; z-index: 50; overflow: hidden; }
+.flyer { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
+.flyer svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* flybys stay in the side margins, outside the content column */
+.flyer.side { animation: sideUp var(--dur, 9s) ease-in-out forwards; }
+@keyframes sideUp {
+  0% { transform: translate(var(--x0), 108vh) rotate(var(--rot)); opacity: 0; }
+  8% { opacity: 1; }
+  35% { transform: translate(var(--x1), 62vh) rotate(var(--rot)); }
+  65% { transform: translate(var(--x0), 28vh) rotate(var(--rot)); }
+  92% { opacity: 1; }
+  100% { transform: translate(var(--x1), -30vh) rotate(var(--rot)); opacity: 0; } }
+.wing { transform-box: fill-box; animation: flap .32s ease-in-out infinite alternate; }
+.wing.l { transform-origin: 100% 100%; } .wing.r { transform-origin: 0% 100%; }
+@keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(-.55); } }
+.cloak { transform-box: fill-box; transform-origin: 100% 0%; animation: cloak .5s ease-in-out infinite alternate; }
+@keyframes cloak { from { transform: skewY(0deg) scaleX(1); } to { transform: skewY(6deg) scaleX(1.06); } }
+.trail { stroke-dasharray: 2 9; animation: trail .6s linear infinite; }
+@keyframes trail { to { stroke-dashoffset: 22; } }
+.glint { animation: twinkle .7s ease-in-out infinite alternate; }
+
+.spark { position: fixed; z-index: 60; pointer-events: none; width: 10px; height: 10px; margin: -5px 0 0 -5px; color: #f5d98c; font-size: 10px; line-height: 10px; text-shadow: 0 0 6px rgba(245,217,140,.9); animation: spark .9s ease-out forwards; }
+@keyframes spark { to { transform: translate(var(--dx), var(--dy)) scale(.2) rotate(140deg); opacity: 0; } }
+
+#episodes { overflow: hidden; }
+.drift { position: absolute; z-index: -1; width: 44px; aspect-ratio: 1.45; border-radius: 3px; background: linear-gradient(160deg, #f6e9c8, var(--parchment)); opacity: .5; box-shadow: 0 0 14px rgba(232,195,114,.35); animation: drift 18s linear infinite; }
+.drift::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom right, transparent 48%, rgba(90,60,20,.5) 50%, transparent 52%), linear-gradient(to bottom left, transparent 48%, rgba(90,60,20,.5) 50%, transparent 52%); clip-path: polygon(0 0, 100% 0, 50% 55%); }
+@keyframes drift { 0% { transform: translateY(40px) rotate(-10deg); opacity: 0; } 15% { opacity: .5; } 50% { transform: translate(30px, -160px) rotate(12deg); } 85% { opacity: .5; } 100% { transform: translate(-10px, -380px) rotate(-6deg); opacity: 0; } }
+
+.flourish { display: block; width: 180px; height: 22px; margin: 0 0 14px; opacity: .85; }
+section.block h2 { position: relative; }
+
+/* ---------- sections ---------- */
+section.block { padding: 72px 0 8px; position: relative; }
+.divider { height: 1px; background: linear-gradient(90deg, transparent, var(--gold-2), transparent); opacity: .5; margin: 0 auto; max-width: 1120px; position: relative; }
+.divider::after { content: "✦"; position: absolute; left: 50%; top: -11px; transform: translateX(-50%); color: var(--gold); background: var(--night-0); padding: 0 12px; font-size: 14px; }
+h2 { font: 700 clamp(30px, 4.6vw, 48px)/1.08 var(--caps); margin: 0 0 10px; color: var(--ink); letter-spacing: .01em; }
+.lede { font: 500 clamp(18px, 2vw, 21px)/1.45 var(--serif); color: var(--ink-2); margin: 0 0 6px; max-width: 700px; }
+.source { font-size: 12.5px; color: var(--ink-3); }
+.source a { color: var(--ink-3); }
+.head-row { display: flex; justify-content: space-between; gap: 24px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 22px; }
+.big-stat { text-align: right; }
+.big-stat .n { font: 700 clamp(44px, 6vw, 64px)/1 var(--caps); color: var(--gold); text-shadow: 0 0 22px rgba(232,195,114,.35); }
+.big-stat .l { font-size: 13px; color: var(--ink-2); }
+
+/* chart panel */
+.panel { background: linear-gradient(180deg, rgba(21,27,71,.75), rgba(11,16,48,.85)); border: 1px solid var(--line); border-radius: 18px; padding: 18px 18px 12px; box-shadow: 0 30px 80px -40px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.04); }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); margin: 0 4px 8px; }
+.legend i { display: inline-block; width: 16px; height: 2px; vertical-align: middle; margin-right: 6px; background: var(--gold); box-shadow: 0 0 6px var(--gold-glow); }
+.legend i.band { height: 10px; background: rgba(232,195,114,.12); box-shadow: none; border: 1px solid rgba(232,195,114,.22); }
+.legend i.dash { background: repeating-linear-gradient(90deg, var(--ink-2) 0 4px, transparent 4px 7px); box-shadow: none; }
+.chart { position: relative; }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.tip { position: absolute; pointer-events: none; background: rgba(6,9,23,.94); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; color: var(--ink-2); white-space: nowrap; transform: translate(-50%, -110%); opacity: 0; transition: opacity .12s; }
+.tip b { color: var(--ink); font-size: 14px; }
+details.table { margin: 6px 4px 4px; font-size: 13px; color: var(--ink-3); }
+details.table summary { cursor: pointer; }
+details.table table { border-collapse: collapse; margin-top: 8px; }
+details.table td, details.table th { padding: 3px 14px 3px 0; text-align: left; border-bottom: 1px solid var(--line); }
+
+/* letters */
+.letters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px 18px; }
+.letter { position: relative; aspect-ratio: 1.45; border-radius: 6px; background:
+    radial-gradient(120% 80% at 20% 10%, rgba(255,255,255,.35), transparent 60%),
+    linear-gradient(160deg, var(--parchment), var(--parchment-2));
+  box-shadow: 0 18px 30px -18px rgba(0,0,0,.9), inset 0 0 0 1px rgba(90,60,20,.25), inset 0 0 40px rgba(120,80,20,.18);
+  transition: transform .35s cubic-bezier(.2,.8,.2,1); transform: rotate(var(--r, 0deg)); color: var(--parchment-ink); overflow: hidden; }
+.letter:hover { transform: rotate(0deg) translateY(-6px); }
+.letter::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom right, transparent 49.6%, rgba(90,60,20,.28) 50%, transparent 50.4%), linear-gradient(to bottom left, transparent 49.6%, rgba(90,60,20,.28) 50%, transparent 50.4%); clip-path: polygon(0 0, 100% 0, 50% 58%); background-color: rgba(214,192,140,.55); }
+.seal { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 26%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #c43a3a, var(--wax) 55%, var(--wax-2)); box-shadow: 0 3px 6px rgba(0,0,0,.45), inset 0 -3px 6px rgba(0,0,0,.35), inset 0 2px 3px rgba(255,255,255,.2);
+  display: grid; place-items: center; font: 700 clamp(14px, 2vw, 20px)/1 var(--caps); color: #f6c9b9; text-shadow: 0 1px 0 rgba(0,0,0,.4); }
+.seal::after { content: ""; position: absolute; inset: 9%; border-radius: 50%; border: 1.5px dashed rgba(255,210,190,.35); }
+.letter::before { clip-path: polygon(0 0, 100% 0, 50% 50%); }
+.letter .meta { position: absolute; left: 0; right: 0; bottom: 7%; text-align: center; color: var(--parchment-ink-2); display: flex; flex-direction: column; gap: 2px; }
+.letter .meta b { font: 700 14px/1.1 var(--caps); letter-spacing: .06em; color: var(--parchment-ink); }
+.letter .meta span { font: italic 500 14px/1.1 var(--serif); }
+.letter.open { background: linear-gradient(160deg, #f6ead0, var(--parchment)); }
+.letter.open::before, .letter.open .seal { display: none; }
+.letter .inside { display: none; padding: 14px 16px; height: 100%; flex-direction: column; justify-content: space-between; }
+.letter.open .inside { display: flex; }
+.inside .score { font: 700 40px/1 var(--caps); color: var(--wax); }
+.inside small { font-size: 11.5px; color: var(--parchment-ink-2); }
+
+/* map */
+.map-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 22px; align-items: stretch; }
+.parchment { position: relative; border-radius: 10px; color: var(--parchment-ink); background:
+   radial-gradient(130% 90% at 30% 20%, #f4e6c4 0%, var(--parchment) 45%, #d4bb85 100%);
+  box-shadow: 0 30px 60px -30px rgba(0,0,0,.9), inset 0 0 60px rgba(110,70,20,.35), inset 0 0 0 1px rgba(90,60,20,.3); overflow: hidden; }
+.parchment::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .35; mix-blend-mode: multiply; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .15 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.map-svg { display: block; width: 100%; height: auto; }
+.map-svg .label { font: 600 11px var(--caps); fill: var(--parchment-ink-2); letter-spacing: .08em; }
+.map-svg .pin-label { font: 600 12.5px var(--serif); fill: var(--parchment-ink); }
+.ledger { padding: 22px 24px; }
+.ledger h3 { font: 700 20px/1.2 var(--caps); margin: 0 0 4px; }
+.ledger .hint { font: italic 500 16px/1.4 var(--serif); color: var(--parchment-ink-2); margin: 0 0 14px; }
+.ledger ol { list-style: none; padding: 0; margin: 0 0 16px; }
+.ledger li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed rgba(90,60,20,.35); font: 600 17px/1.3 var(--serif); }
+.ledger li span:last-child { font-family: var(--sans); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.ledger .pending { color: var(--parchment-ink-2); font-style: italic; font-weight: 500; }
+.ledger-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ledger-stats div { border-top: 2px solid rgba(90,60,20,.4); padding-top: 8px; }
+.ledger-stats b { display: block; font: 700 28px/1.1 var(--caps); color: var(--wax); }
+.ledger-stats span { font-size: 12.5px; color: var(--parchment-ink-2); }
+.watch { margin-top: 22px; padding-top: 14px; border-top: 1px dashed rgba(90,60,20,.35); }
+.watch h4 { font: 700 14px var(--caps); letter-spacing: .06em; margin: 0 0 8px; }
+.watch ul { margin: 0; padding-left: 18px; font: 500 16px/1.45 var(--serif); }
+.watch li::marker { content: "✦  "; color: var(--wax); font-size: 11px; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -5; pointer-events: none; opacity: .55;
+  background-image: radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 37% 62%, #fff 50%, transparent 51%), radial-gradient(1.4px 1.4px at 68% 34%, #f5e3b5 50%, transparent 51%), radial-gradient(1px 1px at 82% 78%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 22% 88%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 55% 8%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 93% 12%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 5% 50%, #f5e3b5 50%, transparent 51%);
+  background-size: 520px 520px; }
+body::after { content: ""; position: fixed; inset: 0; z-index: -6; background: radial-gradient(80% 60% at 50% 0%, #0e1440 0%, transparent 70%), radial-gradient(60% 50% at 100% 100%, #1a1240 0%, transparent 70%), var(--night-0); }
+body { background: transparent; }
+
+/* ledger of numbers */
+.numbers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: rgba(11,16,48,.6); }
+.numbers > div { padding: 22px 20px; border-right: 1px solid var(--line); }
+.numbers > div:last-child { border-right: 0; }
+.numbers .n { font: 700 clamp(32px, 4vw, 44px)/1 var(--caps); color: var(--gold); text-shadow: 0 0 18px rgba(232,195,114,.3); }
+.numbers .l { font: 500 17px/1.3 var(--serif); color: var(--ink); margin-top: 8px; }
+.numbers .s { font-size: 12px; color: var(--ink-3); margin-top: 6px; }
+
+/* house cup */
+.cup-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 28px; align-items: start; }
+.hourglasses { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.hourglass { text-align: center; }
+.hourglass svg { width: 100%; max-width: 150px; height: auto; display: block; margin: 0 auto; filter: drop-shadow(0 12px 18px rgba(0,0,0,.6)); }
+.hourglass .h { font: 700 15px/1.2 var(--caps); margin-top: 10px; }
+.hourglass .p { font: 600 13px var(--sans); color: var(--ink-2); }
+.talk { list-style: none; margin: 0; padding: 0; counter-reset: c; }
+.talk li { display: grid; grid-template-columns: 28px 1fr auto; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); counter-increment: c; }
+.talk li::before { content: counter(c); font: 700 15px var(--caps); color: var(--gold); text-align: center; }
+.talk .name { font: 600 19px/1.2 var(--serif); }
+.talk .bar { height: 3px; border-radius: 3px; margin-top: 5px; background: var(--house); box-shadow: 0 0 8px var(--house); }
+.talk .house { font-size: 12px; color: var(--ink-3); }
+.talk .c { font: 600 14px var(--sans); color: var(--ink-2); }
+
+/* whispers */
+.whispers { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.whisper { position: relative; padding: 18px 20px 16px; border-radius: 4px; color: var(--parchment-ink); background: linear-gradient(170deg, #f3e5c3, var(--parchment-2)); box-shadow: 0 14px 24px -16px rgba(0,0,0,.9); transform: rotate(var(--r)); }
+.whisper q { font: italic 500 21px/1.25 var(--serif); quotes: "“" "”"; }
+.whisper .whisper-term { display: block; margin-top: 6px; font: 500 12px var(--sans); color: var(--parchment-ink-2); }
+.whisper .whisper-pct { display: inline-block; margin-top: 10px; font: 700 22px/1 var(--serif); color: var(--wax); font-variant-numeric: tabular-nums; }
+.whisper .whisper-tag { display: inline-block; margin-left: 10px; padding: 3px 7px; border: 1px solid currentColor; border-radius: 3px; vertical-align: 3px; font: 700 10px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--wax); }
+
+/* footer */
+footer { margin-top: 90px; padding: 56px 0 40px; border-top: 1px solid var(--line); background: linear-gradient(180deg, transparent, rgba(11,16,48,.6)); font-size: 14px; color: var(--ink-2); }
+.foot-title { margin: 0 0 22px; }
+.foot { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; }
+.foot h3 { font: 700 18px var(--caps); color: var(--ink); margin: 0 0 12px; }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq details:first-child { border-top: 1px solid var(--line); }
+.faq summary { cursor: pointer; list-style: none; padding: 15px 30px 15px 0; position: relative; font: 600 17px/1.35 var(--serif); color: var(--ink); }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; position: absolute; right: 4px; top: 12px; font: 400 22px var(--sans); color: var(--gold); transition: transform .2s; }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.faq details p { margin: 0 0 16px; line-height: 1.6; max-width: 62ch; }
+.actor-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.actor-list li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+.actor-list a { text-decoration: none; color: var(--ink); min-width: 0; }
+.actor-list a b { display: block; font-weight: 600; }
+.actor-list a code { display: block; font: 11.5px ui-monospace, Menlo, monospace; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.actor-list a:hover b { color: var(--gold); }
+.actor-list span { color: var(--ink-2); }
+.cta { display: inline-block; margin-top: 16px; padding: 12px 18px; border-radius: 10px; border: 1px solid var(--gold); color: var(--gold); text-decoration: none; font: 700 14px var(--caps); letter-spacing: .04em; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.foot-links .cta { margin-top: 0; }
+.cta.solid { background: var(--gold); color: #1a1405; }
+#updated { margin-top: 14px; font-size: 12.5px; color: var(--ink-3); }
+.byline { margin-top: 48px; padding: 32px 40px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  border: 1px solid var(--line); border-radius: 18px; background: rgba(255,255,255,.035); }
+.byline h3 { font: 600 30px/1.15 var(--serif); color: var(--ink); margin: 0 0 6px; }
+.byline p { margin: 0; font-size: 15px; }
+.byline-links { display: flex; gap: 12px; }
+.byline-links a { display: inline-flex; align-items: center; gap: 9px; padding: 11px 20px; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; color: var(--ink); text-decoration: none; font-weight: 600; }
+.byline-links a:hover { border-color: var(--gold); color: var(--gold); }
+.byline-links svg { width: 18px; height: 18px; }
+.byline-links a[hidden] { display: none; }
+.live-dot { display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: #e0524a; box-shadow: 0 0 0 0 rgba(224,82,74,.6); animation: livePulse 1.6s infinite; vertical-align: 1px; }
+@keyframes livePulse { 70% { box-shadow: 0 0 0 8px rgba(224,82,74,0); } 100% { box-shadow: 0 0 0 0 rgba(224,82,74,0); } }
+@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+.foot-bottom { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+.foot-bottom p { margin: 0 0 8px; max-width: 70ch; font-size: 13px; color: var(--ink-3); line-height: 1.55; }
+.foot-bottom a { color: var(--gold); }
+.foot-logo img { height: 30px; width: auto; display: block; }
+@media (max-width: 760px) { .actor-list li { grid-template-columns: 1fr; gap: 2px; } .byline { padding: 24px; } .byline h3 { font-size: 24px; } .foot-bottom { flex-direction: column; align-items: flex-start; } }
+
+@media (max-width: 860px) {
+  .letters { grid-template-columns: repeat(2, 1fr); }
+  .map-grid, .cup-grid, .foot { grid-template-columns: 1fr; }
+  .numbers { grid-template-columns: 1fr 1fr; }
+  .numbers > div:nth-child(2) { border-right: 0; }
+  .numbers > div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+  .owl { grid-template-columns: 1fr; padding: 24px; }
+  .owl svg { max-width: 150px; }
+  .big-stat { text-align: left; }
+  .hero-copy { padding-bottom: 42vh; }
+}
+@media (max-width: 700px) {
+  .hero { background: #05081a; }
+  .scene { top: auto; height: 58%; }
+  .hero-copy { padding-bottom: 54vh; }
+}
+@media (max-width: 480px) {
+  .hourglasses { grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  .verdict svg { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <!-- Night scene: everything below is drawn here, no external art. -->
+  <svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#05081a"/><stop offset=".45" stop-color="#101645"/><stop offset=".72" stop-color="#25306e"/><stop offset=".86" stop-color="#4a3f74"/><stop offset="1" stop-color="#6b4f6e"/>
+      </linearGradient>
+      <radialGradient id="moonGlow"><stop offset="0" stop-color="#fff4d6" stop-opacity=".55"/><stop offset=".35" stop-color="#f5dfa8" stop-opacity=".16"/><stop offset="1" stop-color="#f5dfa8" stop-opacity="0"/></radialGradient>
+      <radialGradient id="moon" cx=".4" cy=".35"><stop offset="0" stop-color="#fffaf0"/><stop offset=".7" stop-color="#f1e2bd"/><stop offset="1" stop-color="#d9c48f"/></radialGradient>
+      <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2357"/><stop offset="1" stop-color="#05071a"/></linearGradient>
+      <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f86b8" stop-opacity="0"/><stop offset=".6" stop-color="#8f86b8" stop-opacity=".22"/><stop offset="1" stop-color="#8f86b8" stop-opacity="0"/></linearGradient>
+      <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+      <filter id="winGlow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <rect width="1600" height="900" fill="url(#sky)"/>
+    <g id="stars"></g>
+    <g id="moonG"><circle cx="1240" cy="170" r="210" fill="url(#moonGlow)"/>
+    <circle cx="1240" cy="170" r="54" fill="url(#moon)"/>
+    <circle cx="1222" cy="158" r="9" fill="#d8c48f" opacity=".35"/><circle cx="1258" cy="186" r="6" fill="#d8c48f" opacity=".3"/></g>
+
+    <!-- far mountains -->
+    <path d="M0 610 L120 540 L210 575 L330 470 L430 540 L520 500 L640 585 L760 520 L880 560 L1000 480 L1120 545 L1260 470 L1400 540 L1500 505 L1600 540 L1600 900 L0 900Z" fill="#1d2257"/>
+    <rect y="560" width="1600" height="90" fill="url(#mist)"/>
+    <!-- mid mountains -->
+    <path d="M0 660 L90 600 L180 640 L300 575 L420 640 L520 610 L600 650 L700 615 L820 665 L940 620 L1040 670 L1600 670 L1600 900 L0 900Z" fill="#141943"/>
+
+    <g transform="translate(40 462) scale(.34)">
+    <g id="viaduct" fill="#0d1236"></g>
+    <!-- distant railway: the train comes out from behind the left hill and runs on behind the castle rock -->
+    <clipPath id="deckClip"><rect x="40" y="480" width="2800" height="120"/></clipPath>
+    <g clip-path="url(#deckClip)"><g class="train">
+      <g id="smoke" fill="#cfc8e6"></g>
+      <g fill="#0a0d26">
+        <!-- four carriages, then the engine at the front (right), travelling right -->
+        <rect x="0" y="562" width="88" height="26" rx="3"/><rect x="94" y="562" width="88" height="26" rx="3"/><rect x="188" y="562" width="88" height="26" rx="3"/><rect x="282" y="562" width="88" height="26" rx="3"/>
+        <rect x="376" y="566" width="74" height="22" rx="3"/><rect x="374" y="550" width="26" height="20" rx="2"/><rect x="430" y="552" width="10" height="16"/>
+        <path d="M450 580 L460 588 L450 588 Z"/>
+      </g>
+      <g id="trainWindows" fill="#ffd27a" filter="url(#winGlow)"></g>
+      <circle cx="452" cy="574" r="3" fill="#fff3c4" filter="url(#winGlow)"/>
+    </g></g>
+    <g fill="#10153d">
+      <!-- left: the line comes round a pine-covered hill -->
+      <path d="M-160 790 L-160 548 C -100 500, -30 500, 20 530 C 52 550, 70 575, 82 606 C 92 640, 100 700, 112 790 Z"/>
+      <g id="hillPines"></g>
+    </g>
+    </g>
+    <!-- cliff + castle (right) -->
+    <path d="M905 700 L922 640 L930 598 L966 596 L985 640 L1000 700 L1012 620 L1050 575 L1120 566 L1180 560 L1260 562 L1330 566 L1420 560 L1500 566 L1600 570 L1600 900 L880 900Z" fill="#0d1133"/>
+    <g id="castle" fill="#0f1438"></g>
+    <g id="castleWindows" fill="#ffc861" filter="url(#winGlow)" class="window-glow"></g>
+    <!-- lake -->
+    <rect y="700" width="1600" height="200" fill="url(#lake)"/>
+    <g id="reflections" fill="#ffc861" opacity=".35" filter="url(#soft)"></g>
+    <path d="M0 700 L1600 700" stroke="#3b3f7a" stroke-width="1" opacity=".6"/>
+
+    <!-- viaduct (left) -->
+    <!-- foreground pines -->
+    <g id="pines" fill="#05081c"></g>
+  </svg>
+  <div class="candles" id="candles"></div>
+
+  <nav><div class="wrap">
+    <a href="https://apify.com/?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" aria-label="Apify"><img src="apify-logo-white.svg" alt="Apify"></a>
+    <span class="pill" id="countdown">Premiere <b>25 Dec</b></span>
+  </div></nav>
+
+  <div class="wrap">
+    <div class="hero-copy">
+      <div class="eyebrow">An unofficial data tracker</div>
+      <h1>Episode Pulse</h1>
+      <p class="question">Will the new Harry Potter series cast a spell on the real world?</p>
+      <div class="verdict"><strong id="verdict">The magic is stirring.</strong><svg id="spark" viewBox="0 0 150 26" aria-hidden="true"></svg></div>
+      <p class="verdict-sub" id="verdict-sub">Reading the signals…</p>
+      <div class="hero-links"><a href="#how">Live data from Apify Actors</a></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="block" id="pulse">
+    <div class="wrap">
+      <div class="head-row">
+        <div>
+          <h2>The Owlery</h2>
+          <p class="lede">How many owls the world sends about the series each day, measured in Google searches. Each episode will leave its own spike here.</p>
+          <div class="source">Google search interest for “harry potter hbo”, worldwide, 100 = peak of the period · <a href="https://apify.com/apify/google-trends-scraper?utm_source=hp-pulse&utm_medium=dashboard">Google Trends Scraper</a></div>
+        </div>
+        <div class="big-stat"><div class="n num" id="today-val">–</div><div class="l" id="today-lbl">latest full day</div></div>
+      </div>
+      <div class="panel">
+        <div class="legend"><span><i></i>Search interest</span><span><i class="band"></i>Usual range</span><span><i class="dash"></i>Episodes</span></div>
+        <div class="chart" id="pulse-chart"><div class="tip" id="pulse-tip"></div></div>
+        <details class="table"><summary>Show as table</summary><table id="pulse-table"></table></details>
+      </div>
+    </div>
+  </section>
+  <section class="block" id="social">
+    <div class="wrap">
+      <div class="head-row">
+        <div>
+          <h2>The Pensieve</h2>
+          <p class="lede">The fans’ memories of the series, poured into one basin: what people say on seven networks. An AI reads every post, scores how the writer feels and files it under a topic.</p>
+          <div class="source">Facebook, Instagram, TikTok, X, YouTube, Threads and Reddit · posts scored by an LLM through <a href="https://apify.com/apify/openrouter?utm_source=hp-pulse&utm_medium=dashboard">OpenRouter on Apify</a></div>
+        </div>
+        <div class="big-stat"><div class="n num" id="social-total">–</div><div class="l">posts in the last 7 days</div></div>
+      </div>
+      <div class="panel">
+        <div class="legend" id="sent-legend"></div>
+        <div class="chart" id="sent-chart"><div class="tip" id="sent-tip"></div></div>
+        <div class="chart" id="vol-chart"></div>
+        <p class="empty-note" id="sent-empty" hidden>The Pensieve fills with the first daily run. Sentiment appears here after a few days of posts.</p>
+      </div>
+      <div class="social-grid">
+        <div class="panel">
+          <h3 class="panel-title">What they talk about</h3>
+          <p class="panel-sub">Share of posts by topic. Colour shows how warm the posts are.</p>
+          <div id="topics"></div>
+        </div>
+        <div class="panel">
+          <h3 class="panel-title">This week’s storylines</h3>
+          <p class="panel-sub">Summarised by an AI from the most-discussed posts, with the posts behind each one.</p>
+          <div id="storylines"></div>
+        </div>
+      </div>
+      <h3 class="wall-title">The wall</h3>
+      <p class="panel-sub">The most-engaged posts of the last 7 days, network by network.</p>
+      <div class="tabs" id="wall-tabs" role="tablist"></div>
+      <div class="wall" id="wall"></div>
+    </div>
+  </section>
+  <section class="block" id="cup">
+    <div class="wrap">
+      <div class="head-row">
+        <div>
+          <h2>The House Cup</h2>
+          <p class="lede">A house earns a point every time someone posts that they like one of its characters. The AI reads the attitude, so a name alone earns nothing.</p>
+          <div class="source">Posts from all seven networks, scored by an LLM for each character’s like, dislike or neutral attitude</div>
+        </div>
+        <div class="toggle" role="group" aria-label="Period"><button class="on" data-cup="week">This week</button><button data-cup="allTime">All season</button></div>
+      </div>
+      <div class="cup-grid">
+        <div class="hourglasses" id="hourglasses"></div>
+        <div><ol class="talk" id="talk"></ol></div>
+      </div>
+    </div>
+  </section>
+  <section class="block" id="episodes">
+    <div class="wrap">
+      <div class="head-row"><div>
+        <h2>Eight sealed letters</h2>
+        <p class="lede">One for every episode of season one. A letter breaks its seal the day after its episode airs. Open it to read how that episode landed.</p>
+        <div class="source">IMDb and Rotten Tomatoes ratings and reviews, Google News reviews, social posts · <a href="https://apify.com/logiover/imdb-scraper?utm_source=hp-pulse&utm_medium=dashboard">IMDb Scraper</a>, <a href="https://apify.com/omkar-cloud/rotten-tomatoes-movie-scraper?utm_source=hp-pulse&utm_medium=dashboard">Rotten Tomatoes Scraper</a>, <a href="https://apify.com/memo23/google-news-scraper?utm_source=hp-pulse&utm_medium=dashboard">Google News Scraper</a></div>
+      </div></div>
+      <div class="letters" id="letters"></div>
+    </div>
+  </section>
+  <section class="block" id="whispers">
+    <div class="wrap">
+      <div class="head-row"><div>
+        <h2>Whispers in the search bar</h2>
+        <p class="lede">The searches rising fastest next to the series, and by how much.</p>
+        <div class="source">Google Trends rising queries over the last three months · growth compares each search with its own earlier level · “Breakout” marks growth above 5,000% · questions about the actors’ private lives and looks are left out</div>
+      </div></div>
+      <div class="whispers" id="whisper-list"></div>
+    </div>
+  </section>
+  <section class="block" id="books">
+    <div class="wrap">
+      <div class="head-row">
+        <div>
+          <h2>Reaching for the books</h2>
+          <p class="lede">Does the series send people shopping for the books? Searches on Google Shopping, where people look when they mean to buy.</p>
+          <div class="source">Google Shopping search interest for “harry potter book”, worldwide, 100 = peak of the period · <a href="https://apify.com/apify/google-trends-scraper?utm_source=hp-pulse&utm_medium=dashboard">Google Trends Scraper</a></div>
+        </div>
+        <div class="big-stat"><div class="n num" id="books-val">–</div><div class="l" id="books-lbl">latest week vs. the 4 weeks before</div></div>
+      </div>
+      <div class="panel">
+        <div class="legend"><span><i></i>Shopping searches, 7-day average</span><span><i class="dash"></i>Episodes</span></div>
+        <div class="chart" id="books-chart"><div class="tip" id="books-tip"></div></div>
+      </div>
+    </div>
+  </section>
+  <section class="block" id="places">
+    <div class="wrap">
+      <div class="head-row"><div>
+        <h2>The map of real places</h2>
+        <p class="lede">Where the new series filmed, next to the places the films made famous, and how many people review them. New series locations are added as the press reports them. A slow-burning signal: travel follows a series over months, not days.</p>
+        <div class="source">Google Maps ratings and review counts, refreshed weekly · <a href="https://apify.com/compass/crawler-google-places?utm_source=hp-pulse&utm_medium=dashboard">Google Maps Scraper</a></div>
+      </div></div>
+      <div class="map-grid">
+        <div class="parchment map-box"><div class="map-tools" role="group" aria-label="Map zoom">
+          <button type="button" id="map-in" aria-label="Zoom in">+</button><button type="button" id="map-out" aria-label="Zoom out">−</button><button type="button" id="map-reset" aria-label="Show all of Britain">⤢</button></div><svg class="map-svg" id="map" viewBox="0 0 560 640" role="img" aria-label="Map of Great Britain with tracked filming locations"></svg></div>
+        <div class="parchment ledger">
+          <h3>The traveller’s ledger</h3>
+          <p class="hint">Click a seal for each place’s story and what fans say. Scroll or pinch the map to zoom in, drag to move around.</p>
+          <div class="map-key" role="group" aria-label="Show on the map">
+            <button type="button" data-kind="series" aria-pressed="true"><i style="background:#c9972f"></i>HBO series</button>
+            <button type="button" data-kind="film" aria-pressed="true"><i style="background:#8e1c1c"></i>Films</button>
+            <button type="button" data-kind="fan" aria-pressed="true"><i style="background:#f4e6c4;border:1px solid #6b5234"></i>Fan spots</button>
+            <span class="key-note"><i style="background:#8e1c1c;box-shadow:0 0 0 2px #e8c372"></i>gold ring: films and series</span>
+          </div>
+          <ol id="ledger-places"></ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+
+
+
+
+</main>
+
+<dialog id="episode-dialog" aria-labelledby="ep-title">
+  <div class="ep-sheet">
+    <button class="ep-close" aria-label="Close" onclick="this.closest('dialog').close()">✕</button>
+    <div id="ep-body"></div>
+  </div>
+</dialog>
+
+<footer id="how">
+  <div class="wrap">
+    <h2 class="foot-title">How it works</h2>
+    <div class="foot">
+      <div class="faq">
+        <details><summary>What is this?</summary><p>A live tracker of how HBO’s <em>Harry Potter and the Philosopher’s Stone</em> lands with the public, episode by episode: what people search for, what they post, how critics and viewers rate each episode, and whether fans travel to the places it was filmed.</p></details>
+        <details><summary>Where does the data come from?</summary><p>Public sources only: Google Trends, seven social networks, IMDb, Rotten Tomatoes, Google News and Google Maps. Each is collected by an Apify Actor from the list below, and one orchestrator Actor runs them all and builds this page.</p></details>
+        <details><summary>How often does it update?</summary><p>Social posts every hour. For 12 hours after each episode airs, every 15 minutes, with X and Threads read through Apify server Actors that answer in seconds. Search interest, ratings, reviews and news update every morning, and Google Maps places weekly on Mondays. The page checks for new data by itself, so there is no need to reload. An episode’s letter opens the day after it airs, and its ratings, reviews and articles are tracked for four weeks.</p></details>
+        <details><summary>How do you know how people feel?</summary><p>An LLM (Gemini 2.5 Flash through OpenRouter on Apify) reads up to 150 posts per network a day. For each it decides whether the post is about the series, how the writer feels (from −1 to +1), the main topic, and which characters the writer likes or dislikes. Posts that are only about the films, books or theme parks are left out.</p></details>
+        <details><summary>How is the House Cup counted?</summary><p>A house earns one point for every post that likes one of its characters, Harry for Gryffindor, Draco for Slytherin and so on. Dislikes are shown but not subtracted. Each episode gets its own cup inside its letter.</p></details>
+        <details><summary>What are the whispers?</summary><p>Searches that Google Trends reports as rising fastest next to the series, with their growth over the last three months. Searches about the actors’ private lives or looks are left out. Several of the actors are children.</p></details>
+        <details><summary>Why do some places on the map have no reviews?</summary><p>Google Maps doesn’t rate towns or streets, so places like Lustleigh or Borough High Street show no rating. The popups show only reviews that mention Harry Potter, so a place whose newest reviews are about something else says so.</p></details>
+        <details><summary>Is this official?</summary><p>No. It is an independent data project by Apify and is not affiliated with or endorsed by Warner Bros., HBO, J.K. Rowling or the rights holders.</p></details>
+        <details><summary>Can I build something like this?</summary><p>Yes. The code is open on GitHub and every Actor above runs on Apify’s free plan. Swap the keywords in one config file and it tracks a different show, launch or brand.</p></details>
+      </div>
+      <div>
+        <h3>Built with Apify Actors</h3>
+        <ul class="actor-list">
+          <li><a href="https://apify.com/apify/google-trends-scraper?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>Google Trends</b><code>apify/google-trends-scraper</code></a><span>Search interest, rising searches and Google Shopping searches</span></li>
+          <li><a href="https://apify.com/topapi/facebook-search-posts-scraper?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>Facebook</b><code>topapi/facebook-search-posts-scraper</code></a><span>Posts about the series</span></li>
+          <li><a href="https://apify.com/apify/facebook-posts-scraper?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>Facebook pages</b><code>apify/facebook-posts-scraper</code></a><span>HBO’s own posts about the series</span></li>
+          <li><a href="https://apify.com/apify/facebook-comments-scraper?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>Facebook comments</b><code>apify/facebook-comments-scraper</code></a><span>Fans’ comments under HBO’s posts</span></li>
+          <li><a href="https://apify.com/apify/instagram-hashtag-scraper?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>Instagram</b><code>apify/instagram-hashtag-scraper</code></a><span>Posts under the series’ hashtags</span></li>
+          <li><a href="https://apify.com/clockworks/tiktok-scraper?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>TikTok</b><code>clockworks/tiktok-scraper</code></a><span>Videos under the series’ hashtags</span></li>
+          <li><a href="https://apify.com/apidojo/x-api?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>X</b><code>apidojo/x-api</code></a><span>Posts about the series, through a server Actor that answers in seconds</span></li>
+          <li><a href="https://apify.com/streamers/youtube-scraper?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>YouTube</b><code>streamers/youtube-scraper</code></a><span>New videos about the series</span></li>
+          <li><a href="https://apify.com/lergassy/threads-scraper?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>Threads</b><code>lergassy/threads-scraper</code></a><span>Posts about the series, through its server Actor</span></li>
+          <li><a href="https://apify.com/apify/reddit-scraper?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>Reddit</b><code>apify/reddit-scraper</code></a><span>r/HarryPotteronHBO and HBO posts in r/harrypotter</span></li>
+          <li><a href="https://apify.com/logiover/imdb-scraper?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>IMDb</b><code>logiover/imdb-scraper</code></a><span>Episode ratings and user reviews</span></li>
+          <li><a href="https://apify.com/omkar-cloud/rotten-tomatoes-movie-scraper?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>Rotten Tomatoes</b><code>omkar-cloud/rotten-tomatoes-movie-scraper</code></a><span>Tomatometer and critic reviews</span></li>
+          <li><a href="https://apify.com/lhotanova/google-news-scraper?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>Google News</b><code>lhotanova/google-news-scraper</code></a><span>Review articles and filming-location news</span></li>
+          <li><a href="https://apify.com/apify/website-content-crawler?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>Website Content Crawler</b><code>apify/website-content-crawler</code></a><span>The text of each article, for its summary</span></li>
+          <li><a href="https://apify.com/compass/crawler-google-places?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>Google Maps</b><code>compass/crawler-google-places</code></a><span>Ratings and reviews of the filming locations</span></li>
+          <li><a href="https://apify.com/apify/openrouter?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener"><b>OpenRouter</b><code>apify/openrouter</code></a><span>The LLM that reads posts, reviews and articles</span></li>
+        </ul>
+        <div class="foot-links">
+          <a class="cta" href="https://github.com/danielarypl/hp-episode-pulse" target="_blank" rel="noopener">See the code on GitHub</a>
+          <a class="cta solid" href="https://console.apify.com/sign-up?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener">Try Apify for free</a>
+        </div>
+        <p id="updated"></p>
+      </div>
+    </div>
+    <div class="byline">
+      <div><h3>Built by Daniela Ryplová</h3><p>Follow for more Apify builds and data experiments.</p></div>
+      <div class="byline-links">
+        <a id="by-linkedin" href="" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>LinkedIn</a>
+        <a id="by-x" href="" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23Zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64Z"/></svg>X</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <div>
+        <p>An unofficial, independent data project. Not affiliated with or endorsed by Warner Bros., HBO, J.K. Rowling or the rights holders. Names are used only to describe what is measured. All illustrations are original.</p>
+        <p>Posts on the wall are public and link to their originals. To have one removed, write to <a href="mailto:hello@apify.com">hello@apify.com</a>.</p>
+      </div>
+      <a class="foot-logo" href="https://apify.com/?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" aria-label="Apify"><img src="apify-logo-white.svg" alt="Apify"></a>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* Author links for the footer card. A button shows only when its URL is set. */
+const AUTHOR = {linkedin: "https://www.linkedin.com/in/daniela-ryplova/", x: ""};
+
+const $ = s => document.querySelector(s);
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs = {}, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
+const fmt = n => n == null ? "–" : Intl.NumberFormat("en", {notation: n >= 10000 ? "compact" : "standard", maximumFractionDigits: 1}).format(n);
+const day = iso => new Date(iso + "T00:00:00Z");
+const dfmt = iso => day(iso).toLocaleDateString("en-GB", {day: "numeric", month: "short", timeZone: "UTC"});
+const ROMAN = ["I","II","III","IV","V","VI","VII","VIII","IX","X"];
+// Seeded random so the scene looks the same on every load.
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+/* ---------- scene ---------- */
+(function scene() {
+  const stars = $("#stars");
+  for (let i = 0; i < 170; i++) {
+    const s = el("circle", {cx: rnd() * 1600, cy: rnd() * 520, r: rnd() < .08 ? 1.7 : rnd() * 1.1 + .3, fill: "#fff8e6"}, stars);
+    if (i % 3 === 0) { s.setAttribute("class", "twinkle"); s.style.animationDelay = (rnd() * 3).toFixed(2) + "s"; }
+    else s.setAttribute("opacity", (rnd() * .6 + .3).toFixed(2));
+  }
+  // castle windows + their reflections on the lake
+  const wins = [[1100,490],[1100,515],[1137,450],[1137,480],[1196,420],[1196,450],[1196,480],[1243,370],[1243,400],[1243,440],[1278,440],[1278,470],[1170,500],[1190,500],[1210,500],[1230,500],[1250,500],[1270,500],[1290,500],[1310,500],[1342,465],[1342,495],[1392,400],[1392,430],[1392,470],[1432,360],[1432,395],[1432,430],[1472,455],[1472,485],[1510,420],[1510,455],[1550,485],[946,520],[946,545],[1080,535],[1360,525],[1400,525],[1520,530]];
+  const w = $("#castleWindows"), refl = $("#reflections");
+  wins.forEach(([x, y], i) => {
+    if (i % 7 === 3) return;
+    const tall = y === 500;
+    el("rect", {x, y, width: tall ? 6 : 5, height: tall ? 22 : 9, rx: tall ? 3 : 2.5}, w);
+    el("rect", {x: x - 1, y: 1400 - y - 200 + (i % 4) * 6, width: 7, height: 26 + (i % 3) * 10, rx: 3}, refl);
+  });
+  // castle: a cluster of slender towers, a long hall with tall windows, a bridge to a gatehouse
+  const cas = $("#castle");
+  const tower = (x, w, top, base = 560, roof = 2.2) => {
+    el("rect", {x, y: top, width: w, height: base - top}, cas);
+    el("polygon", {points: `${x - 4},${top} ${x + w / 2},${top - w * roof} ${x + w + 4},${top}`}, cas);
+    el("rect", {x: x + w / 2 - .6, y: top - w * roof - 14, width: 1.2, height: 14}, cas);
+  };
+  const crenel = (x, w, y) => { let d = `M${x} ${y + 8}`; for (let i = 0; i < w; i += 8) d += ` L${x + i} ${y} L${x + i + 4} ${y} L${x + i + 4} ${y + 8} L${x + i + 8} ${y + 8}`; el("path", {d: d + ` L${x + w} ${y + 30} L${x} ${y + 30}Z`}, cas); };
+  el("rect", {x: 1060, y: 520, width: 520, height: 60}, cas);
+  crenel(1060, 90, 505); crenel(1300, 120, 470); el("rect", {x: 1300, y: 478, width: 120, height: 90}, cas);
+  el("path", {d: "M1150 560 L1150 470 L1240 430 L1330 470 L1330 560Z"}, cas); // great hall + gable roof
+  tower(1092, 22, 470); tower(1132, 16, 430); tower(1184, 30, 395, 560, 2.6); tower(1236, 20, 345, 560, 3);
+  tower(1268, 26, 410); tower(1336, 18, 440); tower(1380, 34, 375, 560, 2.8); tower(1426, 22, 330, 560, 3.2);
+  tower(1462, 28, 430); tower(1506, 18, 395, 560, 3); tower(1540, 26, 460);
+  // bridge to the gatehouse on the left
+  el("path", {d: "M958 548 L1060 548 L1060 556 L1052 556 L1052 600 L1046 600 A 12 30 0 0 0 1020 600 L1014 600 L1014 556 L1006 556 L1006 610 L1000 610 A 12 30 0 0 0 974 610 L968 610 L968 556 L958 556Z"}, cas);
+  tower(938, 22, 500, 600, 2);
+  // viaduct: a long, slightly bowed deck on tall slim arches
+  const v = $("#viaduct");
+  el("rect", {x: 40, y: 588, width: 2800, height: 8}, v);
+  el("rect", {x: 40, y: 586, width: 2800, height: 2, fill: "#161c47"}, v);
+  for (let i = 0; i < 68; i++) {
+    const x = 44 + i * 41, foot = 786;
+    el("path", {d: `M${x} 596 L${x + 41} 596 L${x + 41} ${foot} L${x + 35} ${foot} L${x + 35} 628 A 14.5 16 0 0 0 ${x + 6} 628 L${x + 6} ${foot} L${x} ${foot}Z`}, v);
+  }
+  // small pines along the two hill crests
+  const hp = $("#hillPines");
+  [[-110, 528, 34], [-70, 514, 42], [-30, 512, 38], [8, 522, 30]]
+    .forEach(([x, y, h]) => el("path", {d: `M${x} ${y} L${x + h * .22} ${y - h} L${x + h * .44} ${y} Z M${x + h * .06} ${y - h * .35} L${x + h * .22} ${y - h * 1.15} L${x + h * .38} ${y - h * .35} Z`}, hp));
+  // train windows + smoke
+  const tw = $("#trainWindows");
+  [0, 94, 188, 282].forEach(cx => { for (let k = 0; k < 6; k++) el("rect", {x: cx + 8 + k * 13, y: 568, width: 7, height: 7, rx: 1}, tw); });
+  const sm = $("#smoke");
+  for (let k = 0; k < 5; k++) { const p = el("circle", {cx: 435, cy: 546, r: 9, class: "puff"}, sm); p.style.animationDelay = (k * .6) + "s"; }
+  // foreground pines
+  const pines = $("#pines");
+  const pine = (x, h) => el("path", {d: `M${x} 900 L${x} ${900 - h * .15} L${x - h * .22} ${900 - h * .15} L${x - 2} ${900 - h * .45} L${x - h * .17} ${900 - h * .45} L${x - 1} ${900 - h * .72} L${x - h * .11} ${900 - h * .72} L${x + 3} ${900 - h} L${x + h * .11 + 6} ${900 - h * .72} L${x + 7} ${900 - h * .72} L${x + h * .17 + 6} ${900 - h * .45} L${x + 8} ${900 - h * .45} L${x + h * .22 + 6} ${900 - h * .15} L${x + 6} ${900 - h * .15} L${x + 6} 900Z`}, pines);
+  [[20, 300],[80, 220],[140, 260],[200, 170],[1560, 240],[1500, 180]].forEach(([x, h]) => pine(x, h));
+  // floating candles
+  const narrow = window.matchMedia("(max-width: 700px)").matches;
+  // On phones the castle is the picture: anchor the scene right, keep candles small and quiet.
+  if (narrow) { document.querySelector(".scene").setAttribute("preserveAspectRatio", "xMaxYMax slice"); $("#moonG").style.display = "none"; }
+  const c = $("#candles");
+  for (let i = 0; i < (narrow ? 8 : 16); i++) {
+    const d = document.createElement("div");
+    d.className = "candle";
+    d.style.left = (rnd() * 96 + 2) + "%";
+    d.style.top = (rnd() * 34 + 6) + "%";
+    const s = narrow ? .4 + rnd() * .3 : .55 + rnd() * .6; d.style.transform = `scale(${s})`; d.style.opacity = narrow ? .45 : (.55 + s * .4).toFixed(2);
+    d.style.animationDelay = (-rnd() * 6).toFixed(2) + "s"; d.style.animationDuration = (5 + rnd() * 3).toFixed(2) + "s";
+    c.appendChild(d);
+  }
+})();
+
+/* ---------- line chart (pulse, books, episode ratings, sentiment) ---------- */
+// Drawn at the real container width so text stays 11px+ on phones.
+function lineChart(box, curve, {tip, table, markers = [], yMin = 0, yMax = 100, yTicks = [0, 25, 50, 75, 100], band = true, xEnd, height, color = "#e8c372", fmtY = v => v, label = "Search interest", zero = false, light = false} = {}) {
+  box.querySelector("svg")?.remove();
+  if (!curve.length) return;
+  const W = Math.max(300, Math.round(box.clientWidth || 600)), narrow = W < 600;
+  const H = height ?? (narrow ? 240 : 330), m = {l: 34, r: narrow ? 30 : 56, t: 18, b: 28};
+  const ink = light ? "#6b5234" : "#928ea3", grid = light ? "rgba(90,60,20,.15)" : "rgba(232,195,114,.08)";
+  const x0 = day(curve[0].date).getTime();
+  const x1 = Math.max(day(curve[curve.length - 1].date).getTime(), xEnd ? day(xEnd).getTime() : 0) + 864e5;
+  const X = t => m.l + (t - x0) / (x1 - x0) * (W - m.l - m.r);
+  const Y = v => H - m.b - (v - yMin) / (yMax - yMin) * (H - m.t - m.b);
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": label});
+  box.prepend(svg);
+  const defs = el("defs", {}, svg);
+  const gid = "g" + Math.random().toString(36).slice(2, 8);
+  const f = el("filter", {id: gid + "f", x: "-10%", y: "-30%", width: "120%", height: "160%"}, defs);
+  el("feGaussianBlur", {stdDeviation: light ? 0 : 3.5, result: "b"}, f); const fm = el("feMerge", {}, f); el("feMergeNode", {in: "b"}, fm); el("feMergeNode", {in: "SourceGraphic"}, fm);
+  const g = el("linearGradient", {id: gid + "a", x1: 0, y1: 0, x2: 0, y2: 1}, defs);
+  el("stop", {offset: 0, "stop-color": color, "stop-opacity": .2}, g); el("stop", {offset: 1, "stop-color": color, "stop-opacity": 0}, g);
+  yTicks.forEach(v => {
+    el("line", {x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: v === 0 && zero ? (light ? "rgba(90,60,20,.4)" : "rgba(243,234,215,.3)") : grid}, svg);
+    el("text", {x: m.l - 8, y: Y(v) + 4, "text-anchor": "end", fill: ink, "font-size": 11}, svg).textContent = fmtY(v);
+  });
+  const vals = curve.map(p => p.value).filter(v => v != null).sort((a, b) => a - b);
+  if (band && vals.length > 6) {
+    const q = p => vals[Math.floor(p * (vals.length - 1))];
+    el("rect", {x: m.l, width: X(day(curve[curve.length - 1].date).getTime()) - m.l, y: Y(q(.75)), height: Y(q(.25)) - Y(q(.75)), fill: "rgba(232,195,114,.07)"}, svg);
+  }
+  const step = narrow ? 14 : 7;
+  for (let t = x0; t <= x1; t += step * 864e5) el("text", {x: X(t), y: H - 8, "text-anchor": "middle", fill: ink, "font-size": 11}, svg).textContent = dfmt(new Date(t).toISOString().slice(0, 10));
+  markers.forEach((mk, i) => {
+    const mx = X(day(mk.date).getTime());
+    if (mx < m.l || mx > W - m.r + 1) return;
+    el("line", {x1: mx, x2: mx, y1: m.t, y2: H - m.b, stroke: light ? "#6b5234" : "#cfc5ad", "stroke-dasharray": "3 4", opacity: .55}, svg);
+    if (mk.label) el("text", {x: mx + 4, y: m.t + 10 + (i % 2) * 13, fill: light ? "#8e1c1c" : "#e8c372", "font-size": 11, "font-family": "Cinzel, serif", "font-weight": 700}, svg).textContent = mk.label;
+  });
+  const pts = curve.filter(p => p.value != null).map(p => [X(day(p.date).getTime()), Y(p.value), p]);
+  if (!pts.length) return;
+  const path = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  if (!zero) el("path", {d: path + ` L${pts[pts.length - 1][0]} ${Y(yMin)} L${pts[0][0]} ${Y(yMin)} Z`, fill: `url(#${gid}a)`}, svg);
+  el("path", {d: path, fill: "none", stroke: color, "stroke-width": 2.2, "stroke-linejoin": "round", filter: `url(#${gid}f)`}, svg);
+  const last = pts[pts.length - 1];
+  el("circle", {cx: last[0], cy: last[1], r: 4.5, fill: color, stroke: light ? "#f4e6c4" : "#0b1030", "stroke-width": 2}, svg);
+  el("text", {x: last[0] + 9, y: last[1] + 4, fill: light ? "#3b2a17" : "#f3ead7", "font-size": 13, "font-weight": 600}, svg).textContent = fmtY(last[2].value);
+  if (tip) {
+    const cross = el("line", {y1: m.t, y2: H - m.b, stroke: light ? "rgba(59,42,23,.35)" : "rgba(243,234,215,.35)", opacity: 0}, svg);
+    const dot = el("circle", {r: 4.5, fill: color, stroke: "#0b1030", "stroke-width": 2, opacity: 0}, svg);
+    const hit = el("rect", {x: m.l, y: 0, width: W - m.l - m.r, height: H, fill: "transparent"}, svg);
+    hit.addEventListener("pointermove", e => {
+      const r = svg.getBoundingClientRect(), sx = (e.clientX - r.left) / r.width * W;
+      let best = pts[0]; for (const p of pts) if (Math.abs(p[0] - sx) < Math.abs(best[0] - sx)) best = p;
+      cross.setAttribute("x1", best[0]); cross.setAttribute("x2", best[0]); cross.setAttribute("opacity", 1);
+      dot.setAttribute("cx", best[0]); dot.setAttribute("cy", best[1]); dot.setAttribute("opacity", 1);
+      tip.innerHTML = `${dfmt(best[2].date)}<br><b>${fmtY(best[2].value)}</b> ${label.toLowerCase()}`;
+      tip.style.left = (best[0] / W * r.width) + "px"; tip.style.top = (best[1] / H * r.height) + "px"; tip.style.opacity = 1;
+    });
+    hit.addEventListener("pointerleave", () => { cross.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); tip.style.opacity = 0; });
+  }
+  if (table) table.innerHTML = `<tr><th>Date</th><th>${label}</th></tr>` + curve.map(p => `<tr><td>${p.date}</td><td>${p.value ?? "–"}</td></tr>`).join("");
+}
+
+function sparkline(curve) {
+  const s = $("#spark"), W = 150, H = 26, n = curve.length;
+  const pts = curve.map((p, i) => [i / (n - 1) * (W - 6) + 2, H - 3 - p.value / 100 * (H - 6)]);
+  el("path", {d: pts.map((p, i) => (i ? "L" : "M") + p.join(" ")).join(" "), fill: "none", stroke: "#e8c372", "stroke-width": 1.4}, s);
+  el("circle", {cx: pts[n - 1][0], cy: pts[n - 1][1], r: 2.6, fill: "#e8c372"}, s);
+}
+
+/* ---------- map ---------- */
+// Label side per area, so the crowded south stays readable.
+const LABEL_SIDE = {Hertfordshire: "tl", Windsor: "bl", Cornwall: "r", Devon: "r", Skipton: "l", London: "r", Oxford: "tr", Gloucester: "l", Wiltshire: "bl", Pembrokeshire: "b", Highlands: "l", Edinburgh: "r", Northumberland: "r", Durham: "r", Yorkshire: "r"};
+function drawMap(points, geo) {
+  const svg = $("#map"), pr = geo.proj;
+  const P = (lng, lat) => [pr.ox + (lng - pr.lng0) * pr.k * pr.s, pr.oy + (pr.lat1 - lat) * pr.s];
+  const defs = el("defs", {}, svg);
+  const rough = el("filter", {id: "rough"}, defs);
+  el("feTurbulence", {type: "fractalNoise", baseFrequency: .04, numOctaves: 2, result: "t"}, rough);
+  el("feDisplacementMap", {in: "SourceGraphic", in2: "t", scale: 5, id: "rough-disp"}, rough);
+  const pinGlow = el("radialGradient", {id: "pinGlow"}, defs);
+  el("stop", {offset: 0, "stop-color": "#8e1c1c", "stop-opacity": .35}, pinGlow); el("stop", {offset: 1, "stop-color": "#8e1c1c", "stop-opacity": 0}, pinGlow);
+  // faint sea lines, then Ireland for context, then Britain inked over it
+  for (let y = 40; y < 640; y += 26) el("path", {d: `M0 ${y} Q 140 ${y - 6} 280 ${y} T 560 ${y}`, fill: "none", stroke: "#6b5234", "stroke-width": .5, opacity: .12, "vector-effect": "non-scaling-stroke"}, svg);
+  el("path", {d: geo.ie, fill: "rgba(160,120,60,.06)", stroke: "#6b5234", "stroke-width": 1, opacity: .55, "stroke-linejoin": "round", filter: "url(#rough)", "vector-effect": "non-scaling-stroke"}, svg);
+  el("path", {d: geo.gb, fill: "none", stroke: "#6b5234", "stroke-width": 5, opacity: .12, "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke"}, svg);
+  el("path", {d: geo.gb, fill: "rgba(160,120,60,.16)", stroke: "#5a4128", "stroke-width": 1.5, "stroke-linejoin": "round", filter: "url(#rough)", "vector-effect": "non-scaling-stroke"}, svg);
+  // compass rose
+  const cr = el("g", {transform: "translate(490 80)", opacity: .75}, svg);
+  el("circle", {r: 30, fill: "none", stroke: "#6b5234", "stroke-width": 1}, cr);
+  el("path", {d: "M0 -40 L6 0 L0 40 L-6 0Z M-40 0 L0 -6 L40 0 L0 6Z", fill: "#6b5234"}, cr);
+  el("text", {y: -46, "text-anchor": "middle", class: "label"}, cr).textContent = "N";
+  el("text", {x: 470, y: 560, class: "label", "text-anchor": "middle", opacity: .7}, svg).textContent = "HERE BE FANS";
+  el("text", {x: 60, y: 450, class: "label", "text-anchor": "middle", opacity: .5}, svg).textContent = "IRELAND";
+
+  mapState = {svg, P, points, pins: el("g", {class: "pins"}, svg), view: {x: 0, y: 0, w: MAP_W, h: MAP_H}, active: new Set(Object.keys(MAP_KINDS))};
+  drawPins();
+  enableMapZoom();
+}
+
+/* Seals. Colour shows what the places are known for: red = the films, gold = the HBO series,
+   red with a gold ring = both, pale = fan spots. Zoomed out, the places in one area share one seal
+   (London's many spots read as one place); zoomed in, every place gets its own. */
+const MAP_W = 560, MAP_H = 640, MAX_ZOOM = 16, SPLIT_ZOOM = 2.5;
+const MAP_KINDS = {series: p => p.kind === "series" || p.kind === "both", film: p => p.kind === "film" || p.kind === "both", fan: p => p.kind === "fan"};
+let mapState = null;
+const shownKind = p => [...mapState.active].some(k => MAP_KINDS[k](p));
+
+function drawPins() {
+  const {pins, P, points, view} = mapState;
+  const k = MAP_W / view.w, split = k >= SPLIT_ZOOM;
+  const s = 1 / Math.pow(k, .8); // seals grow a little when zoomed, not with the map
+  pins.replaceChildren();
+  const groups = {};
+  points.filter(p => p.lat != null && p.lng != null && shownKind(p)).forEach(p => { (groups[split ? p.name : p.area] ||= []).push(p); });
+  const maxR = Math.max(1, ...points.map(p => (split ? p.reviews : null) || 0), ...Object.values(groups).map(ps => ps.reduce((a, p) => a + (p.reviews || 0), 0)));
+  Object.entries(groups).forEach(([label, ps]) => {
+    const lat = ps.reduce((a, p) => a + p.lat, 0) / ps.length, lng = ps.reduce((a, p) => a + p.lng, 0) / ps.length;
+    const [x, y] = P(lng, lat);
+    const reviews = ps.reduce((a, p) => a + (p.reviews || 0), 0);
+    const series = ps.some(p => p.kind === "series" || p.kind === "both");
+    const film = ps.some(p => p.kind === "film" || p.kind === "both");
+    const r = reviews ? 7 + 18 * Math.sqrt(reviews / maxR) : 6;
+    const fill = film ? "#8e1c1c" : series ? "#c9972f" : "#f4e6c4";
+    const g = el("g", {transform: `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${s.toFixed(3)})`, class: "pin", tabindex: 0, role: "button", "aria-label": `${label}: ${ps.length} place${ps.length > 1 ? "s" : ""}`}, pins);
+    el("title", {}, g).textContent = `${ps.map(p => p.name).join(", ")}. Click for details.`;
+    el("circle", {r: r * 2.1, fill: "url(#pinGlow)", opacity: film || series ? 1 : .4}, g);
+    el("circle", {r, fill, stroke: film ? "#5e0f0f" : "#7d5a1f", "stroke-width": 1.5}, g);
+    if (film && series) el("circle", {r: r + 3, fill: "none", stroke: "#e8c372", "stroke-width": 2.5}, g);
+    el("circle", {r: r * .55, fill: "none", stroke: "rgba(255,230,200,.5)", "stroke-dasharray": "2 2"}, g);
+    const side = split ? "r" : LABEL_SIDE[label] || "r";
+    const pos = {r: [r + 6, 4, "start"], l: [-r - 6, 4, "end"], tl: [-r - 2, -r - 4, "end"], tr: [r - 2, -r - 6, "start"], bl: [-r - 2, r + 12, "end"], b: [0, r + 15, "middle"]}[side];
+    el("text", {x: pos[0], y: pos[1], "text-anchor": pos[2], class: "pin-label"}, g).textContent = label + (ps.length > 1 ? ` · ${ps.length}` : "");
+    const title = split ? ps[0].area : label;
+    const open = () => placePopup(title, ps, g);
+    g.addEventListener("click", open);
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+    g.dataset.weight = reviews;
+  });
+  // Names that would overlap another seal's name are hidden (the seal and its tooltip stay); the busiest places keep theirs.
+  const placed = [];
+  [...pins.querySelectorAll(".pin")].sort((a, b) => b.dataset.weight - a.dataset.weight).forEach(g => {
+    const t = g.querySelector(".pin-label"), r = t.getBoundingClientRect();
+    if (!r.width) return;
+    const hit = placed.some(q => r.left < q.right + 4 && r.right > q.left - 4 && r.top < q.bottom + 2 && r.bottom > q.top - 2);
+    if (hit) t.style.display = "none"; else placed.push(r);
+  });
+}
+
+function setMapView(v) {
+  const w = Math.min(MAP_W, Math.max(MAP_W / MAX_ZOOM, v.w)), h = w * MAP_H / MAP_W;
+  const x = Math.min(MAP_W - w, Math.max(0, v.x + (v.w - w) / 2 * (v.anchorX ?? 1))), y = Math.min(MAP_H - h, Math.max(0, v.y + (v.h - h) / 2 * (v.anchorY ?? 1)));
+  mapState.view = {x, y, w, h};
+  mapState.svg.setAttribute("viewBox", `${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`);
+  const k = MAP_W / w;
+  mapState.svg.classList.toggle("zoomed", k > 1.01);
+  // The hand-inked wobble is in map units; keep it the same on screen at any zoom.
+  $("#rough-disp")?.setAttribute("scale", (5 / k).toFixed(3));
+  $("#map-out").disabled = $("#map-reset").disabled = k <= 1.01;
+  $("#map-in").disabled = k >= MAX_ZOOM - .01;
+  document.querySelector(".place-pop")?.remove();
+  drawPins();
+}
+// Zoom by `f` keeping the map point (cx, cy) where it is on screen.
+function zoomMap(f, cx, cy) {
+  const v = mapState.view, w = v.w / f, h = v.h / f;
+  if (cx == null) { cx = v.x + v.w / 2; cy = v.y + v.h / 2; }
+  setMapView({x: cx - (cx - v.x) / f, y: cy - (cy - v.y) / f, w, h, anchorX: 0, anchorY: 0});
+}
+function enableMapZoom() {
+  const svg = mapState.svg;
+  const toMap = (cx, cy) => { const b = svg.getBoundingClientRect(), v = mapState.view; return [v.x + (cx - b.left) / b.width * v.w, v.y + (cy - b.top) / b.height * v.h]; };
+  svg.addEventListener("wheel", e => {
+    const k = MAP_W / mapState.view.w, zoomIn = e.deltaY < 0;
+    // At full view, scrolling down moves the page as usual.
+    if ((!zoomIn && k <= 1.01) || (zoomIn && k >= MAX_ZOOM - .01)) return;
+    e.preventDefault();
+    const [cx, cy] = toMap(e.clientX, e.clientY);
+    zoomMap(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * .006), cx, cy);
+  }, {passive: false});
+  // Drag to move. Pointers: one moves the map, two pinch.
+  const ptrs = new Map(); let last = null, pinch = null;
+  svg.addEventListener("pointerdown", e => {
+    if (e.target.closest(".pin") || (MAP_W / mapState.view.w <= 1.01 && e.pointerType !== "touch")) return;
+    ptrs.set(e.pointerId, [e.clientX, e.clientY]); svg.setPointerCapture(e.pointerId); last = [e.clientX, e.clientY];
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); }
+  });
+  svg.addEventListener("pointermove", e => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    if (ptrs.size === 2 && pinch) {
+      const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      const [cx, cy] = toMap((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+      zoomMap(d / pinch, cx, cy); pinch = d; return;
+    }
+    if (MAP_W / mapState.view.w <= 1.01) return;
+    const b = svg.getBoundingClientRect(), v = mapState.view;
+    const dx = (e.clientX - last[0]) / b.width * v.w, dy = (e.clientY - last[1]) / b.height * v.h;
+    last = [e.clientX, e.clientY];
+    svg.classList.add("dragging");
+    setMapView({x: v.x - dx, y: v.y - dy, w: v.w, h: v.h, anchorX: 0, anchorY: 0});
+  });
+  const up = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (!ptrs.size) svg.classList.remove("dragging"); if (ptrs.size === 1) last = [...ptrs.values()][0]; };
+  svg.addEventListener("pointerup", up); svg.addEventListener("pointercancel", up);
+  $("#map-in").onclick = () => zoomMap(1.8);
+  $("#map-out").onclick = () => zoomMap(1 / 1.8);
+  $("#map-reset").onclick = () => setMapView({x: 0, y: 0, w: MAP_W, h: MAP_H, anchorX: 0, anchorY: 0});
+  setMapView(mapState.view);
+}
+
+/* ---------- house cup ---------- */
+const HOUSES = {Gryffindor: "--gryffindor", Slytherin: "--slytherin", Ravenclaw: "--ravenclaw", Hufflepuff: "--hufflepuff"};
+function hourglass(house, points, max, prefix = "main") {
+  const col = getComputedStyle(document.documentElement).getPropertyValue(HOUSES[house]).trim();
+  const id = prefix + "-" + house.toLowerCase();
+  const fill = max ? points / max : 0;
+  const bottomTop = 200 - fill * 76; // bottom bulb spans y 124..200
+  const gems = [];
+  for (let y = 196; y > bottomTop; y -= 7) for (let x = 40; x < 122; x += 8) gems.push(`<circle cx="${x + (y % 14 ? 4 : 0)}" cy="${y}" r="3.6" fill="${col}"/><circle cx="${x + (y % 14 ? 4 : 0) - 1}" cy="${y - 1.2}" r="1.1" fill="#fff" opacity=".55"/>`);
+  return `<div class="hourglass"><svg viewBox="0 0 160 230" role="img" aria-label="${house}: ${points} points">
+    <defs><clipPath id="glass-${id}"><path d="M36 22 C 36 78, 76 92, 76 112 C 76 132, 36 146, 36 204 L124 204 C124 146, 84 132, 84 112 C 84 92, 124 78, 124 22 Z"/></clipPath>
+    <linearGradient id="gl-${id}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".3" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient></defs>
+    <g clip-path="url(#glass-${id})"><rect x="30" y="20" width="100" height="190" fill="rgba(10,14,40,.65)"/>
+      <rect x="30" y="${50}" width="100" height="${Math.max(0, 60 * (1 - fill))}" fill="${col}" opacity=".25"/>${gems.join("")}</g>
+    <path d="M36 22 C 36 78, 76 92, 76 112 C 76 132, 36 146, 36 204 L124 204 C124 146, 84 132, 84 112 C 84 92, 124 78, 124 22 Z" fill="url(#gl-${id})" stroke="rgba(243,234,215,.45)" stroke-width="1.5"/>
+    <rect x="22" y="8" width="116" height="14" rx="3" fill="#b8893a"/><rect x="22" y="204" width="116" height="14" rx="3" fill="#b8893a"/>
+    <rect x="22" y="8" width="116" height="4" rx="2" fill="#f0d38c"/><rect x="22" y="204" width="116" height="4" rx="2" fill="#f0d38c"/>
+    <rect x="26" y="22" width="5" height="182" fill="#8a6524"/><rect x="129" y="22" width="5" height="182" fill="#8a6524"/>
+  </svg><div class="h">${house}</div><div class="p num">${points} points</div></div>`;
+}
+
+/* ---------- render ---------- */
+// Where the page data lives: ?data=<url>, else the <meta name="data-url">, else the local file.
+const DATA_URL = new URLSearchParams(location.search).get("data") || document.querySelector('meta[name="data-url"]')?.content || "data/dashboard.json";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const safeUrl = u => /^https?:\/\//i.test(u || "") ? esc(u) : "#";
+const PLATFORM_NAMES = {facebook: "Facebook", instagram: "Instagram", tiktok: "TikTok", x: "X", youtube: "YouTube", threads: "Threads", reddit: "Reddit"};
+const TOPIC_NAMES = {casting: "Casting", faithfulness: "Book accuracy", visuals: "Look & feel", story: "Story & pacing", characters: "Characters", release: "Release & schedule", rowling: "J.K. Rowling", films: "Versus the films", merch: "Books & merch", other: "Other"};
+// Diverging sentiment colour: wax red (negative) through grey to gold (positive).
+const sentColor = s => s == null ? "#8a8799" : s >= .2 ? "#e8c372" : s <= -.2 ? "#d0504a" : "#a9a3b8";
+const sentLabel = s => s == null ? "unscored" : s >= .2 ? "warm" : s <= -.2 ? "cold" : "mixed";
+const pct = (a, b) => b ? Math.round((a / b - 1) * 100) : null;
+const signed = n => n == null ? "–" : (n > 0 ? "+" : "") + n + "%";
+let DATA;
+
+function episodeMarkers(d) {
+  const seen = new Set();
+  return d.episodes.filter(e => !seen.has(e.releaseDate) && seen.add(e.releaseDate))
+    .map(e => ({date: e.releaseDate, label: d.episodes.filter(x => x.releaseDate === e.releaseDate).map(x => ROMAN[x.number - 1]).join("+")}));
+}
+
+function renderHero(d) {
+  const curve = d.pulse.curve, premiere = d.series.premiere;
+  if (!curve.length) return;
+  const last = curve[curve.length - 1];
+  const mean = curve.reduce((a, p) => a + p.value, 0) / curve.length;
+  const ratio = last.value / mean;
+  const today = new Date().toISOString().slice(0, 10);
+  const daysLeft = Math.max(0, Math.round((day(premiere) - day(today)) / 864e5));
+  const out = d.episodes.filter(e => e.released).length;
+  const verdict = out ? (ratio >= 2 ? "Full enchantment." : ratio >= 1.25 ? "The spell is working." : "The spell is cast.") : ratio >= 2 ? "Full enchantment." : ratio >= 1.25 ? "The magic is stirring." : "Calm before the spell.";
+  $("#verdict").textContent = verdict;
+  const social = d.social.week.posts;
+  $("#verdict-sub").innerHTML = out
+    ? `${out} of 8 episodes are out. Search interest is <b>${ratio.toFixed(1)}×</b> its three-month average, and <b>${fmt(social)}</b> posts about the series went up this week.`
+    : `Search interest is <b>${ratio.toFixed(1)}×</b> its three-month average, with <b>${daysLeft} days</b> to the premiere.${social ? ` <b>${fmt(social)}</b> posts about the series went up this week.` : ""}`;
+  $("#countdown").innerHTML = d.live
+    ? `<i class="live-dot"></i>Episode <b>${d.live.episode}</b> just aired · live`
+    : daysLeft > 0 ? `Premiere in <b>${daysLeft} days</b>` : out < 8 ? `Episode <b>${out} of 8</b> out` : `Season one <b>complete</b>`;
+  sparkline(curve);
+  $("#today-val").textContent = last.value;
+  $("#today-lbl").textContent = `search interest on ${dfmt(last.date)}`;
+  lineChart($("#pulse-chart"), curve, {tip: $("#pulse-tip"), table: $("#pulse-table"), markers: episodeMarkers(d), xEnd: addDaysIso(premiere, 2)});
+}
+const addDaysIso = (iso, n) => new Date(day(iso).getTime() + n * 864e5).toISOString().slice(0, 10);
+
+function renderWhispers(rising) {
+  $("#whisper-list").innerHTML = rising.slice(0, 12).map((r, i) => `<div class="whisper" style="--r:${((i * 53) % 5 - 2) * .7}deg">
+    <q>${esc(r.query)}</q><br><span class="whisper-pct num">+${r.growthPct.toLocaleString("en")}%</span>${r.breakout ? `<b class="whisper-tag">Breakout</b>` : ""}<small class="whisper-term">next to “${esc(r.term)}”</small></div>`).join("")
+    || `<p class="empty-note">No rising searches yet.</p>`;
+}
+
+function renderBooks(d) {
+  const shop = d.shopping.find(s => s.property === "shopping") ?? d.shopping[0];
+  if (!shop?.curve.length) { $("#books").hidden = true; return; }
+  const raw = shop.curve, avg = a => a.reduce((x, p) => x + p.value, 0) / Math.max(1, a.length);
+  const change = pct(avg(raw.slice(-7)), avg(raw.slice(-35, -7)));
+  $("#books-val").textContent = signed(change);
+  // Shopping searches are low-volume, so Google reports many days as 0. A 7-day average shows the trend without the noise.
+  const c = raw.slice(6).map((p, i) => ({date: p.date, value: Math.round(avg(raw.slice(i, i + 7)))}));
+  lineChart($("#books-chart"), c, {tip: $("#books-tip"), markers: episodeMarkers(d), label: "Shopping searches, 7-day average", xEnd: d.series.premiere});
+}
+
+/* letters */
+function renderLetters(episodes) {
+  $("#letters").innerHTML = episodes.map((e, i) => {
+    const r = ((i * 37) % 7 - 3) * .6;
+    const when = e.released ? `opens ${dfmt(e.opensOn)}` : `airs ${dfmt(e.releaseDate)}`;
+    const imdb = e.ratings.at?.(-1)?.imdbRating;
+    return `<article class="letter${e.open ? " open" : ""}" style="--r:${r}deg" aria-label="Episode ${e.number}" ${e.open ? `tabindex="0" role="button" data-ep="${e.number}"` : ""}>
+      <div class="seal">${ROMAN[e.number - 1]}</div><div class="meta"><b>Episode ${ROMAN[e.number - 1]}</b><span>${when}</span></div>
+      <div class="inside"><small>Episode ${e.number}</small><div class="score num">${imdb ? imdb.toFixed(1) + " ★" : "Opened"}</div><span class="read">Read the letter</span></div>
+    </article>`;
+  }).join("");
+  document.querySelectorAll(".letter.open").forEach(l => {
+    const open = () => openEpisode(+l.dataset.ep);
+    l.addEventListener("click", open);
+    l.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+  });
+}
+
+function openEpisode(n) {
+  const e = DATA.episodes.find(x => x.number === n);
+  const last = e.ratings[e.ratings.length - 1] ?? {};
+  const s = e.social;
+  const reviews = e.reviews.filter(r => r.text).slice(0, 12);
+  $("#ep-body").innerHTML = `
+    <h2 id="ep-title">Episode ${ROMAN[n - 1]}</h2>
+    <p class="sub">Aired ${dfmt(e.releaseDate)} · read on ${dfmt(new Date().toISOString().slice(0, 10))}</p>
+    <div class="ep-stats">
+      <div><b class="num">${last.imdbRating?.toFixed(1) ?? "–"}</b><span>IMDb rating · ${fmt(last.imdbVotes ?? 0)} votes</span></div>
+      <div><b class="num">${last.tomatometer != null ? last.tomatometer + "%" : "–"}</b><span>Rotten Tomatoes critics · ${fmt(last.criticReviews ?? 0)} reviews</span></div>
+      <div><b class="num">${e.news.count}</b><span>review articles in Google News</span></div>
+      <div><b class="num" style="color:${sentColor(s.sentiment)}">${s.sentiment == null ? "–" : (s.sentiment > 0 ? "+" : "") + s.sentiment.toFixed(2)}</b><span>social mood · ${fmt(s.posts)} posts</span></div>
+    </div>
+    <h3>Ratings over time</h3>
+    ${e.ratings.length > 1 ? `<div class="ep-charts"><div><div class="cap">IMDb rating (out of 10)</div><div id="ep-imdb"></div></div><div><div class="cap">Rotten Tomatoes critics (% positive)</div><div id="ep-rt"></div></div></div>` : `<p class="muted">The rating history starts with the second daily reading after release.</p>`}
+    <h3>What the press says</h3>
+    ${e.news.digest ? `<p class="digest">${esc(e.news.digest)}</p>` : ""}
+    ${e.news.articles.length ? `<ul class="articles">${e.news.articles.map(a => `<li><a href="${safeUrl(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a>
+      <small> · ${esc(a.publisher)} · ${a.publishedAt ? dfmt(a.publishedAt.slice(0, 10)) : ""} ${a.verdict ? `· <span class="chip" style="--c:${a.verdict === "positive" ? "#e8c372" : a.verdict === "negative" ? "#d0504a" : "#cfc5ad"}">${a.verdict}</span>` : ""}</small>
+      ${a.summary ? `<p>${esc(a.summary)}</p>` : ""}</li>`).join("")}</ul>` : `<p class="muted">No review articles found yet.</p>`}
+    <h3>What viewers wrote</h3>
+    ${reviews.length ? `<div class="reviews">${reviews.map(r => `<div class="review">“${esc(r.text.slice(0, 380))}${r.text.length > 380 ? "…" : ""}”<small>${r.source === "imdb" ? "IMDb" : r.source === "rt-critic" ? "Rotten Tomatoes critic" : "Rotten Tomatoes audience"} · ${esc(r.author)}${r.rating != null && r.source === "imdb" ? ` · ${r.rating}/10` : ""}${r.url ? ` · <a href="${safeUrl(r.url)}" target="_blank" rel="noopener">source</a>` : ""}</small></div>`).join("")}</div>` : `<p class="muted">No reviews posted yet.</p>`}
+    <h3>The House Cup for this episode</h3>
+    <div class="cup-grid"><div class="hourglasses" id="ep-hourglasses"></div><div><ol class="talk" id="ep-talk"></ol></div></div>
+    ${s.storylines.length ? `<h3>What people discussed</h3>${storylinesHtml(s.storylines)}` : ""}
+    <h3>Posts about this episode</h3>
+    <div class="wall" id="ep-wall"></div>`;
+  renderCupInto($("#ep-hourglasses"), $("#ep-talk"), s.houseCup, "ep");
+  $("#ep-wall").innerHTML = Object.values(s.wall).flat().sort((a, b) => b.likes - a.likes).slice(0, 9).map(wallCard).join("") || `<p class="muted">No posts tagged to this episode yet.</p>`;
+  const dlg = $("#episode-dialog");
+  dlg.showModal();
+  if (e.ratings.length > 1) {
+    lineChart($("#ep-imdb"), e.ratings.map(r => ({date: r.date, value: r.imdbRating})), {yMin: 0, yMax: 10, yTicks: [0, 2, 4, 6, 8, 10], band: false, height: 200, color: "#8e1c1c", light: true, label: "IMDb rating", fmtY: v => v == null ? "–" : (+v).toFixed(1)});
+    lineChart($("#ep-rt"), e.ratings.map(r => ({date: r.date, value: r.tomatometer})), {band: false, height: 200, color: "#8e1c1c", light: true, label: "Critics positive", fmtY: v => v == null ? "–" : v + "%"});
+  }
+}
+
+/* social */
+// Without the LLM's language tag, guess: mostly non-Latin letters, or almost none of the commonest English words.
+const EN_WORDS = /\b(the|and|is|are|to|of|in|it|this|that|for|with|you|on|was|be|have|i|my|so|what|just|they|but|not)\b/gi;
+function looksForeign(text) {
+  const letters = text.replace(/[^\p{L}]/gu, "");
+  if (letters.length < 25) return false;
+  const latin = (letters.match(/[A-Za-z]/g) || []).length;
+  if (latin / letters.length < .6) return true;
+  // Latin Extended letters (Vietnamese, Polish, Czech...) that English never uses.
+  if ((text.match(/[\u0100-\u024F\u1E00-\u1EFF]/g) || []).length >= 3) return true;
+  const words = text.split(/\s+/).length;
+  return words > 8 && (text.match(EN_WORDS) || []).length / words < .06;
+}
+
+// Brand colours, only for the small network mark on each card.
+const PLATFORM_COLORS = {facebook: "#1877f2", instagram: "#e1306c", tiktok: "#25f4ee", x: "#e7e9ea", youtube: "#ff3b30", threads: "#e7e9ea", reddit: "#ff4500"};
+
+function ago(iso) {
+  const m = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 6e4));
+  if (m < 60) return `${m || 1} min ago`;
+  if (m < 60 * 24) return `${Math.round(m / 60)} h ago`;
+  return dfmt(iso.slice(0, 10));
+}
+
+function wallCard(p, i = 0) {
+  const r = ((i * 29) % 5 - 2) * .4;
+  const foreign = p.lang ? p.lang !== "en" : looksForeign(p.text);
+  const translate = foreign ? `<button class="tr" data-on="0"${p.textEn ? ` data-alt="${esc(p.textEn)}"` : ""}${p.lang ? ` data-lang="${esc(p.lang)}"` : ""}>Show in English</button>` : "";
+  const name = p.author || PLATFORM_NAMES[p.platform];
+  const initial = esc((name.replace(/^[@#]/, "")[0] || "?").toUpperCase());
+  const ava = p.avatar
+    ? `<img src="${safeUrl(p.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${initial}'))">`
+    : initial;
+  const where = p.community ? `r/${esc(p.community)}` : PLATFORM_NAMES[p.platform];
+  // CDN links to photos expire after some days; a broken one quietly drops out and the card stays text-only.
+  const media = p.media?.image
+    ? `<a class="wmedia${p.media.video ? " is-video" : ""}" href="${safeUrl(p.url)}" target="_blank" rel="noopener" aria-label="${p.media.video ? "Play" : "Open"} on ${PLATFORM_NAMES[p.platform]}">
+        <img src="${safeUrl(p.media.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.wcard').classList.remove('has-media');this.parentElement.remove()">
+        ${p.media.video ? `<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>` : ""}
+      </a>`
+    : "";
+  const stats = [
+    p.likes ? `<span title="Likes">♥ ${fmt(p.likes)}</span>` : "",
+    p.comments ? `<span title="Comments">💬 ${fmt(p.comments)}</span>` : "",
+    p.views ? `<span title="Views">▶ ${fmt(p.views)}</span>` : "",
+  ].join("");
+  return `<article class="wcard${media ? " has-media" : ""}" style="--r:${r}deg;--net:${PLATFORM_COLORS[p.platform]}">
+    <header class="who">
+      <span class="ava" aria-hidden="true">${ava}</span>
+      <span class="who-text"><b>${esc(name)}</b><small><i class="net"></i>${where} · ${p.createdAt ? ago(p.createdAt) : ""}</small></span>
+      <a class="open" href="${safeUrl(p.url)}" target="_blank" rel="noopener" aria-label="Open the post on ${PLATFORM_NAMES[p.platform]}">↗</a>
+    </header>
+    ${p.replyTo ? `<div class="reply-to">Comment on ${esc(p.replyTo)}</div>` : ""}
+    ${media}
+    <div class="tr-stage"><p class="tr-orig">${esc(p.text)}</p><p class="tr-en" aria-live="polite"></p></div>${translate}
+    <div class="meta"><span class="stats">${stats}</span>${p.sentiment != null ? `<span class="chip" style="--c:${sentColor(p.sentiment)}">${sentLabel(p.sentiment)}</span>` : ""}</div>
+  </article>`;
+}
+
+// "Show in English": the original slides out and the translation slides in, without leaving the page.
+// Source of the translation, in order: the LLM's translation stored with the post; the browser's own on-device
+// translator (Chrome's Translator API); Google Translate's public endpoint, fetched in the background.
+const LANG_NAMES = new Intl.DisplayNames(["en"], {type: "language"});
+async function translateToEnglish(text, lang) {
+  try {
+    if ("Translator" in self && "LanguageDetector" in self) {
+      const src = lang || (await (await LanguageDetector.create()).detect(text))[0]?.detectedLanguage;
+      if (src && src !== "en" && (await Translator.availability({sourceLanguage: src, targetLanguage: "en"})) !== "unavailable") {
+        const tr = await Translator.create({sourceLanguage: src, targetLanguage: "en"});
+        return {text: await tr.translate(text), lang: src};
+      }
+    }
+  } catch (e) { /* fall through to the web endpoint */ }
+  const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&q=${encodeURIComponent(text.slice(0, 1800))}`);
+  const json = await res.json();
+  return {text: json[0].map(seg => seg[0]).join(""), lang: json[2]};
+}
+
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button.tr");
+  if (!b) return;
+  const card = b.closest(".wcard"), en = card.querySelector(".tr-en");
+  if (b.dataset.on === "1") { card.classList.remove("translated"); b.dataset.on = "0"; b.textContent = "Show in English"; return; }
+  if (!en.textContent) {
+    b.textContent = "Translating…"; b.disabled = true;
+    try {
+      const out = b.dataset.alt ? {text: b.dataset.alt, lang: b.dataset.lang} : await translateToEnglish(card.querySelector(".tr-orig").textContent, b.dataset.lang);
+      let from = ""; try { from = out.lang ? LANG_NAMES.of(out.lang) : ""; } catch { from = ""; }
+      en.textContent = out.text;
+      en.dataset.from = from ? `Translated from ${from}` : "Translated";
+    } catch (err) {
+      b.textContent = "Translation unavailable"; b.disabled = false; return;
+    }
+    b.disabled = false;
+  }
+  card.classList.add("translated"); b.dataset.on = "1"; b.textContent = "Show original";
+});
+
+function storylinesHtml(list) {
+  return list.map(s => `<div class="story" style="--c:${sentColor(s.sentiment)}"><b>${esc(s.title)}</b><p>${esc(s.summary)}</p>${s.posts.map(p => `<a href="${safeUrl(p.url)}" target="_blank" rel="noopener">${PLATFORM_NAMES[p.platform]} · ${esc(p.author)}</a>`).join("")}</div>`).join("");
+}
+
+// What the reader picked, kept when fresh data redraws the section.
+const UI = {sent: "all", wall: null};
+function renderSocial(soc) {
+  $("#social-total").textContent = fmt(soc.week.posts);
+  const series = soc.series.filter(r => r.volume > 0);
+  const scored = series.filter(r => r.all != null);
+  if (scored.length < 2) {
+    $("#sent-empty").hidden = false;
+  } else {
+    let active = UI.sent;
+    const draw = () => {
+      $("#sent-legend").innerHTML = ["all", ...Object.keys(PLATFORM_NAMES)].map(k => `<button aria-pressed="${k === active}" data-k="${k}"><i style="background:${k === active ? "#e8c372" : "#555"}"></i>${k === "all" ? "All networks" : PLATFORM_NAMES[k]}</button>`).join("");
+      $("#sent-legend").querySelectorAll("button").forEach(b => b.onclick = () => { active = UI.sent = b.dataset.k; draw(); });
+      lineChart($("#sent-chart"), series.map(r => ({date: r.date, value: r[active] ?? null})), {tip: $("#sent-tip"), yMin: -1, yMax: 1, yTicks: [-1, -.5, 0, .5, 1], band: false, zero: true, label: "Average mood", fmtY: v => v == null ? "–" : (v > 0 ? "+" : "") + (+v).toFixed(2), markers: episodeMarkers(DATA)});
+      volumeBars($("#vol-chart"), series.map(r => ({date: r.date, value: active === "all" ? r.volume : r[active + "Volume"] ?? 0})));
+    };
+    draw();
+  }
+  const topics = soc.topics.slice(0, 8);
+  $("#topics").innerHTML = topics.length ? topics.map(t => `<div class="topic"><span>${TOPIC_NAMES[t.topic] ?? t.topic}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${(t.share / topics[0].share * 100).toFixed(0)}%;background:${sentColor(t.sentiment)}"></div></div><span class="pct">${Math.round(t.share * 100)}%</span></div>`).join("")
+      + `<div class="sent-scale"><span style="--c:#d0504a">cold</span><span style="--c:#a9a3b8">mixed</span><span style="--c:#e8c372">warm</span></div>`
+    : `<p class="empty-note">Topics appear after the first scored posts.</p>`;
+  $("#storylines").innerHTML = soc.storylines.length ? storylinesHtml(soc.storylines) : `<p class="empty-note">Storylines appear once enough posts are in.</p>`;
+  const nets = Object.keys(PLATFORM_NAMES).filter(k => soc.walls[k]?.length);
+  let tab = nets.includes(UI.wall) ? UI.wall : nets[0];
+  const drawWall = () => {
+    $("#wall-tabs").innerHTML = nets.map(k => `<button role="tab" aria-selected="${k === tab}" data-k="${k}">${PLATFORM_NAMES[k]}<span>${soc.week.byPlatform[k] ?? 0}</span></button>`).join("");
+    $("#wall-tabs").querySelectorAll("button").forEach(b => b.onclick = () => { tab = UI.wall = b.dataset.k; drawWall(); });
+    $("#wall").innerHTML = tab ? soc.walls[tab].map(wallCard).join("") : `<p class="empty-note">The wall fills up with the first daily run.</p>`;
+  };
+  drawWall();
+}
+
+function volumeBars(box, rows) {
+  box.querySelector("svg")?.remove();
+  if (rows.length < 2) return;
+  const W = Math.max(300, Math.round(box.clientWidth || 600)), H = 70, m = {l: 34, r: W < 600 ? 30 : 56, t: 6, b: 6};
+  const max = Math.max(1, ...rows.map(r => r.value));
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Posts per day"});
+  box.prepend(svg);
+  const bw = (W - m.l - m.r) / rows.length;
+  rows.forEach((r, i) => {
+    const h = (H - m.t - m.b) * r.value / max;
+    el("rect", {x: m.l + i * bw + 1, y: H - m.b - h, width: Math.max(1, bw - 2), height: h, rx: 2, fill: "rgba(232,195,114,.35)"}, svg).appendChild(Object.assign(document.createElementNS(NS, "title"), {textContent: `${dfmt(r.date)}: ${r.value} posts`}));
+  });
+  el("text", {x: m.l - 8, y: m.t + 10, "text-anchor": "end", fill: "#928ea3", "font-size": 11}, svg).textContent = fmt(max);
+  el("text", {x: W - m.r + 6, y: H - m.b, fill: "#928ea3", "font-size": 11}, svg).textContent = "posts";
+}
+
+/* house cup */
+function renderCupInto(glasses, talk, cup, prefix) {
+  const max = Math.max(1, ...cup.houses.map(h => h.points));
+  const pts = Object.fromEntries(cup.houses.map(h => [h.house, h.points]));
+  glasses.innerHTML = ["Gryffindor", "Slytherin", "Ravenclaw", "Hufflepuff"].map(h => hourglass(h, pts[h] || 0, max, prefix)).join("");
+  const top = cup.characters.filter(c => c.mentions > 0).slice(0, 8);
+  const tmax = Math.max(1, ...top.map(c => c.like + c.dislike));
+  talk.innerHTML = top.length ? top.map(c => `<li style="--house:var(${HOUSES[c.house]})"><div><div class="name">${esc(c.name)}</div>
+      <div class="split"><i style="width:${c.like / tmax * 100}%;background:#e8c372" title="${c.like} like"></i><i style="width:${c.dislike / tmax * 100}%;background:#d0504a" title="${c.dislike} dislike"></i></div></div>
+      <div class="c num">${c.like} ♥<div class="house">${c.dislike} against · ${c.house}</div></div></li>`).join("")
+    : `<li class="empty-note" style="display:block">No character opinions counted yet.</li>`;
+}
+
+function renderCup(hc) {
+  let period = "week";
+  const draw = () => {
+    document.querySelectorAll("[data-cup]").forEach(b => b.classList.toggle("on", b.dataset.cup === period));
+    renderCupInto($("#hourglasses"), $("#talk"), hc[period], "main");
+  };
+  document.querySelectorAll("[data-cup]").forEach(b => b.onclick = () => { period = b.dataset.cup; draw(); });
+  draw();
+}
+
+/* places */
+const KIND = {film: ["Films", "#8e1c1c"], series: ["HBO series", "#b8862a"], both: ["Films & series", "#7d3b1f"], fan: ["Fan spot", "#8a7a5a"]};
+const kindChip = k => `<span class="chip" style="--c:${KIND[k][1]};color:#fff8e8">${KIND[k][0]}</span>`;
+
+function placeHtml(p) {
+  const growth = p.reviewsAtStart != null && p.reviews != null && p.firstTracked ? p.reviews - p.reviewsAtStart : null;
+  return `<div class="place">
+    <div class="place-head"><b>${esc(p.name)}</b>${kindChip(p.kind)}</div>
+    ${p.seriesNote ? `<p><em>In the series:</em> ${esc(p.seriesNote)}${p.episodes?.length ? ` (episode ${p.episodes.join(", ")})` : ""}</p>` : ""}
+    ${p.filmNote ? `<p><em>In the films:</em> ${esc(p.filmNote)}</p>` : ""}
+    <div class="place-stats">${p.rating != null ? `<span>${p.rating}★</span>` : ""}${p.reviews != null ? `<span>${fmt(p.reviews)} reviews</span>` : `<span>not on Google Maps yet</span>`}
+      ${growth != null && growth > 0 ? `<span>+${fmt(growth)} since ${dfmt(p.firstTracked)}</span>` : ""}
+</div>
+    ${p.summary ? `<p class="place-sum">${esc(p.summary)}</p>` : ""}
+    ${p.reviewsSampled ? `<p class="place-hp">${p.seriesMentions ? `${p.seriesMentions} of the ${p.reviewsSampled} newest reviews ${p.seriesMentions === 1 ? "mentions" : "mention"} Harry Potter:` : `None of the ${p.reviewsSampled} newest reviews mention Harry Potter yet.`}</p>` : ""}
+    ${(p.quotes || []).map(q => `<blockquote>“${esc(q.text.slice(0, 220))}${q.text.length > 220 ? "…" : ""}”<small>${q.stars ? q.stars + "★ · " : ""}${q.date ? dfmt(q.date) : ""}</small></blockquote>`).join("")}
+    <div class="place-links">${p.mapsUrl ? `<a href="${safeUrl(p.mapsUrl)}" target="_blank" rel="noopener">Google Maps</a>` : ""}${p.source ? `<a href="${safeUrl(p.source)}" target="_blank" rel="noopener">Source</a>` : ""}</div>
+  </div>`;
+}
+
+function placePopup(area, ps, pin) {
+  const box = $("#map").closest(".parchment");
+  box.querySelector(".place-pop")?.remove();
+  const pop = document.createElement("div");
+  pop.className = "place-pop";
+  pop.setAttribute("role", "dialog");
+  pop.setAttribute("aria-label", area);
+  pop.innerHTML = `<button class="pop-close" aria-label="Close">✕</button><h4>${esc(area)}</h4>${[...ps].sort((a, b) => (b.reviews || 0) - (a.reviews || 0)).map(placeHtml).join("")}`;
+  box.appendChild(pop);
+  const bb = box.getBoundingClientRect(), pb = pin.getBoundingClientRect();
+  const w = Math.min(330, bb.width - 24);
+  const left = Math.min(Math.max(12, pb.left - bb.left + pb.width + 10), bb.width - w - 12);
+  pop.style.width = w + "px";
+  pop.style.left = (pb.left - bb.left > bb.width / 2 ? Math.max(12, pb.left - bb.left - w - 10) : left) + "px";
+  pop.style.top = Math.min(Math.max(12, pb.top - bb.top - 40), bb.height - Math.min(pop.offsetHeight, bb.height - 24) - 12) + "px";
+  pop.querySelector(".pop-close").onclick = () => pop.remove();
+  pop.querySelector(".pop-close").focus();
+}
+
+async function renderPlaces(places) {
+  if (!places.length) return;
+  const geo = await (await fetch("map-paths.json")).json();
+  drawMap(places, geo);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelector(".place-pop")?.remove(); });
+  const renderLedger = () => {
+    const shown = places.filter(shownKind).sort((a, b) => (b.reviews || 0) - (a.reviews || 0));
+    const series = shown.filter(p => p.kind === "series" || p.kind === "both");
+    const film = shown.filter(p => p.kind === "film" || p.kind === "fan");
+    const row = p => `<li><span>${esc(p.name)}</span><span class="num">${p.reviews != null ? fmt(p.reviews) + " reviews · " + (p.rating ?? "–") + "★" : "–"}</span></li>`;
+    $("#ledger-places").innerHTML =
+      (series.length ? `<li class="ledger-h">Where the series filmed</li>${series.map(row).join("")}` : "") +
+      (film.length ? `<li class="ledger-h">Film locations and fan spots</li>${film.slice(0, 8).map(row).join("")}` : "") ||
+      `<li class="ledger-h">Pick a kind of place above</li>`;
+  };
+  document.querySelectorAll(".map-key button").forEach(btn => btn.addEventListener("click", () => {
+    const k = btn.dataset.kind, on = !mapState.active.has(k);
+    if (on) mapState.active.add(k); else mapState.active.delete(k);
+    btn.setAttribute("aria-pressed", on);
+    document.querySelector(".place-pop")?.remove();
+    drawPins(); renderLedger();
+  }));
+  renderLedger();
+}
+
+async function main() {
+  DATA = await (await fetch(DATA_URL, {cache: "no-store"})).json();
+  const d = DATA;
+  renderHero(d);
+  renderWhispers(d.rising);
+  renderBooks(d);
+  renderLetters(d.episodes);
+  renderSocial(d.social);
+  renderCup(d.houseCup);
+  await renderPlaces(d.places);
+  $("#updated").textContent = `Data updated ${new Date(d.generatedAt).toLocaleString("en-GB", {dateStyle: "medium", timeStyle: "short", timeZone: "UTC"})} UTC.`;
+}
+main().catch(e => { $("#verdict-sub").textContent = "The data owl is late: " + e.message; console.error(e); }).then(poll);
+
+// New posts arrive every hour (every 15 minutes after an episode airs), so the page checks for fresh data itself.
+// The map and the search charts change once a day and are left alone.
+function poll() {
+  const wait = DATA?.live ? 2 * 60e3 : 5 * 60e3;
+  setTimeout(async () => {
+    try {
+      if (document.visibilityState === "visible") {
+        const d = await (await fetch(DATA_URL, {cache: "no-store"})).json();
+        // Leave the wall alone while the reader has a translated post open.
+        if (d.generatedAt !== DATA.generatedAt && !document.querySelector(".wcard.translated")) {
+          DATA = d;
+          renderHero(d);
+          renderLetters(d.episodes);
+          renderSocial(d.social);
+          renderCup(d.houseCup);
+          $("#updated").textContent = `Data updated ${new Date(d.generatedAt).toLocaleString("en-GB", {dateStyle: "medium", timeStyle: "short", timeZone: "UTC"})} UTC.`;
+        }
+      }
+    } catch (e) { console.warn("Refresh failed", e); }
+    poll();
+  }, wait);
+}
+
+/* ---------- magic layer ---------- */
+(function magic() {
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // A rider on a broom, facing right. `lit` adds a gold rim so it reads on the dark page.
+  const rider = (lit = true) => {
+    const rim = lit ? `stroke="#f3d28a" stroke-width="1.3" stroke-linejoin="round"` : "";
+    const ink = lit ? "#2b2150" : "#070a1f";
+    return `<svg viewBox="0 0 240 130" aria-hidden="true">
+      <path class="trail" d="M2 96 C 20 92, 40 92, 62 86" fill="none" stroke="#f5d98c" stroke-width="2.5" stroke-linecap="round" opacity=".9"/>
+      <g fill="#f5d98c" class="glint"><circle cx="10" cy="104" r="1.6"/><circle cx="28" cy="84" r="1.2"/><circle cx="20" cy="98" r="1"/></g>
+      <path d="M64 78 L18 62 L10 74 L6 90 L14 104 L64 90 Z" fill="${lit ? "#5a3d1a" : ink}" ${rim}/>
+      <g stroke="${lit ? "#8a6230" : ink}" stroke-width="1"><path d="M60 80 L16 70"/><path d="M60 84 L10 84"/><path d="M60 88 L16 98"/></g>
+      <rect x="60" y="76" width="8" height="15" rx="2" fill="${lit ? "#b8893a" : ink}"/>
+      <path d="M66 85 L234 63" stroke="${lit ? "#6b4a22" : ink}" stroke-width="5" stroke-linecap="round"/>
+      <path class="cloak" d="M154 44 C 124 40, 98 28, 70 32 C 84 46, 90 60, 112 68 C 124 72, 140 72, 152 66 Z" fill="${ink}" ${rim}/>
+      <path d="M152 44 C 134 48, 120 44, 104 52 C 118 54, 134 56, 152 51 Z" fill="${lit ? "#9c2a24" : ink}" ${lit ? "" : ""}/>
+      <path d="M142 46 L162 43 L166 70 L144 74 Z" fill="${ink}" ${rim}/>
+      <path d="M148 72 L170 76 L182 96 L172 99 L162 83 L146 80 Z" fill="${ink}" ${rim}/>
+      <path d="M160 50 L190 61 L186 68 L157 59 Z" fill="${ink}" ${rim}/>
+      <circle cx="160" cy="36" r="9" fill="${lit ? "#e9cfa6" : ink}" ${rim}/>
+      <path d="M146 31 L176 29 L168 25 L161 6 L150 1 L156 10 L155 25 Z" fill="${ink}" ${rim}/>
+    </svg>`;
+  };
+  const owl = (letter = false) => `<svg viewBox="0 0 120 90" aria-hidden="true">
+      <path class="wing l" d="M50 42 C 34 22, 14 22, 2 32 C 18 36, 32 46, 50 52 Z" fill="#4a3f6b" stroke="#f3d28a" stroke-width="1" />
+      <path class="wing r" d="M70 42 C 86 22, 106 22, 118 32 C 102 36, 88 46, 70 52 Z" fill="#4a3f6b" stroke="#f3d28a" stroke-width="1"/>
+      <ellipse cx="60" cy="48" rx="14" ry="18" fill="#3e3358" stroke="#f3d28a" stroke-width="1"/>
+      <circle cx="60" cy="28" r="12" fill="#3e3358" stroke="#f3d28a" stroke-width="1"/>
+      <path d="M50 20 L52 10 L57 18 Z M70 20 L68 10 L63 18 Z" fill="#3e3358"/>
+      <circle cx="55" cy="28" r="4" fill="#f1b73c"/><circle cx="65" cy="28" r="4" fill="#f1b73c"/>
+      <circle cx="55" cy="28" r="1.6" fill="#120c02"/><circle cx="65" cy="28" r="1.6" fill="#120c02"/>
+      <path d="M58 33 L60 38 L62 33 Z" fill="#d9a24a"/>
+      ${letter ? `<g transform="rotate(-8 60 74)"><rect x="47" y="66" width="26" height="17" rx="2" fill="#ecdcb5"/><path d="M47 67 L60 76 L73 67" fill="none" stroke="#b49a62"/><circle cx="60" cy="76" r="3" fill="#8e1c1c"/></g>` : ""}
+    </svg>`;
+
+  // 1. In the hero sky: a small silhouette rides past the moon, on a loop.
+  const scene = document.querySelector(".scene");
+  const g = el("g", {}, scene);
+  g.innerHTML = `<g transform="translate(-60 -34) scale(.5)">${rider(false).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</g>`;
+  if (!calm) {
+    const m = el("animateMotion", {path: "M-200 360 C 300 250, 800 90, 1240 160 S 1700 60, 1900 20", dur: "24s", begin: "4s", repeatCount: "indefinite"}, g);
+    m.setAttribute("keyTimes", "0;1");
+  } else g.setAttribute("transform", "translate(1240 160)");
+
+  if (calm) return;
+  const layer = document.createElement("div");
+  layer.className = "flyers"; layer.setAttribute("aria-hidden", "true");
+  document.body.appendChild(layer);
+  const vw = () => window.innerWidth;
+  const spawn = (cls, html, vars, parent = layer) => {
+    const f = document.createElement("div");
+    f.className = "flyer " + cls; f.innerHTML = html;
+    for (const k in vars) f.style.setProperty(k, vars[k]);
+    f.addEventListener("animationend", e => { if (e.target === f) f.remove(); });
+    parent.appendChild(f);
+  };
+  // Free margin on each side of the 1120px content column. Flybys live only there.
+  const gutter = () => (vw() - 1120) / 2;
+  const side = (html, which, rot, kind = "rider") => {
+    const g = gutter();
+    if (g < 120) return; // no room beside the data: skip rather than cover it
+    const w = Math.min(g - 24, kind === "owl" ? 110 : 170);
+    const left = which === "left";
+    // x range: the middle of that gutter, swaying a little inside it
+    const mid = left ? g / 2 - w / 2 : vw() - g / 2 - w / 2;
+    const sway = Math.max(0, (g - w) / 2 - 12);
+    spawn("side", html, {width: w + "px", "--x0": (mid - sway) + "px", "--x1": (mid + sway) + "px", "--rot": rot + "deg", "--dur": (8 + Math.random() * 3).toFixed(1) + "s"});
+  };
+  // 2. Below the hero, riders and owls keep popping up in the side margins, each staying on its own side.
+  //    The hero itself is left alone: only the small silhouette crossing the moon lives there.
+  const cast = [() => side(rider(), "right", -58), () => side(owl(), "left", 0, "owl"), () => side(rider(), "left", -58), () => side(owl(true), "right", 0, "owl")];
+  let turn = 0, busyUntil = 0;
+  const heroH = () => document.querySelector(".hero").offsetHeight;
+  const tick = () => {
+    const now = performance.now();
+    if (document.hidden || now < busyUntil || window.scrollY < heroH() * .7) return;
+    cast[turn++ % cast.length]();
+    busyUntil = now + 6000 + Math.random() * 5000; // one at a time, a few seconds apart
+  };
+  setInterval(tick, 1000);
+  window.addEventListener("scroll", tick, {passive: true});
+
+  // 4. Sparkles trailing the cursor, like a wand (mouse and trackpad only).
+  if (window.matchMedia("(pointer: fine)").matches) {
+    let last = 0;
+    window.addEventListener("pointermove", e => {
+      const now = performance.now(); if (now - last < 45) return; last = now;
+      const s = document.createElement("span");
+      s.className = "spark"; s.textContent = Math.random() < .5 ? "✦" : "·";
+      s.style.left = e.clientX + "px"; s.style.top = e.clientY + "px";
+      s.style.setProperty("--dx", (Math.random() * 30 - 15) + "px"); s.style.setProperty("--dy", (Math.random() * 24 + 8) + "px");
+      s.style.fontSize = (8 + Math.random() * 8) + "px";
+      document.body.appendChild(s); setTimeout(() => s.remove(), 950);
+    }, {passive: true});
+  }
+
+  // 5. Letters drifting up behind the sealed envelopes.
+  const ep = document.getElementById("episodes");
+  for (let i = 0; i < 7; i++) {
+    const d = document.createElement("div");
+    d.className = "drift";
+    d.style.left = (5 + i * 13 + Math.random() * 6) + "%"; d.style.bottom = (Math.random() * 20) + "px";
+    d.style.animationDelay = (-i * 2.7) + "s"; d.style.animationDuration = (16 + Math.random() * 8) + "s";
+    d.style.width = (30 + Math.random() * 24) + "px";
+    ep.appendChild(d);
+  }
+})();
+
+// Gold flourish above every section title.
+document.querySelectorAll("section.block h2").forEach(h => {
+  const f = document.createElementNS(NS, "svg");
+  f.setAttribute("viewBox", "0 0 180 22"); f.setAttribute("class", "flourish"); f.setAttribute("aria-hidden", "true");
+  f.innerHTML = `<g fill="none" stroke="#c99a45" stroke-width="1.2" stroke-linecap="round">
+    <path d="M2 11 H58 C 66 11, 70 4, 78 6 C 84 8, 82 14, 77 13"/><path d="M178 11 H122 C 114 11, 110 4, 102 6 C 96 8, 98 14, 103 13"/>
+    <path d="M30 11 C 38 16, 46 16, 52 13" opacity=".7"/><path d="M150 11 C 142 16, 134 16, 128 13" opacity=".7"/></g>
+    <path d="M90 3 L95 11 L90 19 L85 11 Z" fill="#e8c372"/><circle cx="90" cy="11" r="1.6" fill="#0b1030"/>`;
+  h.parentNode.insertBefore(f, h);
+});
+</script>
+<script>
+for (const [k, url] of Object.entries(AUTHOR)) { const a = document.getElementById("by-" + k); if (a && url) { a.href = url; a.hidden = false; } }
+</script>
+</body>
+</html>

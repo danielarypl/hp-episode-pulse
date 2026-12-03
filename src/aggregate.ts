@@ -1,0 +1,203 @@
+import { CONFIG } from './config.js';
+import type { Platform, Post, Topic } from './types.js';
+import { PLATFORMS, TOPICS } from './types.js';
+
+/** Per-day, per-platform counters. Sums (not averages) so days can be merged and re-merged safely. */
+export interface PlatformDay {
+    volume: number;
+    scored: number;
+    relevant: number;
+    engagement: number;
+    sentimentSum: number;
+    positive: number;
+    negative: number;
+    topics: Partial<Record<Topic, { n: number; sentimentSum: number }>>;
+}
+
+export interface CharacterTally {
+    like: number;
+    dislike: number;
+    neutral: number;
+}
+
+export interface DayStats {
+    platforms: Partial<Record<Platform, PlatformDay>>;
+    characters: Record<string, CharacterTally>;
+    /** Same counters, split by the episode a post reacts to (LLM tag). */
+    episodes: Record<
+        string,
+        { posts: number; sentimentSum: number; scored: number; characters: Record<string, CharacterTally> }
+    >;
+}
+
+const emptyPlatform = (): PlatformDay => ({
+    volume: 0,
+    scored: 0,
+    relevant: 0,
+    engagement: 0,
+    sentimentSum: 0,
+    positive: 0,
+    negative: 0,
+    topics: {},
+});
+const emptyTally = (): CharacterTally => ({ like: 0, dislike: 0, neutral: 0 });
+
+/** Get `obj[key]`, creating it with `make()` first when missing. */
+function ensure<V>(obj: Record<string, V>, key: string, make: () => V): V {
+    // eslint-disable-next-line no-param-reassign -- filling the caller's accumulator is the point
+    if (!(key in obj)) obj[key] = make();
+    return obj[key];
+}
+
+export function dayKey(p: Post) {
+    return p.createdAt ? p.createdAt.slice(0, 10) : '';
+}
+
+/** Fold posts into per-day stats (posts are counted on their own createdAt day). */
+export function foldPosts(history: Record<string, DayStats>, posts: Post[]) {
+    for (const p of posts) {
+        const day = dayKey(p);
+        if (!day) continue;
+        const d = ensure(history, day, () => ({ platforms: {}, characters: {}, episodes: {} }));
+        const pd = ensure(d.platforms as Record<string, PlatformDay>, p.platform, emptyPlatform);
+        pd.volume++;
+        pd.engagement += p.engagement;
+        if (p.relevant == null) continue;
+        pd.scored++;
+        if (!p.relevant) continue;
+        pd.relevant++;
+        const s = p.sentiment ?? 0;
+        pd.sentimentSum += s;
+        if (s >= 0.25) pd.positive++;
+        if (s <= -0.25) pd.negative++;
+        const t = ensure(pd.topics as Record<string, { n: number; sentimentSum: number }>, p.topic ?? 'other', () => ({
+            n: 0,
+            sentimentSum: 0,
+        }));
+        t.n++;
+        t.sentimentSum += s;
+        for (const c of p.characters ?? []) ensure(d.characters, c.name, emptyTally)[c.attitude]++;
+        if (p.episode) {
+            const e = ensure(d.episodes, String(p.episode), () => ({
+                posts: 0,
+                sentimentSum: 0,
+                scored: 0,
+                characters: {},
+            }));
+            e.posts++;
+            e.scored++;
+            e.sentimentSum += s;
+            for (const c of p.characters ?? []) ensure(e.characters, c.name, emptyTally)[c.attitude]++;
+        }
+    }
+    return history;
+}
+
+/** House Cup: a house earns a point for every post that likes one of its characters. Dislikes are shown, not subtracted. */
+export function houseCup(tallies: Record<string, CharacterTally>) {
+    const characters = CONFIG.characters
+        .map((c) => ({ name: c.name, house: c.house, ...(tallies[c.name] ?? emptyTally()) }))
+        .map((c) => ({
+            ...c,
+            mentions: c.like + c.dislike + c.neutral,
+            likeShare: c.like + c.dislike ? c.like / (c.like + c.dislike) : null,
+        }))
+        .sort((a, b) => b.like - a.like || b.mentions - a.mentions);
+    const houses = ['Gryffindor', 'Slytherin', 'Ravenclaw', 'Hufflepuff'].map((h) => ({
+        house: h,
+        points: characters.filter((c) => c.house === h).reduce((a, c) => a + c.like, 0),
+        dislikes: characters.filter((c) => c.house === h).reduce((a, c) => a + c.dislike, 0),
+    }));
+    return { houses: houses.sort((a, b) => b.points - a.points), characters };
+}
+
+export function mergeTallies(list: Record<string, CharacterTally>[]) {
+    const out: Record<string, CharacterTally> = {};
+    for (const t of list)
+        for (const [k, v] of Object.entries(t)) {
+            const o = ensure(out, k, emptyTally);
+            o.like += v.like;
+            o.dislike += v.dislike;
+            o.neutral += v.neutral;
+        }
+    return out;
+}
+
+/** Daily sentiment series per platform and overall, plus topic shares over the whole window. */
+export function sentimentSeries(history: Record<string, DayStats>, from: string) {
+    const days = Object.keys(history)
+        .filter((d) => d >= from)
+        .sort();
+    const series = days.map((day) => {
+        const row: Record<string, unknown> = { date: day };
+        let sum = 0;
+        let rel = 0;
+        let vol = 0;
+        for (const p of PLATFORMS) {
+            const pd = history[day].platforms[p];
+            if (!pd) continue;
+            row[p] = pd.relevant ? Number((pd.sentimentSum / pd.relevant).toFixed(3)) : null;
+            row[`${p}Volume`] = pd.volume;
+            sum += pd.sentimentSum;
+            rel += pd.relevant;
+            vol += pd.volume;
+        }
+        row.all = rel ? Number((sum / rel).toFixed(3)) : null;
+        row.volume = vol;
+        return row;
+    });
+    const topicTotals: Record<string, { n: number; sentimentSum: number }> = {};
+    for (const day of days)
+        for (const pd of Object.values(history[day].platforms)) {
+            for (const [t, v] of Object.entries(pd!.topics)) {
+                const o = ensure(topicTotals, t, () => ({ n: 0, sentimentSum: 0 }));
+                o.n += v!.n;
+                o.sentimentSum += v!.sentimentSum;
+            }
+        }
+    const total = Object.values(topicTotals).reduce((a, v) => a + v.n, 0);
+    const topics = TOPICS.map((t) => ({
+        topic: t,
+        posts: topicTotals[t]?.n ?? 0,
+        share: total ? (topicTotals[t]?.n ?? 0) / total : 0,
+        sentiment: topicTotals[t]?.n ? topicTotals[t].sentimentSum / topicTotals[t].n : null,
+    }))
+        .filter((t) => t.posts > 0)
+        .sort((a, b) => b.posts - a.posts);
+    return { series, topics };
+}
+
+/** The wall: the most-engaged relevant posts per platform. */
+export function walls(posts: Post[], perPlatform = 12) {
+    const out: Partial<Record<Platform, ReturnType<typeof wallPost>[]>> = {};
+    for (const p of PLATFORMS) {
+        out[p] = posts
+            .filter((x) => x.platform === p && x.relevant !== false && (x.text.length > 15 || !!x.media))
+            .sort((a, b) => b.engagement - a.engagement)
+            .slice(0, perPlatform)
+            .map(wallPost);
+    }
+    return out;
+}
+
+function wallPost(p: Post) {
+    return {
+        platform: p.platform,
+        url: p.url,
+        author: p.author,
+        community: p.community ?? null,
+        text: p.text.slice(0, 500),
+        createdAt: p.createdAt,
+        likes: p.likes,
+        comments: p.comments,
+        shares: p.shares,
+        views: p.views,
+        sentiment: p.sentiment ?? null,
+        topic: p.topic ?? null,
+        lang: p.lang ?? null,
+        textEn: p.textEn ?? null,
+        replyTo: p.replyTo ?? null,
+        media: p.media ?? null,
+        avatar: p.avatar ?? null,
+    };
+}

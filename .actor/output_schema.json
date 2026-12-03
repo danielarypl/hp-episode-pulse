@@ -1,0 +1,21 @@
+{
+    "actorOutputSchemaVersion": 1,
+    "title": "Episode Pulse output",
+    "properties": {
+        "posts": {
+            "type": "string",
+            "title": "Posts scored in this run",
+            "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+        },
+        "dashboard": {
+            "type": "string",
+            "title": "Page data (JSON)",
+            "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/dashboard"
+        },
+        "subDatasets": {
+            "type": "string",
+            "title": "Raw data from each sub-Actor",
+            "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUB_DATASETS"
+        }
+    }
+}

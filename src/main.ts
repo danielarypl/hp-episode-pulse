@@ -1,0 +1,432 @@
+import { Actor, log } from 'apify';
+import { Orchestrator } from 'apify-orchestrator';
+
+import { foldPosts, houseCup, mergeTallies, sentimentSeries, walls } from './aggregate.js';
+import { Budget, STEPS } from './budget.js';
+import { discoverLocations } from './collectors/discover.js';
+import { collectEpisodes, collectNews, readArticles } from './collectors/episodes.js';
+import type { PlaceSnapshot } from './collectors/places.js';
+import { collectPlaces, HP_REVIEW } from './collectors/places.js';
+import type { OfficialPost, SocialWindow } from './collectors/social.js';
+import { collectOfficialPosts, collectSocial, mentionsSeries } from './collectors/social.js';
+import { collectTrends, isPersonalQuery } from './collectors/trends.js';
+import { addDays, CONFIG, isoDay, releasedEpisodes } from './config.js';
+import { SUB_RUNS } from './run.js';
+import { scorePosts, storylines, summarizeNews, summarizePlaces } from './score.js';
+import { ratingPoint, Store } from './store.js';
+import type { Location, Platform, Post, Review } from './types.js';
+import { PLATFORMS } from './types.js';
+
+interface Input {
+    mode?: 'daily' | 'social' | 'rebuild';
+    /** Social mode: run even if the last update was too recent. */
+    force?: boolean;
+    day?: string;
+    platforms?: Platform[];
+    maxPostsPerPlatform?: number;
+    maxScoredPerPlatform?: number;
+    trendsRange?: string;
+    refreshPlaces?: 'auto' | 'always' | 'never';
+    storeName?: string;
+}
+
+await Actor.init();
+let aborting = false;
+Actor.on('aborting', async () => {
+    aborting = true;
+    log.warning('Run is aborting; stopping after the current step');
+    await Actor.exit();
+});
+
+const input = (await Actor.getInput<Input>()) ?? {};
+const mode = input.mode ?? 'daily';
+const today = isoDay(new Date());
+// The daily run (06:00 UTC) collects the UTC day that just ended.
+const day = input.day ?? addDays(today, -1);
+const platforms = (input.platforms?.length ? input.platforms : [...PLATFORMS]).filter((p) => PLATFORMS.includes(p));
+if (input.maxPostsPerPlatform) CONFIG.social.perPlatformMax = input.maxPostsPerPlatform;
+
+const orchestrator = new Orchestrator({
+    enableLogs: true,
+    persistenceSupport: 'kvs',
+    persistencePrefix: 'ORCH-',
+    abortAllRunsOnGracefulAbort: true,
+});
+const client = await orchestrator.apifyClient({ name: 'MAIN' });
+const budget = await Budget.create(
+    client,
+    Actor.getEnv().actorRunId ?? undefined,
+    mode === 'social' ? ['social', 'llm'] : STEPS,
+);
+const store = await Store.open(input.storeName ?? 'hp-episode-pulse');
+log.info(`Mode ${mode}, day ${day}, platforms ${platforms.join(', ')}, store "${store.name}"`);
+
+// ---------- social cadence: hourly, every 15 minutes while an episode is fresh ----------
+interface SocialState {
+    lastRun: string | null;
+    /** End of the last window collected; the next update starts a little before it. */
+    cursor: string | null;
+    officialAt: string | null;
+    official: OfficialPost[];
+    storylinesAt: string | null;
+    /** Last update per slow feed (youtube, instagram, tiktok, facebookComments). */
+    feedAt?: Record<string, string>;
+}
+const now = new Date();
+const { live } = CONFIG.social;
+const liveEpisode = CONFIG.episodes.find((e) => {
+    const start = new Date(e.airsAt).getTime();
+    return now.getTime() >= start && now.getTime() < start + (e.liveHours ?? live.hoursAfterAir) * 3600_000;
+});
+const minutesSince = (isoTime: string | null) =>
+    isoTime ? (now.getTime() - new Date(isoTime).getTime()) / 60_000 : Infinity;
+let social = await store.read<SocialState>('social-state', {
+    lastRun: null,
+    cursor: null,
+    officialAt: null,
+    official: [],
+    storylinesAt: null,
+});
+
+if (mode === 'social' && !input.force) {
+    const every = liveEpisode ? live.everyMinutes : live.normalEveryMinutes;
+    // One schedule fires every 15 minutes; outside episode windows only one run an hour does any work.
+    if (minutesSince(social.lastRun) < every - 3) {
+        log.info(
+            `Social update not due (last ${Math.round(minutesSince(social.lastRun))} min ago, every ${every} min). Exiting.`,
+        );
+        await Actor.exit();
+    }
+}
+
+// Runs share one store; a lock keeps an hourly update from writing over the daily run, and the other way round.
+const runId = Actor.getEnv().actorRunId ?? `local-${now.getTime()}`;
+for (let waited = 0; ; waited += 30) {
+    const lock = await store.read<{ runId: string; at: string } | null>('lock', null);
+    if (!lock || lock.runId === runId || minutesSince(lock.at) > 30) break;
+    if (mode === 'social' || waited >= 900) {
+        log.info(
+            `Store is busy with run ${lock.runId} (since ${lock.at}). Exiting; the next update picks up from here.`,
+        );
+        await Actor.exit();
+    }
+    await new Promise<void>((resolve) => {
+        setTimeout(resolve, 30_000);
+    });
+}
+await store.write('lock', { runId, at: now.toISOString() });
+const releaseLock = async () => store.write('lock', null);
+
+const released = releasedEpisodes(today);
+const history = await store.history();
+// Posts stored before the keyword check existed (or before it was tightened) are dropped here too, and so are
+// Reddit posts without a subreddit: they come from an earlier source that searched all of Reddit.
+let recent = (await store.recentPosts()).filter((p) => mentionsSeries(p) && (p.platform !== 'reddit' || !!p.community));
+let placesLog = await store.places();
+let trends = await store.read<Awaited<ReturnType<typeof collectTrends>> | null>('trends', null);
+let seriesNews = await store.read<Awaited<ReturnType<typeof collectNews>>>('series-news', []);
+
+/** Drop posts seen before, score the new ones, fold them into the daily history and the rolling week. */
+async function takePosts(posts: Post[]) {
+    const seen = new Set(await store.seen());
+    const fresh = posts.filter((p) => !seen.has(`${p.platform}:${p.id}`));
+    log.info(`Social: ${posts.length} posts collected, ${fresh.length} new`);
+    const scored = await scorePosts(budget, fresh, input.maxScoredPerPlatform ?? 150);
+    foldPosts(history, scored);
+    await store.addPosts(scored);
+    await Actor.pushData(scored);
+    for (const p of scored) seen.add(`${p.platform}:${p.id}`);
+    await store.write('seen-posts', [...seen].slice(-60000));
+    const keepFrom = addDays(today, -35);
+    recent = [...recent, ...scored.filter((p) => p.relevant !== false)]
+        .filter((p) => p.createdAt.slice(0, 10) >= keepFrom)
+        .sort((a, b) => b.engagement - a.engagement)
+        .slice(0, 6000);
+    return scored;
+}
+
+function windowLabel(d: Date) {
+    return d.toISOString().slice(0, 16).replace(':', '-');
+}
+
+/** HBO's own posts about the series, refreshed every few hours (every hour during an episode window). */
+async function officialPosts() {
+    if (!platforms.includes('facebook')) return social.official;
+    if (minutesSince(social.officialAt) >= (liveEpisode ? 60 : 360)) {
+        const fresh = await collectOfficialPosts(client, budget, windowLabel(now));
+        if (fresh.length) social = { ...social, official: fresh, officialAt: now.toISOString() };
+    }
+    return social.official;
+}
+
+if (mode === 'social') {
+    const since = social.cursor
+        ? new Date(new Date(social.cursor).getTime() - 10 * 60_000)
+        : new Date(now.getTime() - 2 * 3600_000);
+    const w: SocialWindow = {
+        since: since.toISOString(),
+        until: now.toISOString(),
+        max: liveEpisode ? live.perRunMax.live : live.perRunMax.normal,
+        label: windowLabel(now),
+    };
+    log.info(
+        `Social update ${liveEpisode ? `(episode ${liveEpisode.number} window, every ${live.everyMinutes} min)` : '(hourly)'}: ${w.since} to ${w.until}`,
+    );
+    // Outside episode windows the slow feeds update every few hours; inside, every run takes everything.
+    const feedAt = { ...social.feedAt };
+    const due = (feed: string) =>
+        !!liveEpisode || minutesSince(feedAt[feed] ?? null) >= (live.slowEveryMinutes[feed] ?? 0) - 3;
+    const runNow = platforms.filter((p) => due(p));
+    const commentsNow = platforms.includes('facebook') && due('facebookComments');
+    for (const f of [...runNow, ...(commentsNow ? ['facebookComments'] : [])]) feedAt[f] = now.toISOString();
+    log.info(`Feeds this update: ${runNow.join(', ')}${commentsNow ? ', facebook comments' : ''}`);
+    const posts = await collectSocial(
+        client,
+        budget,
+        { ...w, monitor: true },
+        runNow,
+        commentsNow ? await officialPosts() : [],
+    );
+    social = { ...social, feedAt };
+    if (aborting) process.exit(0);
+    await takePosts(posts);
+    social = { ...social, lastRun: now.toISOString(), cursor: w.until };
+}
+
+if (mode === 'daily') {
+    const placesMode = input.refreshPlaces ?? 'auto';
+    const refreshPlaces =
+        placesMode === 'always' ||
+        (placesMode === 'auto' && (new Date(`${today}T00:00:00Z`).getUTCDay() === 1 || placesLog.length === 0));
+    // Episodes still collecting: released, and within four weeks of release.
+    const watchEpisodes = released.filter((e) => e.releaseDate >= addDays(today, -28));
+
+    // Independent sources run in parallel; each one fails soft.
+    const [trendsRes, posts, epRes, places, newsRes, ...episodeNews] = await Promise.all([
+        collectTrends(client, budget, input.trendsRange ?? 'today 3-m'),
+        // Hourly social updates cover the day when they run; the daily run is the fallback.
+        minutesSince(social.lastRun) > 180
+            ? (async () =>
+                  collectSocial(
+                      client,
+                      budget,
+                      {
+                          since: `${day}T00:00:00.000Z`,
+                          until: `${addDays(day, 1)}T00:00:00.000Z`,
+                          max: CONFIG.social.perPlatformMax,
+                          label: day,
+                      },
+                      platforms,
+                      await officialPosts(),
+                  ))()
+            : Promise.resolve<Post[]>([]),
+        collectEpisodes(client, budget, watchEpisodes),
+        // Weekly: look for new series filming locations in the news, then refresh every place (old and new).
+        refreshPlaces
+            ? (async () => {
+                  const tracked = [...CONFIG.locations, ...(await store.read<Location[]>('series-locations', []))];
+                  const found = await discoverLocations(client, budget, tracked, released, today);
+                  if (found.length)
+                      await store.write('series-locations', [...tracked.filter((l) => l.discoveredOn), ...found]);
+                  const snaps = await collectPlaces(client, budget, [...tracked, ...found]);
+                  await summarizePlaces(budget, snaps);
+                  return snaps;
+              })()
+            : Promise.resolve<PlaceSnapshot[] | null>(null),
+        collectNews(client, budget, CONFIG.news.queries, addDays(today, -2), `news-series-${day}`, 20),
+        ...watchEpisodes.map(async (e) =>
+            collectNews(
+                client,
+                budget,
+                [CONFIG.news.episodeQuery.replace('{n}', String(e.number))],
+                e.releaseDate,
+                `news-e${e.number}-${day}`,
+                30,
+            ),
+        ),
+    ]);
+    if (aborting) process.exit(0);
+    if (trendsRes.pulse.length) trends = trendsRes;
+    if (places) placesLog = [...placesLog.filter((p) => p.date !== today), { date: today, places }].slice(-60);
+
+    // Social: drop posts seen before, score the new ones, fold them into the daily history.
+    if (posts.length) await takePosts(posts);
+
+    // Series-level news: keep a rolling month, summarise what is new.
+    const known = new Map(seriesNews.map((a) => [a.url, a]));
+    for (const a of newsRes) if (!known.has(a.url)) known.set(a.url, a);
+    seriesNews = [...known.values()]
+        .filter((a) => a.publishedAt.slice(0, 10) >= addDays(today, -30))
+        .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+    await readArticles(client, budget, seriesNews.slice(0, 20), `read-series-${day}`);
+    await summarizeNews(budget, seriesNews.slice(0, 20), 'the HBO Harry Potter series');
+    // Bodies are only needed for summarising; keep the stored record small.
+    seriesNews = seriesNews.map((a) => ({ ...a, body: a.summary ? '' : a.body }));
+
+    // Episodes: one rating point per day, merged reviews and articles, a fresh press digest.
+    for (const [idx, e] of watchEpisodes.entries()) {
+        const rec = await store.episode(e.number);
+        const snap = epRes.episodes.find((s) => s.number === e.number);
+        if (snap) {
+            rec.ratings = [...rec.ratings.filter((r) => r.date !== today), ratingPoint(today, snap)];
+            const byKey = new Map<string, Review>(rec.reviews.map((r) => [r.url ?? r.text, r]));
+            for (const r of snap.reviews) byKey.set(r.url ?? r.text, r);
+            rec.reviews = [...byKey.values()];
+        }
+        const urls = new Map(rec.news.map((a) => [a.url, a]));
+        for (const a of episodeNews[idx] ?? []) if (!urls.has(a.url)) urls.set(a.url, a);
+        rec.news = [...urls.values()].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+        await readArticles(client, budget, rec.news, `read-e${e.number}-${day}`);
+        rec.newsDigest =
+            (await summarizeNews(budget, rec.news, `episode ${e.number} of the HBO Harry Potter series`)) ??
+            rec.newsDigest;
+        rec.news = rec.news.map((a) => ({ ...a, body: a.summary ? '' : a.body }));
+        rec.newsUpdated = today;
+        await store.write(`episode-${e.number}`, rec);
+    }
+    if (epRes.seasonAudience.length) await store.write('season-audience-reviews', epRes.seasonAudience.slice(0, 50));
+}
+
+// ---------- build the page data (also the whole job of mode "rebuild") ----------
+await store.write('history', history);
+await store.write('recent-posts', recent);
+await store.write('places', placesLog);
+if (trends) await store.write('trends', trends);
+await store.write('series-news', seriesNews);
+
+const weekFrom = addDays(today, -7);
+const weekPosts = recent.filter((p) => p.createdAt.slice(0, 10) >= weekFrom);
+const { series, topics } = sentimentSeries(history, addDays(today, -60));
+const dayKeys = Object.keys(history).sort();
+const allTallies = mergeTallies(dayKeys.map((d) => history[d].characters));
+const weekTallies = mergeTallies(dayKeys.filter((d) => d >= weekFrom).map((d) => history[d].characters));
+
+// Storylines cost an LLM call each, so they refresh daily and every few hours from social updates.
+const refreshStorylines =
+    mode === 'daily' || (mode === 'social' && minutesSince(social.storylinesAt) >= (liveEpisode ? 60 : 360));
+if (refreshStorylines) social = { ...social, storylinesAt: now.toISOString() };
+const previous = await store.read<{ episodes?: { number: number; social?: { storylines?: unknown[] } }[] } | null>(
+    'dashboard',
+    null,
+);
+
+const episodes = [];
+for (const e of CONFIG.episodes) {
+    const isOut = e.releaseDate <= today;
+    const opens = addDays(e.releaseDate, 1);
+    const rec = isOut ? await store.episode(e.number) : null;
+    // Posts about this episode: tagged by the LLM, or posted in its first week while no later episode was out.
+    const next = CONFIG.episodes.find((x) => x.releaseDate > e.releaseDate)?.releaseDate ?? addDays(e.releaseDate, 7);
+    const epPosts = isOut
+        ? recent.filter(
+              (p) =>
+                  p.episode === e.number ||
+                  (p.episode == null &&
+                      p.relevant &&
+                      p.createdAt.slice(0, 10) >= e.releaseDate &&
+                      p.createdAt.slice(0, 10) < next),
+          )
+        : [];
+    const tallies = mergeTallies(dayKeys.map((d) => history[d].episodes[String(e.number)]?.characters ?? {}));
+    const scored = epPosts.filter((p) => p.relevant);
+    episodes.push({
+        number: e.number,
+        releaseDate: e.releaseDate,
+        released: isOut,
+        open: today >= opens,
+        opensOn: opens,
+        ratings: rec?.ratings ?? [],
+        reviews: (rec?.reviews ?? []).slice(0, 40),
+        news: {
+            count: rec?.news.length ?? 0,
+            digest: rec?.newsDigest ?? null,
+            articles: (rec?.news ?? []).map(({ body, ...a }) => a),
+        },
+        social: {
+            posts: epPosts.length,
+            sentiment: scored.length ? scored.reduce((a, p) => a + (p.sentiment ?? 0), 0) / scored.length : null,
+            houseCup: houseCup(tallies),
+            wall: walls(epPosts, 6),
+            storylines:
+                refreshStorylines && isOut && e.releaseDate >= addDays(today, -28)
+                    ? await storylines(budget, epPosts, `episode ${e.number}`)
+                    : (previous?.episodes?.find((x) => x.number === e.number)?.social?.storylines ?? []),
+        },
+    });
+}
+
+/** Latest snapshot of each place, with how its review count has grown since we started tracking it. */
+function placesView() {
+    const latest = placesLog[placesLog.length - 1]?.places ?? [];
+    return latest.map(({ recentReviews, ...p }) => {
+        const first = placesLog.find((d) => d.places.some((x) => x.name === p.name && x.reviews != null));
+        const start = first?.places.find((x) => x.name === p.name)?.reviews ?? null;
+        return {
+            ...p,
+            firstTracked: first?.date ?? null,
+            reviewsAtStart: start,
+            // Only reviews about Harry Potter are shown (snapshots from before this rule kept every review).
+            quotes: (recentReviews ?? []).filter((r) => r.text.length > 40 && HP_REVIEW.test(r.text)).slice(0, 2),
+            reviewsSampled: p.reviewsChecked ?? recentReviews?.length ?? 0,
+            seriesMentions:
+                p.reviewsChecked != null
+                    ? p.seriesMentions
+                    : (recentReviews ?? []).filter((r) => HP_REVIEW.test(r.text)).length,
+        };
+    });
+}
+
+function seasonPhase(out: number) {
+    if (out === 0) return 'baseline';
+    return out < CONFIG.episodes.length ? 'season' : 'after';
+}
+
+const dashboard = {
+    generatedAt: new Date().toISOString(),
+    // The page polls for new data; during an episode window it checks more often.
+    live: liveEpisode ? { episode: liveEpisode.number, everyMinutes: live.everyMinutes } : null,
+    day,
+    series: CONFIG.series,
+    phase: seasonPhase(released.length),
+    pulse: { term: CONFIG.trends.pulseTerm, curve: trends?.pulse ?? [], topCountries: trends?.topCountries ?? [] },
+    // Filtered again here so queries stored before a filter change never reach the page.
+    rising: (trends?.rising ?? []).filter((r) => !isPersonalQuery(r.query)),
+    shopping: trends?.shopping ?? [],
+    social: {
+        series,
+        topics,
+        walls: walls(weekPosts, 12),
+        storylines: refreshStorylines
+            ? await storylines(budget, weekPosts, 'in the last 7 days')
+            : await store.read('dashboard-storylines', []),
+        week: {
+            posts: weekPosts.length,
+            byPlatform: Object.fromEntries(PLATFORMS.map((p) => [p, weekPosts.filter((x) => x.platform === p).length])),
+        },
+    },
+    houseCup: { allTime: houseCup(allTallies), week: houseCup(weekTallies) },
+    episodes,
+    news: seriesNews.slice(0, 20).map(({ body, ...a }) => a),
+    places: placesView(),
+    costs: budget.summary(),
+    sources: [...new Set(SUB_RUNS.map((r) => r.actor))],
+};
+if (refreshStorylines) await store.write('dashboard-storylines', dashboard.social.storylines);
+await store.write('social-state', social);
+await store.write('dashboard', dashboard);
+await Actor.setValue('dashboard', dashboard);
+await Actor.setValue(
+    'SUB_DATASETS',
+    SUB_RUNS.map((r) => ({
+        name: r.actor,
+        status: r.status,
+        resultUrl: `https://console.apify.com/storage/datasets/${r.datasetId}`,
+    })),
+);
+
+await releaseLock();
+await budget.reconcile();
+log.info(
+    `Done. Spent $${budget.spent.toFixed(3)}. Page data in store "${store.name}" (id ${store.storeId}), record "dashboard".`,
+);
+await Actor.exit();

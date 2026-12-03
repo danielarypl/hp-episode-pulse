@@ -1,0 +1,546 @@
+{
+  "series": {
+    "name": "Harry Potter and the Philosopher's Stone (HBO)",
+    "imdbId": "tt13918446",
+    "rottenTomatoesUrl": "https://www.rottentomatoes.com/tv/harry_potter_and_the_philosophers_stone/s01",
+    "premiere": "2026-12-25"
+  },
+  "episodes": [
+    {
+      "number": 1,
+      "imdbId": "tt27440491",
+      "releaseDate": "2026-12-25",
+      "airsAt": "2026-12-25T00:00:00Z",
+      "liveHours": 36
+    },
+    {
+      "number": 2,
+      "imdbId": "tt38869472",
+      "releaseDate": "2026-12-25",
+      "airsAt": "2026-12-25T00:00:00Z",
+      "liveHours": 36
+    },
+    {
+      "number": 3,
+      "imdbId": "tt38869487",
+      "releaseDate": "2027-01-04",
+      "airsAt": "2027-01-04T01:00:00Z"
+    },
+    {
+      "number": 4,
+      "imdbId": "tt38869508",
+      "releaseDate": "2027-01-11",
+      "airsAt": "2027-01-11T01:00:00Z"
+    },
+    {
+      "number": 5,
+      "imdbId": "tt38869509",
+      "releaseDate": "2027-01-18",
+      "airsAt": "2027-01-18T01:00:00Z"
+    },
+    {
+      "number": 6,
+      "imdbId": "tt38869511",
+      "releaseDate": "2027-01-25",
+      "airsAt": "2027-01-25T01:00:00Z"
+    },
+    {
+      "number": 7,
+      "imdbId": "tt38869513",
+      "releaseDate": "2027-02-01",
+      "airsAt": "2027-02-01T01:00:00Z"
+    },
+    {
+      "number": 8,
+      "imdbId": "tt38869515",
+      "releaseDate": "2027-02-08",
+      "airsAt": "2027-02-08T01:00:00Z"
+    }
+  ],
+  "scheduleNote": "Episodes 1-2 on 25 Dec 2026 08:00 GMT; then Sundays 8pm ET (Mondays 01:00 GMT) 3 Jan - 7 Feb 2027 (Collider, 1 Dec 2026).",
+  "trends": {
+    "pulseTerm": "harry potter hbo",
+    "terms": [
+      "harry potter hbo",
+      "Dominic McLaughlin",
+      "Arabella Stanton",
+      "Alastair Stout",
+      "harry potter studio tour"
+    ],
+    "shopping": [
+      {
+        "label": "harry potter book",
+        "gprop": "froogle"
+      },
+      {
+        "label": "harry potter books",
+        "gprop": ""
+      }
+    ]
+  },
+  "social": {
+    "queries": [
+      "harry potter hbo",
+      "harry potter series",
+      "#HarryPotterHBO"
+    ],
+    "hashtags": [
+      "harrypotterhbo",
+      "harrypotterseries"
+    ],
+    "subreddits": [
+      "HarryPotteronHBO"
+    ],
+    "perPlatformMax": 100,
+    "subredditsFiltered": {
+      "communities": [
+        "harrypotter"
+      ],
+      "query": "HBO"
+    },
+    "officialFacebookPages": [
+      "https://www.facebook.com/HBOMax",
+      "https://www.facebook.com/HBO"
+    ],
+    "live": {
+      "hoursAfterAir": 12,
+      "everyMinutes": 15,
+      "normalEveryMinutes": 60,
+      "perRunMax": {
+        "normal": 30,
+        "live": 20
+      },
+      "slowEveryMinutes": {
+        "youtube": 360,
+        "instagram": 120,
+        "tiktok": 120,
+        "facebookComments": 180
+      }
+    },
+    "xQuery": "\"harry potter\" (hbo OR series OR episode OR #HarryPotterHBO) -filter:retweets"
+  },
+  "news": {
+    "queries": [
+      "harry potter hbo series",
+      "harry potter hbo review"
+    ],
+    "episodeQuery": "harry potter hbo episode {n} review",
+    "locationQueries": [
+      "harry potter hbo filming location",
+      "where was the harry potter series filmed"
+    ],
+    "episodeLocationQuery": "harry potter hbo episode {n} filming locations"
+  },
+  "characters": [
+    {
+      "name": "Harry Potter",
+      "house": "Gryffindor",
+      "actor": "Dominic McLaughlin"
+    },
+    {
+      "name": "Hermione Granger",
+      "house": "Gryffindor",
+      "actor": "Arabella Stanton"
+    },
+    {
+      "name": "Ron Weasley",
+      "house": "Gryffindor",
+      "actor": "Alastair Stout"
+    },
+    {
+      "name": "Albus Dumbledore",
+      "house": "Gryffindor",
+      "actor": "John Lithgow"
+    },
+    {
+      "name": "Minerva McGonagall",
+      "house": "Gryffindor",
+      "actor": "Janet McTeer"
+    },
+    {
+      "name": "Rubeus Hagrid",
+      "house": "Gryffindor",
+      "actor": "Nick Frost"
+    },
+    {
+      "name": "Severus Snape",
+      "house": "Slytherin",
+      "actor": "Paapa Essiedu"
+    },
+    {
+      "name": "Draco Malfoy",
+      "house": "Slytherin",
+      "actor": "Lox Pratt"
+    },
+    {
+      "name": "Lucius Malfoy",
+      "house": "Slytherin",
+      "actor": "Johnny Flynn"
+    },
+    {
+      "name": "Quirinus Quirrell",
+      "house": "Ravenclaw",
+      "actor": "Luke Thallon"
+    },
+    {
+      "name": "Neville Longbottom",
+      "house": "Gryffindor",
+      "actor": "Rory Wilmot"
+    },
+    {
+      "name": "Cedric Diggory",
+      "house": "Hufflepuff",
+      "actor": null
+    }
+  ],
+  "locations": [
+    {
+      "name": "Warner Bros. Studio Tour London",
+      "search": "Warner Bros. Studio Tour London - The Making of Harry Potter",
+      "lat": 51.69,
+      "lng": -0.418,
+      "area": "Hertfordshire",
+      "kind": "both",
+      "filmNote": "The studio where all eight films were made; the tour shows their sets and props.",
+      "seriesNote": "Leavesden Studios is again the series' home base: Hogwarts interiors, the Great Hall and Diagon Alley were built here.",
+      "source": "https://screenrant.com/harry-potter-hbo-season-1-filming-locations/",
+      "episodes": []
+    },
+    {
+      "name": "Platform 9¾, King's Cross",
+      "search": "Platform 9 3/4, King's Cross Station, London",
+      "lat": 51.532,
+      "lng": -0.124,
+      "area": "London",
+      "kind": "both",
+      "filmNote": "The films shot the Platform 9¾ scenes at King's Cross; this is the photo spot.",
+      "seriesNote": "The series filmed at King's Cross in August 2025, including the Weasleys' first meeting with Harry.",
+      "source": "https://screenrant.com/harry-potter-hbo-season-1-filming-locations/",
+      "episodes": []
+    },
+    {
+      "name": "Glenfinnan Viaduct",
+      "search": "Glenfinnan Viaduct, Scotland",
+      "lat": 56.876,
+      "lng": -5.432,
+      "area": "Highlands",
+      "kind": "film",
+      "filmNote": "The Hogwarts Express crosses it in Chamber of Secrets and Prisoner of Azkaban.",
+      "seriesNote": null,
+      "source": null,
+      "episodes": []
+    },
+    {
+      "name": "Alnwick Castle",
+      "search": "Alnwick Castle, Northumberland",
+      "lat": 55.416,
+      "lng": -1.706,
+      "area": "Northumberland",
+      "kind": "film",
+      "filmNote": "Hogwarts exterior and the first flying lesson in Philosopher's Stone.",
+      "seriesNote": null,
+      "source": null,
+      "episodes": []
+    },
+    {
+      "name": "Christ Church, Oxford",
+      "search": "Christ Church, Oxford",
+      "lat": 51.75,
+      "lng": -1.256,
+      "area": "Oxford",
+      "kind": "both",
+      "filmNote": "Its staircase and hall shaped Hogwarts in Philosopher's Stone.",
+      "seriesNote": "The series returned to Oxford's colleges for Hogwarts courtyards and corridors.",
+      "source": "https://screenrant.com/harry-potter-hbo-season-1-filming-locations/",
+      "episodes": []
+    },
+    {
+      "name": "Leadenhall Market",
+      "search": "Leadenhall Market, London",
+      "lat": 51.513,
+      "lng": -0.083,
+      "area": "London",
+      "kind": "film",
+      "filmNote": "The way into the Leaky Cauldron and Diagon Alley in Philosopher's Stone.",
+      "seriesNote": null,
+      "source": null,
+      "episodes": []
+    },
+    {
+      "name": "Museum Context, Victoria Street",
+      "search": "Museum Context, Victoria Street, Edinburgh",
+      "lat": 55.948,
+      "lng": -3.193,
+      "area": "Edinburgh",
+      "kind": "fan",
+      "filmNote": "A Harry Potter shop on the Edinburgh street often said to have inspired Diagon Alley.",
+      "seriesNote": null,
+      "source": null,
+      "episodes": []
+    },
+    {
+      "name": "Gloucester Cathedral",
+      "search": "Gloucester Cathedral",
+      "lat": 51.867,
+      "lng": -2.247,
+      "area": "Gloucester",
+      "kind": "film",
+      "filmNote": "Hogwarts corridors in Philosopher's Stone, Chamber of Secrets and Half-Blood Prince.",
+      "seriesNote": null,
+      "source": null,
+      "episodes": []
+    },
+    {
+      "name": "Lacock Abbey",
+      "search": "Lacock Abbey, Wiltshire",
+      "lat": 51.415,
+      "lng": -2.117,
+      "area": "Wiltshire",
+      "kind": "film",
+      "filmNote": "Hogwarts classrooms and the Mirror of Erised room in Philosopher's Stone.",
+      "seriesNote": null,
+      "source": null,
+      "episodes": []
+    },
+    {
+      "name": "Goathland Station",
+      "search": "Goathland Station, North Yorkshire",
+      "lat": 54.401,
+      "lng": -0.713,
+      "area": "Yorkshire",
+      "kind": "film",
+      "filmNote": "Hogsmeade station in Philosopher's Stone.",
+      "seriesNote": null,
+      "source": null,
+      "episodes": []
+    },
+    {
+      "name": "Bodleian Library",
+      "search": "Bodleian Library, Oxford",
+      "lat": 51.754,
+      "lng": -1.254,
+      "area": "Oxford",
+      "kind": "both",
+      "filmNote": "The Divinity School was the hospital wing; Duke Humfrey's Library the Hogwarts library.",
+      "seriesNote": "The series filmed again at the Divinity School and Duke Humfrey's Library.",
+      "source": "https://screenrant.com/harry-potter-hbo-season-1-filming-locations/",
+      "episodes": []
+    },
+    {
+      "name": "Durham Cathedral",
+      "search": "Durham Cathedral",
+      "lat": 54.773,
+      "lng": -1.576,
+      "area": "Durham",
+      "kind": "film",
+      "filmNote": "Hogwarts cloisters in Philosopher's Stone and Chamber of Secrets.",
+      "seriesNote": null,
+      "source": null,
+      "episodes": []
+    },
+    {
+      "name": "The Elephant House",
+      "search": "The Elephant House, Edinburgh",
+      "lat": 55.947,
+      "lng": -3.192,
+      "area": "Edinburgh",
+      "kind": "fan",
+      "filmNote": "Café where J.K. Rowling wrote early chapters, a fan pilgrimage spot.",
+      "seriesNote": null,
+      "source": null,
+      "episodes": []
+    },
+    {
+      "name": "Greyfriars Kirkyard",
+      "search": "Greyfriars Kirkyard, Edinburgh",
+      "lat": 55.946,
+      "lng": -3.192,
+      "area": "Edinburgh",
+      "kind": "fan",
+      "filmNote": "Churchyard whose gravestones fans link to character names.",
+      "seriesNote": null,
+      "source": null,
+      "episodes": []
+    },
+    {
+      "name": "Millennium Bridge",
+      "search": "Millennium Bridge, London",
+      "lat": 51.51,
+      "lng": -0.098,
+      "area": "London",
+      "kind": "film",
+      "filmNote": "Destroyed by Death Eaters at the start of Half-Blood Prince.",
+      "seriesNote": null,
+      "source": null,
+      "episodes": []
+    },
+    {
+      "name": "Platform 9¾ Shop",
+      "search": "Harry Potter Shop at Platform 9 3/4, London",
+      "lat": 51.532,
+      "lng": -0.124,
+      "area": "London",
+      "kind": "fan",
+      "filmNote": "The official shop beside the Platform 9¾ photo spot.",
+      "seriesNote": null,
+      "source": null,
+      "episodes": []
+    },
+    {
+      "name": "House of MinaLima",
+      "search": "House of MinaLima, London",
+      "lat": 51.513,
+      "lng": -0.134,
+      "area": "London",
+      "kind": "fan",
+      "filmNote": "Gallery of the design studio behind the films' graphic props.",
+      "seriesNote": null,
+      "source": null,
+      "episodes": []
+    },
+    {
+      "name": "Jacobite Steam Train",
+      "search": "Jacobite Steam Train, Fort William",
+      "lat": 56.82,
+      "lng": -5.105,
+      "area": "Highlands",
+      "kind": "film",
+      "filmNote": "The steam train used as the Hogwarts Express in the films.",
+      "seriesNote": null,
+      "source": null,
+      "episodes": []
+    },
+    {
+      "name": "Australia House",
+      "search": "Australia House, London",
+      "lat": 51.513,
+      "lng": -0.117,
+      "area": "London",
+      "kind": "film",
+      "filmNote": "Gringotts banking hall in Deathly Hallows Part 2.",
+      "seriesNote": null,
+      "source": null,
+      "episodes": []
+    },
+    {
+      "name": "Freshwater West",
+      "search": "Freshwater West Beach, Pembrokeshire",
+      "lat": 51.655,
+      "lng": -5.06,
+      "area": "Pembrokeshire",
+      "kind": "film",
+      "filmNote": "Shell Cottage and Dobby's grave in Deathly Hallows Part 1.",
+      "seriesNote": null,
+      "source": null,
+      "episodes": []
+    },
+    {
+      "name": "Hoddesdon",
+      "search": "Hoddesdon, Hertfordshire",
+      "lat": 51.761,
+      "lng": -0.011,
+      "area": "Hertfordshire",
+      "kind": "series",
+      "filmNote": null,
+      "seriesNote": "Stands in for Little Whinging, the Dursleys' town; Daniel Rigby (Vernon) was seen filming here.",
+      "source": "https://www.cntraveller.com/article/where-was-the-new-hbo-harry-potter-series-filmed",
+      "episodes": []
+    },
+    {
+      "name": "Hemel Hempstead School",
+      "search": "Hemel Hempstead School, Hemel Hempstead",
+      "lat": 51.749,
+      "lng": -0.459,
+      "area": "Hertfordshire",
+      "kind": "series",
+      "filmNote": null,
+      "seriesNote": "Harry's Muggle primary school, where Dudley's gang chases him in the trailer.",
+      "source": "https://screenrant.com/harry-potter-hbo-season-1-filming-locations/",
+      "episodes": []
+    },
+    {
+      "name": "London Zoo",
+      "search": "ZSL London Zoo, Regent's Park",
+      "lat": 51.535,
+      "lng": -0.153,
+      "area": "London",
+      "kind": "series",
+      "filmNote": null,
+      "seriesNote": "Dudley's birthday trip: the cast filmed in the penguin enclosure and the reptile house.",
+      "source": "https://screenrant.com/harry-potter-hbo-season-1-filming-locations/",
+      "episodes": []
+    },
+    {
+      "name": "Borough High Street",
+      "search": "Borough High Street, London",
+      "lat": 51.503,
+      "lng": -0.09,
+      "area": "London",
+      "kind": "series",
+      "filmNote": null,
+      "seriesNote": "Hagrid and Harry filmed here in August 2025, likely for the trip to Diagon Alley.",
+      "source": "https://www.cntraveller.com/article/where-was-the-new-hbo-harry-potter-series-filmed",
+      "episodes": []
+    },
+    {
+      "name": "Cadgwith Cove",
+      "search": "Cadgwith Cove, Cornwall",
+      "lat": 50.011,
+      "lng": -5.174,
+      "area": "Cornwall",
+      "kind": "series",
+      "filmNote": null,
+      "seriesNote": "Where the Dursleys flee the endless Hogwarts letters.",
+      "source": "https://screenrant.com/harry-potter-hbo-season-1-filming-locations/",
+      "episodes": []
+    },
+    {
+      "name": "Kynance Cove",
+      "search": "Kynance Cove, Cornwall",
+      "lat": 49.974,
+      "lng": -5.231,
+      "area": "Cornwall",
+      "kind": "series",
+      "filmNote": null,
+      "seriesNote": "Dumbledore meets Nicolas Flamel, owner of the Philosopher's Stone.",
+      "source": "https://www.cntraveller.com/article/where-was-the-new-hbo-harry-potter-series-filmed",
+      "episodes": []
+    },
+    {
+      "name": "Lustleigh",
+      "search": "Lustleigh, Devon",
+      "lat": 50.62,
+      "lng": -3.716,
+      "area": "Devon",
+      "kind": "series",
+      "filmNote": null,
+      "seriesNote": "Stands in for Godric's Hollow, where Harry was born.",
+      "source": "https://www.cntraveller.com/article/where-was-the-new-hbo-harry-potter-series-filmed",
+      "episodes": []
+    },
+    {
+      "name": "Windsor Great Park",
+      "search": "Windsor Great Park",
+      "lat": 51.44,
+      "lng": -0.6,
+      "area": "Windsor",
+      "kind": "series",
+      "filmNote": null,
+      "seriesNote": "Forest scenes on the Hogwarts grounds, likely the Forbidden Forest detention.",
+      "source": "https://screenrant.com/harry-potter-hbo-season-1-filming-locations/",
+      "episodes": []
+    },
+    {
+      "name": "Westmoreland Street, Skipton",
+      "search": "Westmoreland Street, Skipton",
+      "lat": 53.958,
+      "lng": -2.02,
+      "area": "Skipton",
+      "kind": "series",
+      "filmNote": null,
+      "seriesNote": "A wand-wielding actor was filmed on a rooftop here in October 2025.",
+      "source": "https://www.cntraveller.com/article/where-was-the-new-hbo-harry-potter-series-filmed",
+      "episodes": []
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+    "title": "Episode Pulse input",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "mode": {
+            "title": "Mode",
+            "type": "string",
+            "description": "daily: search interest, ratings, reviews, news and (on Mondays) places for the UTC day that just ended, then rebuild the page data. Schedule it once a day at 06:05 UTC. social: new posts from the seven networks since the last update, scored and added to the page. Schedule it every 15 minutes: outside episode windows only one run an hour does any work, and for 12 hours after an episode airs every run does. rebuild: no scraping or LLM calls, only rebuild the page data from what is stored.",
+            "editor": "select",
+            "enum": [
+                "daily",
+                "social",
+                "rebuild"
+            ],
+            "enumTitles": [
+                "Daily collection",
+                "Social update (schedule every 15 minutes)",
+                "Rebuild page data only"
+            ],
+            "default": "daily"
+        },
+        "force": {
+            "title": "Run social update now",
+            "type": "boolean",
+            "description": "Social mode only: collect even if the last update was less than an hour (or, in an episode window, 15 minutes) ago.",
+            "default": false
+        },
+        "day": {
+            "title": "Day to collect (UTC)",
+            "type": "string",
+            "description": "YYYY-MM-DD. Leave empty to collect yesterday.",
+            "editor": "textfield",
+            "pattern": "^(\\d{4}-\\d{2}-\\d{2})?$"
+        },
+        "platforms": {
+            "title": "Social networks",
+            "type": "array",
+            "description": "Networks to collect posts from. Leave empty for all seven.",
+            "editor": "select",
+            "items": {
+                "type": "string",
+                "enum": [
+                    "facebook",
+                    "instagram",
+                    "tiktok",
+                    "x",
+                    "youtube",
+                    "threads",
+                    "reddit"
+                ],
+                "enumTitles": [
+                    "Facebook",
+                    "Instagram",
+                    "TikTok",
+                    "X",
+                    "YouTube",
+                    "Threads",
+                    "Reddit"
+                ]
+            },
+            "default": []
+        },
+        "maxPostsPerPlatform": {
+            "title": "Max posts per network",
+            "type": "integer",
+            "description": "How many posts to collect from each network per run.",
+            "minimum": 10,
+            "maximum": 1000,
+            "default": 100
+        },
+        "maxScoredPerPlatform": {
+            "title": "Max posts scored by the LLM per network",
+            "type": "integer",
+            "description": "The LLM scores the most-engaged third of these plus an even spread of the rest. Unscored posts still count for volume.",
+            "minimum": 0,
+            "maximum": 1000,
+            "default": 150
+        },
+        "trendsRange": {
+            "title": "Google Trends time range",
+            "type": "string",
+            "description": "A Google Trends range such as 'today 3-m', or a custom 'YYYY-MM-DD YYYY-MM-DD'.",
+            "editor": "textfield",
+            "default": "today 3-m"
+        },
+        "refreshPlaces": {
+            "title": "Refresh filming locations",
+            "type": "string",
+            "description": "auto: collect Google Maps ratings and review counts of the filming locations on Mondays and on the first run. always or never override that.",
+            "editor": "select",
+            "enum": [
+                "auto",
+                "always",
+                "never"
+            ],
+            "enumTitles": [
+                "Mondays and first run",
+                "Every run",
+                "Never"
+            ],
+            "default": "auto"
+        },
+        "storeName": {
+            "title": "Storage name",
+            "type": "string",
+            "description": "Name of the key-value store that holds history and page data. Posts go to the dataset '<name>-posts'.",
+            "editor": "textfield",
+            "default": "hp-episode-pulse"
+        }
+    }
+}

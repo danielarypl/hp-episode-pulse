@@ -1,0 +1,103 @@
+import { describe, expect, it } from 'vitest';
+
+import { foldPosts, houseCup, sentimentSeries, walls } from '../src/aggregate.js';
+import { parseJson } from '../src/llm.js';
+import type { Post } from '../src/types.js';
+
+const post = (over: Partial<Post>): Post => ({
+    platform: 'x',
+    id: Math.random().toString(36).slice(2),
+    url: 'https://x.com/a/status/1',
+    author: 'a',
+    text: 'The new Snape is brilliant and the Great Hall looks amazing',
+    createdAt: '2026-12-26T10:00:00.000Z',
+    likes: 10,
+    comments: 2,
+    shares: 1,
+    views: 100,
+    engagement: 17,
+    relevant: true,
+    sentiment: 0.8,
+    topic: 'casting',
+    characters: [],
+    episode: null,
+    ...over,
+});
+
+describe('foldPosts', () => {
+    it('counts every post for volume but only scored relevant posts for sentiment', () => {
+        const history = foldPosts({}, [
+            post({ sentiment: 0.8 }),
+            post({ sentiment: -0.6, topic: 'faithfulness' }),
+            post({ relevant: false }),
+            post({ relevant: null, sentiment: null }),
+        ]);
+        const x = history['2026-12-26'].platforms.x!;
+        expect(x.volume).toBe(4);
+        expect(x.scored).toBe(3);
+        expect(x.relevant).toBe(2);
+        expect(x.sentimentSum).toBeCloseTo(0.2);
+        expect(x.positive).toBe(1);
+        expect(x.negative).toBe(1);
+        expect(x.topics.casting?.n).toBe(1);
+    });
+
+    it('splits character attitudes by episode', () => {
+        const history = foldPosts({}, [
+            post({ episode: 1, characters: [{ name: 'Severus Snape', attitude: 'like' }] }),
+            post({ characters: [{ name: 'Severus Snape', attitude: 'dislike' }] }),
+        ]);
+        const d = history['2026-12-26'];
+        expect(d.characters['Severus Snape']).toEqual({ like: 1, dislike: 1, neutral: 0 });
+        expect(d.episodes['1'].characters['Severus Snape']).toEqual({ like: 1, dislike: 0, neutral: 0 });
+    });
+});
+
+describe('houseCup', () => {
+    it('gives a house one point per like and shows dislikes without subtracting them', () => {
+        const cup = houseCup({
+            'Severus Snape': { like: 5, dislike: 3, neutral: 1 },
+            'Draco Malfoy': { like: 1, dislike: 0, neutral: 0 },
+            'Hermione Granger': { like: 4, dislike: 0, neutral: 2 },
+        });
+        expect(cup.houses[0]).toEqual({ house: 'Slytherin', points: 6, dislikes: 3 });
+        expect(cup.houses.find((h) => h.house === 'Gryffindor')?.points).toBe(4);
+        expect(cup.characters[0].name).toBe('Severus Snape');
+        expect(cup.characters[0].likeShare).toBeCloseTo(5 / 8);
+    });
+});
+
+describe('sentimentSeries', () => {
+    it('averages sentiment over relevant posts and ranks topics by share', () => {
+        const history = foldPosts({}, [
+            post({ sentiment: 1, topic: 'visuals' }),
+            post({ sentiment: 0, topic: 'visuals', platform: 'reddit' }),
+            post({ sentiment: -1, topic: 'rowling' }),
+        ]);
+        const { series, topics } = sentimentSeries(history, '2026-12-01');
+        expect(series).toHaveLength(1);
+        expect(series[0].all).toBe(0);
+        expect(series[0].volume).toBe(3);
+        expect(topics[0]).toMatchObject({ topic: 'visuals', posts: 2 });
+        expect(topics[0].share).toBeCloseTo(2 / 3);
+    });
+});
+
+describe('walls', () => {
+    it('keeps the most-engaged posts per platform and drops irrelevant ones', () => {
+        const w = walls(
+            [post({ engagement: 5 }), post({ engagement: 50 }), post({ engagement: 99, relevant: false })],
+            1,
+        );
+        expect(w.x).toHaveLength(1);
+        expect(w.x![0].likes).toBe(10);
+        expect(w.reddit).toHaveLength(0);
+    });
+});
+
+describe('parseJson', () => {
+    it('reads JSON wrapped in a code fence and returns null on garbage', () => {
+        expect(parseJson<{ a: number }>('```json\n{"a": 1}\n```')).toEqual({ a: 1 });
+        expect(parseJson('no json here')).toBeNull();
+    });
+});
