@@ -189,6 +189,31 @@ export function topicDetails(posts: Post[]) {
     return out;
 }
 
+/**
+ * Voices with reach: creators with a big following who posted about the series, one card each (their most-engaged post).
+ * Official studio and network accounts are left out, so the list is critics, fan accounts and creators people can tag.
+ */
+export function voices(posts: Post[], limit = 12) {
+    const { minFollowers, officialAccounts } = CONFIG.social.voices;
+    // "hbo*" leaves out every account whose name starts with "hbo" (HBO Max Latam, HBO Max UK...); others match exactly.
+    const isOfficial = (name: string) => {
+        const n = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+        return officialAccounts.some((a) => (a.endsWith('*') ? n.startsWith(a.slice(0, -1)) : n === a));
+    };
+    const best = new Map<string, Post>();
+    for (const p of posts) {
+        if (p.relevant === false || (p.followers ?? 0) < minFollowers || !p.author) continue;
+        const key = `${p.platform}:${p.author.toLowerCase()}`;
+        if (isOfficial(p.author)) continue;
+        const prev = best.get(key);
+        if (!prev || p.engagement > prev.engagement) best.set(key, p);
+    }
+    return [...best.values()]
+        .sort((a, b) => (b.followers ?? 0) - (a.followers ?? 0))
+        .slice(0, limit)
+        .map((p) => ({ ...wallPost(p), followers: p.followers ?? 0 }));
+}
+
 /** The wall: the most-engaged relevant posts per platform. */
 export function walls(posts: Post[], perPlatform = 12) {
     const out: Partial<Record<Platform, ReturnType<typeof wallPost>[]>> = {};

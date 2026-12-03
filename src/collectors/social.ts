@@ -53,32 +53,26 @@ const SOURCES: Record<
     { actor: string; input: (w: SocialWindow) => Item | Item[]; map: (i: Item) => Post | null }
 > = {
     facebook: {
-        actor: 'topapi/facebook-search-posts-scraper',
-        input: ({ since, until, max, monitor }) => ({
-            // Monitor mode returns only posts this store has not returned before, so hourly runs never pay twice.
-            ...(monitor ? { monitorMode: true, monitorStoreName: 'hp-episode-pulse-facebook' } : {}),
-            searchQueries: CONFIG.social.queries,
-            sortBy: 'recent',
-            startDate: isoDay(new Date(since)),
-            endDate: addDays(isoDay(new Date(until)), 1),
-            maxPostsPerQuery: Math.ceil(max / CONFIG.social.queries.length),
-            maxItems: max,
+        // Apify's Facebook Search Scraper, posts mode: Facebook's own search, the only way to discover posts by keyword.
+        actor: 'apify/facebook-search-scraper',
+        input: ({ max }) => ({
+            categories: CONFIG.social.queries.filter((q) => !q.startsWith('#')),
+            searchType: 'posts',
+            resultsLimit: max,
         }),
         map: (i) =>
             post('facebook', {
-                id: str(i.post_id),
+                id: str(i.postId),
                 url: str(i.url),
-                author: str(get(i, 'author.name')),
-                text: str(i.message),
-                createdAt: iso(i.published_at ?? i.timestamp),
-                likes: num(i.reactions_count),
-                comments: num(i.comments_count),
-                shares: num(i.reshare_count),
-                views: num(i.video_view_count),
-                media: pick(
-                    str(get(i, 'image.uri')) || str(get(i, 'images.0.uri')) || str(i.video_thumbnail),
-                    i.type === 'video' || !!i.video,
-                ),
+                author: str(get(i, 'user.name')) || str(get(i, 'pageName.name')),
+                text: str(i.text),
+                createdAt: iso(i.time ?? i.timestamp),
+                likes: num(i.likes ?? i.topReactionsCount),
+                comments: num(i.comments),
+                shares: num(i.shares),
+                views: 0,
+                media: pick(str(get(i, 'media.0.thumbnail')), str(get(i, 'media.0.__typename')) === 'Video'),
+                avatar: str(get(i, 'user.profilePic')) || null,
             }),
     },
     instagram: {
@@ -124,6 +118,7 @@ const SOURCES: Record<
                 views: num(i.playCount),
                 media: pick(str(get(i, 'videoMeta.coverUrl')), true),
                 avatar: str(get(i, 'authorMeta.avatar')) || null,
+                followers: num(get(i, 'authorMeta.fans')) || null,
             }),
     },
     youtube: {
@@ -148,6 +143,7 @@ const SOURCES: Record<
                 shares: 0,
                 views: num(i.viewCount),
                 media: pick(str(i.thumbnailUrl), true),
+                followers: num(i.numberOfSubscribers) || null,
             }),
     },
     reddit: {
@@ -232,6 +228,7 @@ async function collectX(budget: Budget, w: SocialWindow): Promise<Post[]> {
                         ['video', 'animated_gif'].includes(str(get(t, 'extendedEntities.media.0.type'))),
                     ),
                     avatar: str(get(t, 'author.profilePicture')) || null,
+                    followers: num(get(t, 'author.followers')) || null,
                 }),
             );
         }
@@ -277,6 +274,7 @@ async function collectThreads(budget: Budget, w: SocialWindow): Promise<Post[]> 
                 views: num(i.viewCount),
                 media: pick(str(i.imageUrl) || str(get(i, 'images.0.url')), !!i.videoUrl || i.mediaType === 'video'),
                 avatar: str(i.profilePicUrl) || null,
+                followers: num(i.followerCount ?? i.followersCount) || null,
             }),
         );
 }
@@ -414,18 +412,16 @@ export async function collectSocial(
             .map(src.map)
             .filter((x): x is Post => !!x);
     };
+    // Fans' comments under HBO's posts have their own cadence, so they run whether or not the search feed does.
+    const feeds: (Platform | 'facebook-comments')[] = [...platforms, ...(official.length ? ['facebook-comments' as const] : [])];
     const results = await Promise.all(
-        platforms.map(async (p) => {
+        feeds.map(async (p) => {
             let posts: Post[];
-            if (p === 'x') posts = await safe('x', async () => collectX(budget, w));
+            if (p === 'facebook-comments')
+                posts = await safe('facebook comments', async () => collectOfficialComments(client, budget, w, official));
+            else if (p === 'x') posts = await safe('x', async () => collectX(budget, w));
             else if (p === 'threads') posts = await safe('threads', async () => collectThreads(budget, w));
-            else if (p === 'facebook') {
-                const [search, comments] = await Promise.all([
-                    batch('facebook'),
-                    safe('facebook comments', async () => collectOfficialComments(client, budget, w, official)),
-                ]);
-                posts = [...search, ...comments];
-            } else posts = await batch(p);
+            else posts = await batch(p);
             const floor = addDays(isoDay(new Date(w.since)), -6);
             const ceil = new Date(new Date(w.until).getTime() + 60 * 60_000).toISOString();
             const kept = posts

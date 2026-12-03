@@ -114,10 +114,26 @@
         "youtube": 360,
         "instagram": 120,
         "tiktok": 120,
+        "facebook": 120,
         "facebookComments": 180
       }
     },
-    "xQuery": "\"harry potter\" (hbo OR series OR episode OR #HarryPotterHBO) -filter:retweets"
+    "xQuery": "\"harry potter\" (hbo OR series OR episode OR #HarryPotterHBO) -filter:retweets",
+    "voices": {
+      "minFollowers": 10000,
+      "days": 14,
+      "officialAccounts": [
+        "hbo*",
+        "max",
+        "wizardingworld*",
+        "warnerbros*",
+        "harrypotter",
+        "harrypotterfilm",
+        "harrypotterhbo",
+        "harrypotteronhbo",
+        "hogwartslegacy"
+      ]
+    }
   },
   "news": {
     "queries": [

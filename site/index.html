@@ -36,7 +36,7 @@ a { color: var(--gold); text-decoration-color: rgba(232,195,114,.4); text-underl
 nav { position: absolute; inset: 0 0 auto 0; z-index: 10; }
 nav .wrap { display: flex; justify-content: space-between; align-items: center; padding-top: 20px; }
 nav img { height: 26px; display: block; }
-.pill { font: 600 12px/1 var(--sans); letter-spacing: .04em; color: var(--ink); background: rgba(11,16,48,.6); border: 1px solid var(--line); padding: 9px 14px; border-radius: 999px; backdrop-filter: blur(6px); }
+.pill { font: 600 13.5px/1 var(--sans); letter-spacing: .04em; color: var(--ink); background: rgba(11,16,48,.6); border: 1px solid var(--line); padding: 9px 14px; border-radius: 999px; backdrop-filter: blur(6px); }
 .pill b { color: var(--gold); }
 
 /* ---------- hero ---------- */
@@ -45,7 +45,7 @@ nav img { height: 26px; display: block; }
 .hero::after { content: ""; position: absolute; inset: auto 0 0 0; height: 70px; background: linear-gradient(transparent, var(--night-0)); z-index: -1; }
 .hero-copy { position: relative; padding-top: clamp(88px, 13vh, 130px); padding-bottom: 30vh; max-width: 760px; }
 .hero-copy::before { content: ""; position: absolute; left: -12%; right: -18%; top: 40%; bottom: 22%; z-index: -1; background: radial-gradient(closest-side, rgba(6,9,23,.55), transparent); filter: blur(10px); }
-.eyebrow { font: 600 12px/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; color: var(--gold); opacity: .9; }
+.eyebrow { font: 600 13.5px/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; color: var(--gold); opacity: .9; }
 h1 { font-family: var(--display); font-weight: 900; font-size: clamp(52px, 10vw, 128px); line-height: .95; margin: 14px 0 18px; letter-spacing: .01em;
   background: linear-gradient(180deg, #fff6d8 0%, #f2d28a 38%, #c99437 70%, #f5dc9d 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 0 18px rgba(232,195,114,.45)) drop-shadow(0 2px 0 rgba(60,35,5,.6)); }
@@ -74,7 +74,7 @@ h1 { font-family: var(--display); font-weight: 900; font-size: clamp(52px, 10vw,
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; } .flyers, .spark { display: none !important; } }
 
 /* ---------- social: sentiment, topics, storylines, wall ---------- */
-.social-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+.social-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 24px; }
 .panel-title { font: 700 20px/1.2 var(--caps); margin: 4px 4px 2px; }
 .panel-sub { font: 500 16px/1.4 var(--serif); color: var(--ink-2); margin: 0 4px 14px; }
 .empty-note { font: italic 500 17px/1.4 var(--serif); color: var(--ink-2); text-align: center; padding: 40px 10px; margin: 0; }
@@ -92,34 +92,48 @@ h1 { font-family: var(--display); font-weight: 900; font-size: clamp(52px, 10vw,
 #topic-detail { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
 .td-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .td-head b { font: 700 17px var(--caps); color: var(--gold); }
-.td-head span { font-size: 12.5px; color: var(--ink-3); }
-.td-mood { display: flex; gap: 14px; font-size: 12.5px; color: var(--ink-2); margin: 6px 0 12px; }
+.td-head span { font-size: 14px; color: var(--ink-3); }
+.td-mood { display: flex; gap: 14px; font-size: 14px; color: var(--ink-2); margin: 6px 0 12px; }
 .td-mood span::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--c); }
 .quote { display: block; text-decoration: none; color: var(--ink); padding: 10px 12px; margin-bottom: 8px; border-radius: 10px; background: rgba(255,255,255,.035); border-left: 3px solid var(--c); transition: background .2s, transform .2s; }
 .quote:hover { background: rgba(255,255,255,.07); transform: translateX(3px); }
 .quote p { margin: 0; font: 500 15.5px/1.4 var(--serif); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.quote small { display: block; margin-top: 4px; font-size: 11.5px; color: var(--ink-3); }
+.quote small { display: block; margin-top: 4px; font-size: 13.5px; color: var(--ink-3); }
 .quote small i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--net); margin-right: 5px; }
-.sent-scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-3); margin: 10px 4px 0; }
+.sent-scale { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--ink-3); margin: 10px 4px 0; }
 .sent-scale span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
 #storylines { counter-reset: story; display: grid; gap: 12px; }
 .story { counter-increment: story; position: relative; padding: 14px 16px 12px 52px; border-radius: 12px; background: rgba(255,255,255,.035); border: 1px solid rgba(232,195,114,.1); transition: border-color .2s, background .2s; }
 .story:hover { border-color: rgba(232,195,114,.3); background: rgba(255,255,255,.05); }
-.story::before { content: counter(story); position: absolute; left: 14px; top: 14px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 700 13px var(--caps); color: #1a1405; background: var(--c, var(--gold)); box-shadow: 0 0 14px color-mix(in srgb, var(--c, var(--gold)) 45%, transparent); }
+.story::before { content: counter(story); position: absolute; left: 14px; top: 14px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 700 13.5px var(--caps); color: #1a1405; background: var(--c, var(--gold)); box-shadow: 0 0 14px color-mix(in srgb, var(--c, var(--gold)) 45%, transparent); }
 .story-top { display: flex; justify-content: space-between; gap: 10px; align-items: start; }
 .story b { font: 700 16px/1.3 var(--caps); display: block; }
 .story .chip { flex: none; }
 .story p { font: 500 15.5px/1.4 var(--serif); color: var(--ink-2); margin: 6px 0 10px; }
 .sources { display: flex; flex-wrap: wrap; gap: 6px; }
-.sources a { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 10px 3px 4px; border-radius: 999px; font-size: 12px; color: var(--ink-2); text-decoration: none; background: rgba(11,16,48,.7); border: 1px solid var(--line); }
+.sources a { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 10px 3px 4px; border-radius: 999px; font-size: 13.5px; color: var(--ink-2); text-decoration: none; background: rgba(11,16,48,.7); border: 1px solid var(--line); }
 .sources a:hover { color: var(--gold); border-color: var(--gold); }
-.sources a span { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font: 700 9px var(--sans); color: #fff; background: var(--net); flex: none; }
+.sources a span { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font: 700 9.5px var(--sans); color: #fff; background: var(--net); flex: none; }
 .sources a em { font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
-.wall-title { font: 700 28px/1.2 var(--caps); margin: 40px 0 4px; }
+.wall-title { font: 700 28px/1.2 var(--caps); margin: 64px 0 4px; }
 .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 16px; }
 .tabs button { cursor: pointer; font: 600 13px var(--sans); color: var(--ink-2); background: rgba(11,16,48,.6); border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; }
 .tabs button[aria-selected="true"] { color: #2a1a05; background: linear-gradient(180deg, #f7dd9a, #d6a64a); border-color: transparent; }
 .tabs button span { opacity: .7; margin-left: 4px; font-weight: 500; }
+.wall-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 4px; }
+.voices { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.voices[hidden], .wall[hidden], .tabs[hidden] { display: none; }
+.voice { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 16px; text-decoration: none; color: var(--ink); background: linear-gradient(170deg, rgba(35,42,99,.92), rgba(13,18,54,.96)); border: 1px solid var(--line); transition: border-color .2s, transform .2s; }
+.voice:hover { border-color: var(--gold); transform: translateY(-3px); }
+.voice .vh { display: grid; grid-template-columns: 48px 1fr; gap: 12px; align-items: center; }
+.voice .vava { width: 48px; height: 48px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: rgba(232,195,114,.18); color: var(--gold); font: 700 18px var(--sans); box-shadow: 0 0 0 2px var(--net), 0 0 0 4px rgba(6,9,23,.9); }
+.voice .vava img { width: 100%; height: 100%; object-fit: cover; }
+.voice .vn { min-width: 0; }
+.voice .vn b { display: block; font: 600 15.5px var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.voice .vn span { font-size: 13.5px; color: var(--ink-2); }
+.voice .vn strong { color: var(--gold); }
+.voice p { margin: 0; font: 500 16px/1.4 var(--serif); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.voice .vf { display: flex; justify-content: space-between; align-items: center; margin-top: auto; font-size: 13px; color: var(--ink-3); }
 .wall { columns: 4 230px; column-gap: 14px; }
 .wcard { break-inside: avoid; margin: 0 0 14px; padding: 12px 13px 10px; border-radius: 14px; background: linear-gradient(170deg, rgba(35,42,99,.92), rgba(13,18,54,.96)); border: 1px solid var(--line);
   box-shadow: 0 14px 30px -18px rgba(0,0,0,.8); transform: rotate(var(--r)); transition: transform .25s, box-shadow .25s; position: relative; overflow: hidden; }
@@ -130,11 +144,11 @@ h1 { font-family: var(--display); font-weight: 900; font-size: clamp(52px, 10vw,
 .wcard .ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .wcard .who-text { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
 .wcard .who-text b { color: var(--ink); font: 600 13px var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wcard .who-text small { font-size: 11px; color: var(--ink-3); }
+.wcard .who-text small { font-size: 13.5px; color: var(--ink-3); }
 .wcard .net { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--net); margin-right: 6px; vertical-align: 1px; }
 .wcard .open { color: var(--ink-3); text-decoration: none; font-size: 16px; padding: 4px; }
 .wcard .open:hover { color: var(--gold); }
-.wcard .reply-to { margin: 10px 0 0; padding: 6px 10px; border-left: 2px solid var(--net); border-radius: 0 6px 6px 0; background: rgba(255,255,255,.04); font: 500 12px/1.4 var(--sans); color: var(--ink-3); }
+.wcard .reply-to { margin: 10px 0 0; padding: 6px 10px; border-left: 2px solid var(--net); border-radius: 0 6px 6px 0; background: rgba(255,255,255,.04); font: 500 13.5px/1.4 var(--sans); color: var(--ink-3); }
 .wmedia { display: block; position: relative; margin: 10px -13px 0; background: #0a0d26; }
 .wmedia img { display: block; width: 100%; max-height: 260px; object-fit: cover; }
 .wmedia.is-video img { aspect-ratio: 4 / 5; max-height: 280px; }
@@ -144,21 +158,21 @@ h1 { font-family: var(--display); font-weight: 900; font-size: clamp(52px, 10vw,
 .wmedia:hover .play { transform: scale(1.08); }
 .wmedia::after { content: ""; position: absolute; inset: auto 0 0; height: 40%; background: linear-gradient(transparent, rgba(13,18,54,.55)); pointer-events: none; }
 .wcard p { font: 500 15px/1.42 var(--serif); margin: 10px 0 8px; white-space: pre-line; overflow-wrap: anywhere; }
-.wcard .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11.5px; color: var(--ink-3); padding-top: 8px; border-top: 1px solid rgba(255,255,255,.06); }
+.wcard .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink-3); padding-top: 8px; border-top: 1px solid rgba(255,255,255,.06); }
 .wcard .stats { display: flex; gap: 10px; }
 .wall-more { display: flex; justify-content: center; margin: 6px 0 0; }
 .wall-more button { cursor: pointer; font: 700 13px var(--caps); letter-spacing: .05em; color: var(--gold); background: rgba(11,16,48,.6); border: 1px solid var(--gold); border-radius: 999px; padding: 11px 22px; transition: background .2s; }
 .wall-more button:hover { background: rgba(232,195,114,.12); }
-.wcard .tr { all: unset; cursor: pointer; display: inline-block; margin: -4px 0 10px; font: 600 12px var(--sans); color: var(--gold); border-bottom: 1px dotted currentColor; }
+.wcard .tr { all: unset; cursor: pointer; display: inline-block; margin: -4px 0 10px; font: 600 13.5px var(--sans); color: var(--gold); border-bottom: 1px dotted currentColor; }
 .wcard .tr-stage { display: grid; overflow: hidden; }
 .wcard .tr-stage > p { grid-area: 1 / 1; transition: transform .45s cubic-bezier(.2,.8,.2,1), opacity .35s; }
 .wcard .tr-en { transform: translateX(105%); opacity: 0; }
-.wcard .tr-en::before { content: attr(data-from); display: block; font: 600 11px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+.wcard .tr-en::before { content: attr(data-from); display: block; font: 600 13.5px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
 .wcard.translated .tr-orig { transform: translateX(-105%); opacity: 0; }
 .wcard.translated .tr-en { transform: none; opacity: 1; }
 .wcard .tr[disabled] { opacity: .6; cursor: progress; }
 @media (prefers-reduced-motion: reduce) { .wcard .tr-stage > p { transition: none; } }
-.chip { display: inline-block; font: 700 10.5px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; padding: 4px 7px; border-radius: 999px; color: #160d03; background: var(--c); }
+.chip { display: inline-block; font: 700 11.5px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; padding: 4px 7px; border-radius: 999px; color: #160d03; background: var(--c); }
 .toggle { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
 .toggle button { all: unset; cursor: pointer; font: 600 13px var(--sans); color: var(--ink-2); padding: 7px 14px; border-radius: 999px; }
 .toggle button.on { background: rgba(232,195,114,.15); color: var(--gold); }
@@ -175,17 +189,17 @@ h1 { font-family: var(--display); font-weight: 900; font-size: clamp(52px, 10vw,
 .place-pop h4 { font: 700 18px/1.2 var(--caps); margin: 0 28px 8px 0; }
 .pop-close { position: absolute; top: 8px; right: 10px; background: none; border: 0; cursor: pointer; font-size: 16px; color: var(--parchment-ink-2); }
 .place { padding: 10px 0; border-top: 1px dashed rgba(90,60,20,.35); font: 500 15px/1.4 var(--serif); }
-.place-hp { margin: 8px 0 4px; font: 600 12.5px/1.4 var(--sans); color: var(--parchment-ink-2); }
+.place-hp { margin: 8px 0 4px; font: 600 14px/1.4 var(--sans); color: var(--parchment-ink-2); }
 .place-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .place-head b { font: 700 16px/1.2 var(--serif); }
 .place p { margin: 5px 0; }
-.place-stats { display: flex; flex-wrap: wrap; gap: 4px 12px; font: 600 12px var(--sans); color: var(--parchment-ink-2); margin: 6px 0; }
+.place-stats { display: flex; flex-wrap: wrap; gap: 4px 12px; font: 600 13.5px var(--sans); color: var(--parchment-ink-2); margin: 6px 0; }
 .place-sum { font-style: italic; }
 .place blockquote { margin: 6px 0; padding: 6px 10px; background: rgba(255,250,235,.6); border-left: 2px solid var(--wax); font-size: 14px; }
-.place blockquote small { display: block; font: 600 11px var(--sans); color: var(--parchment-ink-2); margin-top: 3px; }
-.place-links { display: flex; gap: 14px; font: 600 12px var(--sans); margin-top: 4px; }
+.place blockquote small { display: block; font: 600 13.5px var(--sans); color: var(--parchment-ink-2); margin-top: 3px; }
+.place-links { display: flex; gap: 14px; font: 600 13.5px var(--sans); margin-top: 4px; }
 .place-links a { color: var(--wax); }
-.map-key { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 600 12px var(--sans); color: var(--parchment-ink-2); margin: 0 0 12px; }
+.map-key { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 600 13.5px var(--sans); color: var(--parchment-ink-2); margin: 0 0 12px; }
 .map-key button { display: inline-flex; align-items: center; gap: 0; padding: 5px 11px; border-radius: 999px; cursor: pointer;
   font: inherit; color: var(--parchment-ink); background: rgba(255,250,235,.6); border: 1px solid rgba(90,60,20,.45); }
 .map-key button[aria-pressed="false"] { opacity: .45; background: transparent; border-style: dashed; text-decoration: line-through; }
@@ -211,7 +225,7 @@ h1 { font-family: var(--display); font-weight: 900; font-size: clamp(52px, 10vw,
 .letter.open .inside { display: flex; }
 .letter.open .meta { display: none; }
 .inside .score { font: 700 clamp(22px, 3vw, 34px)/1 var(--caps); color: var(--wax); }
-.inside .read { font: 700 12px/1 var(--caps); letter-spacing: .08em; color: var(--parchment-ink); border-bottom: 1px solid currentColor; padding-bottom: 2px; margin-top: 4px; }
+.inside .read { font: 700 13.5px/1 var(--caps); letter-spacing: .08em; color: var(--parchment-ink); border-bottom: 1px solid currentColor; padding-bottom: 2px; margin-top: 4px; }
 
 /* ---------- episode dialog ---------- */
 dialog#episode-dialog { padding: 0; border: 0; background: transparent; max-width: min(980px, 94vw); width: 100%; max-height: 92vh; color: var(--parchment-ink); }
@@ -225,7 +239,7 @@ dialog#episode-dialog::backdrop { background: rgba(3,4,15,.78); backdrop-filter:
 .ep-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .ep-stats div { border-top: 2px solid rgba(90,60,20,.4); padding-top: 8px; }
 .ep-stats b { display: block; font: 700 28px/1.1 var(--caps); color: var(--wax); }
-.ep-stats span { font-size: 12.5px; color: var(--parchment-ink-2); }
+.ep-stats span { font-size: 14px; color: var(--parchment-ink-2); }
 .ep-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .ep-charts svg { width: 100%; height: auto; }
 .ep-charts .cap { font: 600 13px var(--sans); color: var(--parchment-ink-2); }
@@ -234,10 +248,10 @@ dialog#episode-dialog::backdrop { background: rgba(3,4,15,.78); backdrop-filter:
 .articles li { padding: 10px 0; border-bottom: 1px dashed rgba(90,60,20,.3); }
 .articles a { font: 700 17px/1.3 var(--serif); color: var(--parchment-ink); }
 .articles p { margin: 4px 0 0; font: 500 16px/1.4 var(--serif); color: var(--parchment-ink-2); }
-.articles small { font-size: 12px; color: var(--parchment-ink-2); }
+.articles small { font-size: 13.5px; color: var(--parchment-ink-2); }
 .reviews { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .review { background: rgba(255,250,235,.5); border-radius: 6px; padding: 12px 14px; font: 500 16px/1.4 var(--serif); }
-.review small { display: block; font: 600 12px var(--sans); color: var(--parchment-ink-2); margin-top: 6px; }
+.review small { display: block; font: 600 13.5px var(--sans); color: var(--parchment-ink-2); margin-top: 6px; }
 .ep-sheet .muted { font: italic 500 16px var(--serif); color: var(--parchment-ink-2); }
 /* dark cards keep their own light ink inside the parchment sheet */
 .ep-sheet .wcard, .ep-sheet .wcard p { color: var(--ink); }
@@ -281,7 +295,7 @@ dialog#episode-dialog::backdrop { background: rgba(3,4,15,.78); backdrop-filter:
 @keyframes trail { to { stroke-dashoffset: 22; } }
 .glint { animation: twinkle .7s ease-in-out infinite alternate; }
 
-.spark { position: fixed; z-index: 60; pointer-events: none; width: 10px; height: 10px; margin: -5px 0 0 -5px; color: #f5d98c; font-size: 10px; line-height: 10px; text-shadow: 0 0 6px rgba(245,217,140,.9); animation: spark .9s ease-out forwards; }
+.spark { position: fixed; z-index: 60; pointer-events: none; width: 10px; height: 10px; margin: -5px 0 0 -5px; color: #f5d98c; font-size: 13.5px; line-height: 10px; text-shadow: 0 0 6px rgba(245,217,140,.9); animation: spark .9s ease-out forwards; }
 @keyframes spark { to { transform: translate(var(--dx), var(--dy)) scale(.2) rotate(140deg); opacity: 0; } }
 
 #episodes { overflow: hidden; }
@@ -293,14 +307,16 @@ dialog#episode-dialog::backdrop { background: rgba(3,4,15,.78); backdrop-filter:
 section.block h2 { position: relative; }
 
 /* ---------- sections ---------- */
-section.block { padding: 72px 0 8px; position: relative; }
+section.block { padding: 104px 0 8px; position: relative; }
 .divider { height: 1px; background: linear-gradient(90deg, transparent, var(--gold-2), transparent); opacity: .5; margin: 0 auto; max-width: 1120px; position: relative; }
 .divider::after { content: "✦"; position: absolute; left: 50%; top: -11px; transform: translateX(-50%); color: var(--gold); background: var(--night-0); padding: 0 12px; font-size: 14px; }
 h2 { font: 700 clamp(30px, 4.6vw, 48px)/1.08 var(--caps); margin: 0 0 10px; color: var(--ink); letter-spacing: .01em; }
-.lede { font: 500 clamp(18px, 2vw, 21px)/1.45 var(--serif); color: var(--ink-2); margin: 0 0 6px; max-width: 700px; }
-.source { font-size: 12.5px; color: var(--ink-3); }
+.lede { font: 500 clamp(18px, 2vw, 21px)/1.5 var(--serif); color: var(--ink-2); margin: 0 0 8px; max-width: 34em; }
+.source { font-size: 14px; color: var(--ink-3); }
 .source a { color: var(--ink-3); }
-.head-row { display: flex; justify-content: space-between; gap: 24px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 22px; }
+.head-row { display: flex; justify-content: space-between; gap: 32px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 30px; }
+.source { max-width: 62ch; }
+.panel-sub { max-width: 52ch; }
 .big-stat { text-align: right; }
 .big-stat .n { font: 700 clamp(44px, 6vw, 64px)/1 var(--caps); color: var(--gold); text-shadow: 0 0 22px rgba(232,195,114,.35); }
 .big-stat .l { font-size: 13px; color: var(--ink-2); }
@@ -310,10 +326,14 @@ h2 { font: 700 clamp(30px, 4.6vw, 48px)/1.08 var(--caps); margin: 0 0 10px; colo
 .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); margin: 0 4px 8px; }
 .legend i { display: inline-block; width: 16px; height: 2px; vertical-align: middle; margin-right: 6px; background: var(--gold); box-shadow: 0 0 6px var(--gold-glow); }
 .legend i.band { height: 10px; background: rgba(232,195,114,.12); box-shadow: none; border: 1px solid rgba(232,195,114,.22); }
+.legend i.books { background: #a99bd8; box-shadow: none; }
+.books-stat { margin-top: 10px; font-size: 14px; color: var(--ink-2); }
+.books-stat b { color: #c9bdf0; font-size: 16px; }
+.books-stat span { color: var(--ink-3); }
 .legend i.dash { background: repeating-linear-gradient(90deg, var(--ink-2) 0 4px, transparent 4px 7px); box-shadow: none; }
 .chart { position: relative; }
 .chart svg { width: 100%; height: auto; display: block; overflow: visible; }
-.tip { position: absolute; pointer-events: none; background: rgba(6,9,23,.94); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; color: var(--ink-2); white-space: nowrap; transform: translate(-50%, -110%); opacity: 0; transition: opacity .12s; }
+.tip { position: absolute; pointer-events: none; background: rgba(6,9,23,.94); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 14px; color: var(--ink-2); white-space: nowrap; transform: translate(-50%, -110%); opacity: 0; transition: opacity .12s; }
 .tip b { color: var(--ink); font-size: 14px; }
 details.table { margin: 6px 4px 4px; font-size: 13px; color: var(--ink-3); }
 details.table summary { cursor: pointer; }
@@ -340,8 +360,8 @@ details.table td, details.table th { padding: 3px 14px 3px 0; text-align: left; 
 .letter.open { background: linear-gradient(160deg, #f6ead0, var(--parchment)); }
 .letter.open { cursor: pointer; box-shadow: 0 18px 30px -18px rgba(0,0,0,.9), 0 0 0 1px rgba(232,195,114,.6), 0 0 28px rgba(232,195,114,.25); }
 .letter.open:hover .read { color: var(--wax); }
-.inside .sub2 { font: 600 11.5px var(--sans); color: var(--parchment-ink-2); }
-.inside small { font-size: 11.5px; color: var(--parchment-ink-2); }
+.inside .sub2 { font: 600 13.5px var(--sans); color: var(--parchment-ink-2); }
+.inside small { font-size: 13.5px; color: var(--parchment-ink-2); }
 
 /* map */
 .map-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 22px; align-items: start; }
@@ -353,8 +373,8 @@ details.table td, details.table th { padding: 3px 14px 3px 0; text-align: left; 
   box-shadow: 0 30px 60px -30px rgba(0,0,0,.9), inset 0 0 60px rgba(110,70,20,.35), inset 0 0 0 1px rgba(90,60,20,.3); overflow: hidden; }
 .parchment::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .35; mix-blend-mode: multiply; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .32 0 0 0 0 .15 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"); }
 .map-svg { display: block; width: 100%; height: auto; }
-.map-svg .label { font: 600 11px var(--caps); fill: var(--parchment-ink-2); letter-spacing: .08em; }
-.map-svg .pin-label { font: 600 12.5px var(--serif); fill: var(--parchment-ink); }
+.map-svg .label { font: 600 12px var(--caps); fill: var(--parchment-ink-2); letter-spacing: .08em; }
+.map-svg .pin-label { font: 600 14px var(--serif); fill: var(--parchment-ink); }
 .ledger { padding: 22px 24px; }
 .ledger h3 { font: 700 20px/1.2 var(--caps); margin: 0 0 4px; }
 .ledger .hint { font: italic 500 16px/1.4 var(--serif); color: var(--parchment-ink-2); margin: 0 0 14px; }
@@ -365,11 +385,11 @@ details.table td, details.table th { padding: 3px 14px 3px 0; text-align: left; 
 .ledger-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ledger-stats div { border-top: 2px solid rgba(90,60,20,.4); padding-top: 8px; }
 .ledger-stats b { display: block; font: 700 28px/1.1 var(--caps); color: var(--wax); }
-.ledger-stats span { font-size: 12.5px; color: var(--parchment-ink-2); }
+.ledger-stats span { font-size: 14px; color: var(--parchment-ink-2); }
 .watch { margin-top: 22px; padding-top: 14px; border-top: 1px dashed rgba(90,60,20,.35); }
 .watch h4 { font: 700 14px var(--caps); letter-spacing: .06em; margin: 0 0 8px; }
 .watch ul { margin: 0; padding-left: 18px; font: 500 16px/1.45 var(--serif); }
-.watch li::marker { content: "✦  "; color: var(--wax); font-size: 11px; }
+.watch li::marker { content: "✦  "; color: var(--wax); font-size: 13.5px; }
 body::before { content: ""; position: fixed; inset: 0; z-index: -5; pointer-events: none; opacity: .55;
   background-image: radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 37% 62%, #fff 50%, transparent 51%), radial-gradient(1.4px 1.4px at 68% 34%, #f5e3b5 50%, transparent 51%), radial-gradient(1px 1px at 82% 78%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 22% 88%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 55% 8%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 93% 12%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 5% 50%, #f5e3b5 50%, transparent 51%);
   background-size: 520px 520px; }
@@ -382,7 +402,7 @@ body { background: transparent; }
 .numbers > div:last-child { border-right: 0; }
 .numbers .n { font: 700 clamp(32px, 4vw, 44px)/1 var(--caps); color: var(--gold); text-shadow: 0 0 18px rgba(232,195,114,.3); }
 .numbers .l { font: 500 17px/1.3 var(--serif); color: var(--ink); margin-top: 8px; }
-.numbers .s { font-size: 12px; color: var(--ink-3); margin-top: 6px; }
+.numbers .s { font-size: 13.5px; color: var(--ink-3); margin-top: 6px; }
 
 /* house cup */
 .cup-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 28px; align-items: start; }
@@ -396,7 +416,7 @@ body { background: transparent; }
 .talk li::before { content: counter(c); font: 700 15px var(--caps); color: var(--gold); text-align: center; }
 .talk .name { font: 600 19px/1.2 var(--serif); }
 .talk .bar { height: 3px; border-radius: 3px; margin-top: 5px; background: var(--house); box-shadow: 0 0 8px var(--house); }
-.talk .house { font-size: 12px; color: var(--ink-3); }
+.talk .house { font-size: 13.5px; color: var(--ink-3); }
 .talk .c { font: 600 14px var(--sans); color: var(--ink-2); }
 
 /* whispers */
@@ -409,7 +429,7 @@ body { background: transparent; }
 .oracle .oracle-pct { margin-left: auto; font: 700 18px var(--serif); color: var(--gold); white-space: nowrap; opacity: 0; transform: translateY(6px); transition: opacity .4s, transform .4s; }
 .oracle .oracle-pct.on { opacity: 1; transform: none; }
 .whisper-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
-.whisper-filters button { cursor: pointer; font: 600 12.5px var(--sans); color: var(--ink-2); background: rgba(11,16,48,.6); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; }
+.whisper-filters button { cursor: pointer; font: 600 14px var(--sans); color: var(--ink-2); background: rgba(11,16,48,.6); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; }
 .whisper-filters button[aria-pressed="true"] { color: #2a1a05; background: linear-gradient(180deg, #f7dd9a, #d6a64a); border-color: transparent; }
 .whispers { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
 .whisper { position: relative; display: flex; flex-direction: column; padding: 16px 18px 14px; border-radius: 4px; color: var(--parchment-ink); text-decoration: none; background: linear-gradient(170deg, #f3e5c3, var(--parchment-2)); box-shadow: 0 14px 24px -16px rgba(0,0,0,.9);
@@ -417,19 +437,19 @@ body { background: transparent; }
 @keyframes rise { from { opacity: 0; transform: translateY(24px) rotate(var(--r)); } to { opacity: 1; transform: rotate(var(--r)); } }
 .whisper:hover { transform: rotate(0deg) translateY(-5px) scale(1.02); box-shadow: 0 22px 34px -18px rgba(0,0,0,.95), 0 0 0 1px rgba(142,28,28,.3); }
 .whisper.lit { box-shadow: 0 0 0 2px var(--gold), 0 0 30px rgba(232,195,114,.5); }
-.whisper .rank { position: absolute; top: 10px; right: 12px; font: 700 12px var(--caps); color: var(--parchment-ink-2); opacity: .7; }
+.whisper .rank { position: absolute; top: 10px; right: 12px; font: 700 13.5px var(--caps); color: var(--parchment-ink-2); opacity: .7; }
 .whisper q { font: italic 500 20px/1.25 var(--serif); quotes: "“" "”"; padding-right: 22px; }
-.whisper .whisper-term { display: block; margin-top: 6px; font: 500 12px var(--sans); color: var(--parchment-ink-2); }
+.whisper .whisper-term { display: block; margin-top: 6px; font: 500 13.5px var(--sans); color: var(--parchment-ink-2); }
 .whisper .whisper-pct { display: inline-block; margin-top: 10px; font: 700 22px/1 var(--serif); color: var(--wax); font-variant-numeric: tabular-nums; }
-.whisper .whisper-tag { display: inline-block; margin-left: 10px; padding: 3px 7px; border: 1px solid currentColor; border-radius: 3px; vertical-align: 3px; font: 700 10px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--wax); }
+.whisper .whisper-tag { display: inline-block; margin-left: 10px; padding: 3px 7px; border: 1px solid currentColor; border-radius: 3px; vertical-align: 3px; font: 700 11px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--wax); }
 .whisper .ink { margin-top: auto; padding-top: 10px; }
 .whisper .ink i { display: block; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--wax-2), var(--wax)); width: 0; transition: width 1.2s cubic-bezier(.2,.8,.2,1) .2s; }
-.whisper .go { margin-top: 8px; font: 600 11.5px var(--sans); color: var(--wax); opacity: 0; transition: opacity .2s; }
+.whisper .go { margin-top: 8px; font: 600 13.5px var(--sans); color: var(--wax); opacity: 0; transition: opacity .2s; }
 .whisper:hover .go, .whisper:focus-visible .go { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .whisper { opacity: 1; animation: none; } .oracle .caret { animation: none; } }
 
 /* footer */
-footer { margin-top: 90px; padding: 56px 0 40px; border-top: 1px solid var(--line); background: linear-gradient(180deg, transparent, rgba(11,16,48,.6)); font-size: 14px; color: var(--ink-2); }
+footer { margin-top: 130px; padding: 56px 0 40px; border-top: 1px solid var(--line); background: linear-gradient(180deg, transparent, rgba(11,16,48,.6)); font-size: 14px; color: var(--ink-2); }
 .foot-title { margin: 0 0 22px; }
 .foot-title { margin: 0 0 22px; }
 .faq { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; align-items: start; }
@@ -441,29 +461,30 @@ footer { margin-top: 90px; padding: 56px 0 40px; border-top: 1px solid var(--lin
 .faq details[open] summary::after { transform: rotate(45deg); }
 .faq summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .faq details p { margin: 0 0 16px; line-height: 1.6; max-width: 62ch; }
-.usage-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin: 56px 0 18px; }
+.usage-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin: 80px 0 22px; }
 .usage-title { font: 700 clamp(24px, 3vw, 32px)/1.15 var(--caps); color: var(--ink); margin: 0 0 6px; }
 .usage-sub { margin: 0; max-width: 44ch; font: 500 17px/1.45 var(--serif); color: var(--ink-2); }
 .usage-total { display: flex; gap: 26px; align-items: flex-end; flex-wrap: wrap; text-align: right; }
 .usage-total div { display: flex; align-items: baseline; gap: 8px; }
 .usage-total b { font: 700 clamp(36px, 5vw, 56px)/1 var(--caps); color: var(--gold); text-shadow: 0 0 22px rgba(232,195,114,.35); }
 .usage-total span { font-size: 15px; color: var(--ink-2); }
-.usage-total small { flex-basis: 100%; font-size: 12.5px; color: var(--ink-3); }
+.usage-total small { flex-basis: 100%; font-size: 14px; color: var(--ink-3); }
 .actor-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
 .acard { display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 14px; border-radius: 14px; text-decoration: none; color: var(--ink); background: linear-gradient(170deg, rgba(35,42,99,.6), rgba(13,18,54,.8)); border: 1px solid var(--line); transition: border-color .2s, transform .2s; }
 .acard:hover { border-color: rgba(232,195,114,.5); transform: translateY(-2px); }
-.acard .top { display: grid; grid-template-columns: 38px 1fr auto; gap: 10px; align-items: center; }
-.acard .ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font: 700 14px var(--sans); color: #fff; background: var(--c); }
+.acard .top { display: grid; grid-template-columns: 40px 1fr auto; gap: 10px; align-items: center; }
+.acard .ico { width: 40px; height: 40px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; font: 700 16px var(--sans); color: #fff; background: var(--c); }
+.acard .ico img { width: 100%; height: 100%; object-fit: cover; background: #fff; }
 .acard .nm { min-width: 0; }
 .acard .nm b { display: block; font: 600 15px var(--sans); }
-.acard .nm code { display: block; font: 11px ui-monospace, Menlo, monospace; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acard .nm code { display: block; font: 12.5px ui-monospace, Menlo, monospace; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .acard .arrow { color: var(--ink-3); }
 .acard p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--ink-2); flex: 1; }
-.acard .use { display: flex; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.07); font-size: 12px; color: var(--ink-3); }
+.acard .use { display: flex; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.07); font-size: 13.5px; color: var(--ink-3); }
 .acard .use b { font: 700 20px var(--caps); color: var(--ink); margin-right: 5px; }
 .acard .use .usd { color: var(--gold); font-weight: 600; font-size: 13px; align-self: flex-end; }
 /* share + prompts */
-.spellbook { position: relative; padding: 90px 0 30px; text-align: center; overflow: hidden; }
+.spellbook { position: relative; padding: 120px 0 50px; text-align: center; overflow: hidden; }
 .spellbook::before { content: ""; position: absolute; left: 50%; top: 0; width: min(900px, 90%); height: 1px; transform: translateX(-50%); background: linear-gradient(90deg, transparent, var(--gold), transparent); box-shadow: 0 0 24px 2px rgba(232,195,114,.5); }
 .spell-title { font: 900 clamp(34px, 6vw, 72px)/1.05 var(--display); max-width: 15ch; margin: 0 auto 28px; background: linear-gradient(180deg, #fff6d8 0%, #f2d28a 45%, #c99437 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 16px rgba(232,195,114,.35)); }
 .spell-ctas { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
@@ -477,7 +498,10 @@ footer { margin-top: 90px; padding: 56px 0 40px; border-top: 1px solid var(--lin
 .share-row button { cursor: pointer; font: 600 14px var(--sans); color: var(--ink); background: transparent; border: 1px solid rgba(232,195,114,.45); border-radius: 999px; padding: 9px 16px; transition: background .2s, border-color .2s; }
 .share-row button:hover { background: rgba(232,195,114,.1); border-color: var(--gold); }
 .spell-h3 { font: 700 24px var(--caps); margin: 70px 0 6px; text-align: left; }
-.spell-sub { margin: 0 0 18px; text-align: left; color: var(--ink-2); }
+.spell-sub { margin: 30px 0 18px; text-align: left; color: var(--ink-2); }
+.spell-toggle { margin-top: 34px; cursor: pointer; font: 600 15px var(--sans); color: var(--gold); background: none; border: 0; text-decoration: underline dotted; text-underline-offset: 5px; }
+.spell-toggle::after { content: " ↓"; }
+.spell-toggle[aria-expanded="true"]::after { content: " ↑"; }
 .spells { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; text-align: left; }
 .spell { display: flex; flex-direction: column; gap: 12px; padding: 20px; border-radius: 14px; background: linear-gradient(170deg, rgba(35,42,99,.6), rgba(13,18,54,.8)); border: 1px solid var(--line); }
 .spell h4 { margin: 0; font: 700 19px var(--caps); }
@@ -499,7 +523,7 @@ footer { margin-top: 90px; padding: 56px 0 40px; border-top: 1px solid var(--lin
 .foot-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .foot-links .cta { margin-top: 0; }
 .cta.solid { background: var(--gold); color: #1a1405; }
-#updated { margin-top: 14px; font-size: 12.5px; color: var(--ink-3); }
+#updated { margin-top: 14px; font-size: 14px; color: var(--ink-3); }
 .byline { margin-top: 48px; padding: 32px 40px; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
   border: 1px solid var(--line); border-radius: 18px; background: rgba(255,255,255,.035); }
 .byline h3 { font: 600 30px/1.15 var(--serif); color: var(--ink); margin: 0 0 6px; }
@@ -628,15 +652,15 @@ footer { margin-top: 90px; padding: 56px 0 40px; border-top: 1px solid var(--lin
       <div class="head-row">
         <div>
           <h2>The Owlery</h2>
-          <p class="lede">How many owls the world sends about the series each day, measured in Google searches. Each episode will leave its own spike here.</p>
-          <div class="source">Google search interest for “harry potter hbo”, worldwide, 100 = peak of the period · <a href="https://apify.com/apify/google-trends-scraper?utm_source=hp-pulse&utm_medium=dashboard">Google Trends Scraper</a></div>
+          <p class="lede">Daily Google searches for the series. Each episode should leave a spike.</p>
+          <div class="source">Google Trends, worldwide, 100 = peak · <a href="https://apify.com/apify/google-trends-scraper?utm_source=hp-pulse&utm_medium=dashboard">Google Trends Scraper</a></div>
         </div>
-        <div class="big-stat"><div class="n num" id="today-val">–</div><div class="l" id="today-lbl">latest full day</div></div>
+        <div class="big-stat"><div class="n num" id="today-val">–</div><div class="l" id="today-lbl">latest full day</div><div class="books-stat" id="books-stat" hidden>Book shopping <b class="num" id="books-val">–</b> <span>this week vs. the 4 before</span></div></div>
       </div>
       <div class="panel">
-        <div class="legend"><span><i></i>Search interest</span><span><i class="band"></i>Usual range</span><span><i class="dash"></i>Episodes</span></div>
+        <div class="legend"><span><i></i>Search interest</span><span id="books-key" hidden><i class="books"></i>Shopping searches for the books</span><span><i class="band"></i>Usual range</span><span><i class="dash"></i>Episodes</span></div>
         <div class="chart" id="pulse-chart"><div class="tip" id="pulse-tip"></div></div>
-        <details class="table"><summary>Show as table</summary><table id="pulse-table"></table></details>
+        
       </div>
     </div>
   </section>
@@ -645,34 +669,37 @@ footer { margin-top: 90px; padding: 56px 0 40px; border-top: 1px solid var(--lin
       <div class="head-row">
         <div>
           <h2>The Pensieve</h2>
-          <p class="lede">The fans’ memories of the series, poured into one basin: what people say on seven networks. An AI reads every post, scores how the writer feels and files it under a topic.</p>
-          <div class="source">Facebook, Instagram, TikTok, X, YouTube, Threads and Reddit · posts scored by an LLM through <a href="https://apify.com/apify/openrouter?utm_source=hp-pulse&utm_medium=dashboard">OpenRouter on Apify</a></div>
+          <p class="lede">What fans say on seven networks. An AI reads every post and scores the mood.</p>
+          <div class="source">Seven social networks · scored with <a href="https://apify.com/apify/openrouter?utm_source=hp-pulse&utm_medium=dashboard">OpenRouter on Apify</a></div>
         </div>
         <div class="big-stat"><div class="n num" id="social-total">–</div><div class="l">posts in the last 7 days</div></div>
       </div>
       <div class="panel">
         <div class="legend" id="sent-legend"></div>
         <div class="chart" id="sent-chart"><div class="tip" id="sent-tip"></div></div>
-        <div class="chart" id="vol-chart"></div>
         <p class="empty-note" id="sent-empty" hidden>The Pensieve fills with the first daily run. Sentiment appears here after a few days of posts.</p>
       </div>
       <div class="social-grid">
         <div class="panel">
           <h3 class="panel-title">What they talk about</h3>
-          <p class="panel-sub">Share of posts by topic, split by how warm they are. Pick a topic to read what people say.</p>
+          <p class="panel-sub">Pick a topic to read what people say.</p>
           <div id="topics" role="tablist" aria-label="Topics"></div>
           <div id="topic-detail" aria-live="polite"></div>
         </div>
         <div class="panel">
           <h3 class="panel-title">This week’s storylines</h3>
-          <p class="panel-sub">Summarised by an AI from the most-discussed posts, with the posts behind each one.</p>
+          <p class="panel-sub">AI summaries of the most-discussed posts.</p>
           <div id="storylines"></div>
         </div>
       </div>
-      <h3 class="wall-title">The wall</h3>
-      <p class="panel-sub">The most-engaged posts of the last 7 days, network by network.</p>
+      <div class="wall-head">
+        <div><h3 class="wall-title">The wall</h3>
+        <p class="panel-sub" id="wall-sub">Top posts of the week.</p></div>
+        <div class="toggle" id="wall-view" role="group" aria-label="Show" hidden><button type="button" class="on" data-v="posts">Top posts</button><button type="button" data-v="voices">Voices with reach</button></div>
+      </div>
       <div class="tabs" id="wall-tabs" role="tablist"></div>
       <div class="wall" id="wall"></div>
+      <div class="voices" id="voices" hidden></div>
       <div class="wall-more" id="wall-more"></div>
     </div>
   </section>
@@ -681,8 +708,8 @@ footer { margin-top: 90px; padding: 56px 0 40px; border-top: 1px solid var(--lin
       <div class="head-row">
         <div>
           <h2>The House Cup</h2>
-          <p class="lede">A house earns a point every time someone posts that they like one of its characters. The AI reads the attitude, so a name alone earns nothing.</p>
-          <div class="source">Posts from all seven networks, scored by an LLM for each character’s like, dislike or neutral attitude</div>
+          <p class="lede">A house wins a point each time a post likes one of its characters.</p>
+          <div class="source">Attitudes scored by an AI across seven networks</div>
         </div>
         <div class="toggle" role="group" aria-label="Period"><button class="on" data-cup="week">This week</button><button data-cup="allTime">All season</button></div>
       </div>
@@ -696,8 +723,8 @@ footer { margin-top: 90px; padding: 56px 0 40px; border-top: 1px solid var(--lin
     <div class="wrap">
       <div class="head-row"><div>
         <h2>Eight sealed letters</h2>
-        <p class="lede">One for every episode of season one. A letter breaks its seal the day after its episode airs. Open it to read how that episode landed.</p>
-        <div class="source">IMDb and Rotten Tomatoes ratings and reviews, Google News reviews, social posts · <a href="https://apify.com/logiover/imdb-scraper?utm_source=hp-pulse&utm_medium=dashboard">IMDb Scraper</a>, <a href="https://apify.com/omkar-cloud/rotten-tomatoes-movie-scraper?utm_source=hp-pulse&utm_medium=dashboard">Rotten Tomatoes Scraper</a>, <a href="https://apify.com/memo23/google-news-scraper?utm_source=hp-pulse&utm_medium=dashboard">Google News Scraper</a></div>
+        <p class="lede">One per episode. Each breaks its seal the day after it airs.</p>
+        <div class="source">Ratings, reviews, press and posts · <a href="https://apify.com/logiover/imdb-scraper?utm_source=hp-pulse&utm_medium=dashboard">IMDb Scraper</a>, <a href="https://apify.com/omkar-cloud/rotten-tomatoes-movie-scraper?utm_source=hp-pulse&utm_medium=dashboard">Rotten Tomatoes Scraper</a>, <a href="https://apify.com/memo23/google-news-scraper?utm_source=hp-pulse&utm_medium=dashboard">Google News Scraper</a></div>
       </div></div>
       <div class="letters" id="letters"></div>
     </div>
@@ -707,7 +734,7 @@ footer { margin-top: 90px; padding: 56px 0 40px; border-top: 1px solid var(--lin
       <div class="head-row"><div>
         <h2>Whispers in the search bar</h2>
         <p class="lede">The searches rising fastest next to the series, and by how much.</p>
-        <div class="source">Google Trends rising queries over the last three months · growth compares each search with its own earlier level · “Breakout” marks growth above 5,000% · questions about the actors’ private lives and looks are left out</div>
+        <div class="source">Google Trends, last 3 months · searches about the actors’ private lives are left out</div>
       </div></div>
       <a class="oracle" id="oracle" href="#" target="_blank" rel="noopener" aria-label="Rising searches, shown one by one">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -716,37 +743,22 @@ footer { margin-top: 90px; padding: 56px 0 40px; border-top: 1px solid var(--lin
       </a>
       <div class="whisper-filters" id="whisper-filters" role="group" aria-label="Rising next to"></div>
       <div class="whispers" id="whisper-list"></div>
-    </div>
-  </section>
-  <section class="block" id="books">
-    <div class="wrap">
-      <div class="head-row">
-        <div>
-          <h2>Reaching for the books</h2>
-          <p class="lede">Does the series send people shopping for the books? Searches on Google Shopping, where people look when they mean to buy.</p>
-          <div class="source">Google Shopping search interest for “harry potter book”, worldwide, 100 = peak of the period · <a href="https://apify.com/apify/google-trends-scraper?utm_source=hp-pulse&utm_medium=dashboard">Google Trends Scraper</a></div>
-        </div>
-        <div class="big-stat"><div class="n num" id="books-val">–</div><div class="l" id="books-lbl">latest week vs. the 4 weeks before</div></div>
-      </div>
-      <div class="panel">
-        <div class="legend"><span><i></i>Shopping searches, 7-day average</span><span><i class="dash"></i>Episodes</span></div>
-        <div class="chart" id="books-chart"><div class="tip" id="books-tip"></div></div>
-      </div>
+      <div class="wall-more" id="whisper-more"></div>
     </div>
   </section>
   <section class="block" id="places">
     <div class="wrap">
       <div class="head-row"><div>
         <h2>The map of real places</h2>
-        <p class="lede">Where the new series filmed, next to the places the films made famous, and how many people review them. New series locations are added as the press reports them. A slow-burning signal: travel follows a series over months, not days.</p>
-        <div class="source">Google Maps ratings and review counts, refreshed weekly · <a href="https://apify.com/compass/crawler-google-places?utm_source=hp-pulse&utm_medium=dashboard">Google Maps Scraper</a></div>
+        <p class="lede">Where the series and the films were shot, and how many people review them.</p>
+        <div class="source">Google Maps, refreshed weekly · <a href="https://apify.com/compass/crawler-google-places?utm_source=hp-pulse&utm_medium=dashboard">Google Maps Scraper</a></div>
       </div></div>
       <div class="map-grid">
         <div class="parchment map-box"><div class="map-tools" role="group" aria-label="Map zoom">
           <button type="button" id="map-in" aria-label="Zoom in">+</button><button type="button" id="map-out" aria-label="Zoom out">−</button><button type="button" id="map-reset" aria-label="Show all of Britain">⤢</button></div><svg class="map-svg" id="map" viewBox="0 0 560 640" role="img" aria-label="Map of Great Britain with tracked filming locations"></svg></div>
         <div class="parchment ledger">
           <h3>The traveller’s ledger</h3>
-          <p class="hint">Click a seal for each place’s story and what fans say. Scroll or pinch the map to zoom in, drag to move around.</p>
+          <p class="hint">Click a seal for its story. Scroll to zoom.</p>
           <div class="map-key" role="group" aria-label="Show on the map">
             <button type="button" data-kind="series" aria-pressed="true"><i style="background:#c9972f"></i>HBO series</button>
             <button type="button" data-kind="film" aria-pressed="true"><i style="background:#8e1c1c"></i>Films</button>
@@ -781,14 +793,9 @@ footer { margin-top: 90px; padding: 56px 0 40px; border-top: 1px solid var(--lin
         <details><summary>What is this?</summary><p>A live tracker of how HBO’s <em>Harry Potter and the Philosopher’s Stone</em> lands with the public, episode by episode: what people search for, what they post, how critics and viewers rate each episode, and whether fans travel to the places it was filmed.</p></details>
         <details><summary>Where does the data come from?</summary><p>Public sources only: Google Trends, seven social networks, IMDb, Rotten Tomatoes, Google News and Google Maps. Each is collected by an Apify Actor from the list below, and one orchestrator Actor runs them all and builds this page.</p></details>
         <details><summary>How often does it update?</summary><p>Social posts every hour. For 12 hours after each episode airs, every 15 minutes, with X and Threads read through Apify server Actors that answer in seconds. Search interest, ratings, reviews and news update every morning, and Google Maps places weekly on Mondays and two days after each episode, when new filming locations are looked up in the press. The page checks for new data by itself, so there is no need to reload. An episode’s letter opens the day after it airs. It collects posts until the next episode airs and is then sealed; its ratings, reviews and articles keep updating for four weeks.</p></details>
-        <details><summary>How do you know how people feel?</summary><p>An LLM (Claude Haiku 5.5 through OpenRouter on Apify) reads up to 150 posts per network a day. For each it decides whether the post is about the series, how the writer feels (from −1 to +1), the main topic, and which characters the writer likes or dislikes. Posts that are only about the films, books or theme parks are left out.</p></details>
-        <details><summary>How is the House Cup counted?</summary><p>A house earns one point for every post that likes one of its characters, Harry for Gryffindor, Draco for Slytherin and so on. Dislikes are shown but not subtracted. Each episode gets its own cup inside its letter.</p></details>
       </div>
       <div>
-        <details><summary>What does it cost to run?</summary><p>Every Actor run, server Actor request and LLM call is counted and priced as it happens; the totals are on the cards below and update with the page. Outside episode days the whole tracker costs a few dollars a day, on Apify’s pay-as-you-go pricing.</p></details>
-        <details><summary>What are the whispers?</summary><p>Searches that Google Trends reports as rising fastest next to the series, with their growth over the last three months. Searches about the actors’ private lives or looks are left out. Several of the actors are children.</p></details>
-        <details><summary>Why do some places on the map have no reviews?</summary><p>Google Maps doesn’t rate towns or streets, so places like Lustleigh or Borough High Street show no rating. The popups show only reviews that mention Harry Potter, so a place whose newest reviews are about something else says so.</p></details>
-        <details><summary>Is this official?</summary><p>No. It is an independent data project by Apify and is not affiliated with or endorsed by Warner Bros., HBO, J.K. Rowling or the rights holders.</p></details>
+<details><summary>How do you know how people feel?</summary><p>An LLM (Claude Haiku 5.5 through OpenRouter on Apify) reads up to 150 posts per network a day. For each it decides whether the post is about the series, how the writer feels (from −1 to +1), the main topic, and which characters the writer likes or dislikes. Posts that are only about the films, books or theme parks are left out.</p></details>
         <details><summary>Can I build something like this?</summary><p>Yes. The code is open on GitHub and every Actor above runs on Apify’s free plan. Swap the keywords in one config file and it tracks a different show, launch or brand.</p></details>
       </div>
     </div>
@@ -796,11 +803,12 @@ footer { margin-top: 90px; padding: 56px 0 40px; border-top: 1px solid var(--lin
     <div class="usage-head">
       <div>
         <h3 class="usage-title">Built with Apify Actors</h3>
-        <p class="usage-sub">Each card is one Actor this page runs on, with the requests it has answered for the page and what they cost.</p>
+        <p class="usage-sub">Every Actor behind this page, with its requests and cost.</p>
       </div>
       <div class="usage-total" id="usage-total" hidden><div><b class="num" id="usage-req">–</b><span>requests</span></div><div><b class="num" id="usage-usd">–</b><span>spent</span></div><small id="usage-since"></small></div>
     </div>
     <div class="actor-cards" id="actor-cards"></div>
+    <div class="wall-more" id="actors-more"></div>
     <div class="foot-links">
       <a class="cta" href="https://github.com/danielarypl/hp-episode-pulse" target="_blank" rel="noopener">See the code on GitHub</a>
       <a class="cta solid" href="https://console.apify.com/sign-up?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener">Try Apify for free</a>
@@ -824,9 +832,11 @@ footer { margin-top: 90px; padding: 56px 0 40px; border-top: 1px solid var(--lin
       <button type="button" data-share="facebook">Facebook</button>
       <button type="button" data-share="instagram">Instagram</button>
     </div>
-    <h3 class="spell-h3">Three spells to hand over</h3>
+    <button type="button" class="spell-toggle" id="spell-toggle" aria-expanded="false" aria-controls="spell-box">Prompts for your AI agent</button>
+    <div id="spell-box" hidden>
     <p class="spell-sub">Paste one into Claude or ChatGPT with the Apify MCP server connected. <a href="https://mcp.apify.com/?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener">First time? Set it up at mcp.apify.com</a></p>
     <div class="spells" id="spells"></div>
+    </div>
   </div>
 </section>
 
@@ -965,7 +975,7 @@ let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 214748364
 
 /* ---------- line chart (pulse, books, episode ratings, sentiment) ---------- */
 // Drawn at the real container width so text stays 11px+ on phones.
-function lineChart(box, curve, {tip, table, markers = [], yMin = 0, yMax = 100, yTicks = [0, 25, 50, 75, 100], band = true, xEnd, height, color = "#e8c372", fmtY = v => v, label = "Search interest", zero = false, light = false} = {}) {
+function lineChart(box, curve, {tip, table, markers = [], yMin = 0, yMax = 100, yTicks = [0, 25, 50, 75, 100], band = true, xEnd, height, color = "#e8c372", fmtY = v => v, label = "Search interest", zero = false, light = false, extra = null} = {}) {
   box.querySelector("svg")?.remove();
   if (!curve.length) return;
   const W = Math.max(300, Math.round(box.clientWidth || 600)), narrow = W < 600;
@@ -985,7 +995,7 @@ function lineChart(box, curve, {tip, table, markers = [], yMin = 0, yMax = 100, 
   el("stop", {offset: 0, "stop-color": color, "stop-opacity": .2}, g); el("stop", {offset: 1, "stop-color": color, "stop-opacity": 0}, g);
   yTicks.forEach(v => {
     el("line", {x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: v === 0 && zero ? (light ? "rgba(90,60,20,.4)" : "rgba(243,234,215,.3)") : grid}, svg);
-    el("text", {x: m.l - 8, y: Y(v) + 4, "text-anchor": "end", fill: ink, "font-size": 11}, svg).textContent = fmtY(v);
+    el("text", {x: m.l - 8, y: Y(v) + 4, "text-anchor": "end", fill: ink, "font-size": 12.5}, svg).textContent = fmtY(v);
   });
   const vals = curve.map(p => p.value).filter(v => v != null).sort((a, b) => a - b);
   if (band && vals.length > 6) {
@@ -993,18 +1003,25 @@ function lineChart(box, curve, {tip, table, markers = [], yMin = 0, yMax = 100, 
     el("rect", {x: m.l, width: X(day(curve[curve.length - 1].date).getTime()) - m.l, y: Y(q(.75)), height: Y(q(.25)) - Y(q(.75)), fill: "rgba(232,195,114,.07)"}, svg);
   }
   const step = narrow ? 14 : 7;
-  for (let t = x0; t <= x1; t += step * 864e5) el("text", {x: X(t), y: H - 8, "text-anchor": "middle", fill: ink, "font-size": 11}, svg).textContent = dfmt(new Date(t).toISOString().slice(0, 10));
+  for (let t = x0; t <= x1; t += step * 864e5) el("text", {x: X(t), y: H - 8, "text-anchor": "middle", fill: ink, "font-size": 12.5}, svg).textContent = dfmt(new Date(t).toISOString().slice(0, 10));
   markers.forEach((mk, i) => {
     const mx = X(day(mk.date).getTime());
     if (mx < m.l || mx > W - m.r + 1) return;
     el("line", {x1: mx, x2: mx, y1: m.t, y2: H - m.b, stroke: light ? "#6b5234" : "#cfc5ad", "stroke-dasharray": "3 4", opacity: .55}, svg);
-    if (mk.label) el("text", {x: mx + 4, y: m.t + 10 + (i % 2) * 13, fill: light ? "#8e1c1c" : "#e8c372", "font-size": 11, "font-family": "Cinzel, serif", "font-weight": 700}, svg).textContent = mk.label;
+    if (mk.label) el("text", {x: mx + 4, y: m.t + 10 + (i % 2) * 13, fill: light ? "#8e1c1c" : "#e8c372", "font-size": 12.5, "font-family": "Cinzel, serif", "font-weight": 700}, svg).textContent = mk.label;
   });
   const pts = curve.filter(p => p.value != null).map(p => [X(day(p.date).getTime()), Y(p.value), p]);
   if (!pts.length) return;
   const path = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
   if (!zero) el("path", {d: path + ` L${pts[pts.length - 1][0]} ${Y(yMin)} L${pts[0][0]} ${Y(yMin)} Z`, fill: `url(#${gid}a)`}, svg);
   el("path", {d: path, fill: "none", stroke: color, "stroke-width": 2.2, "stroke-linejoin": "round", filter: `url(#${gid}f)`}, svg);
+  // A second, quieter line on the same 0-100 scale (book shopping on the Owlery chart).
+  const extraAt = {};
+  if (extra?.curve?.length) {
+    const ep = extra.curve.filter(p => p.value != null && day(p.date).getTime() >= x0).map(p => [X(day(p.date).getTime()), Y(p.value), p]);
+    ep.forEach(q => { extraAt[q[2].date] = q[2].value; });
+    if (ep.length) el("path", {d: ep.map((q, i) => (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1)).join(" "), fill: "none", stroke: extra.color, "stroke-width": 1.6, "stroke-linejoin": "round", opacity: .9}, svg);
+  }
   const last = pts[pts.length - 1];
   el("circle", {cx: last[0], cy: last[1], r: 4.5, fill: color, stroke: light ? "#f4e6c4" : "#0b1030", "stroke-width": 2}, svg);
   el("text", {x: last[0] + 9, y: last[1] + 4, fill: light ? "#3b2a17" : "#f3ead7", "font-size": 13, "font-weight": 600}, svg).textContent = fmtY(last[2].value);
@@ -1017,7 +1034,7 @@ function lineChart(box, curve, {tip, table, markers = [], yMin = 0, yMax = 100, 
       let best = pts[0]; for (const p of pts) if (Math.abs(p[0] - sx) < Math.abs(best[0] - sx)) best = p;
       cross.setAttribute("x1", best[0]); cross.setAttribute("x2", best[0]); cross.setAttribute("opacity", 1);
       dot.setAttribute("cx", best[0]); dot.setAttribute("cy", best[1]); dot.setAttribute("opacity", 1);
-      tip.innerHTML = `${dfmt(best[2].date)}<br><b>${fmtY(best[2].value)}</b> ${label.toLowerCase()}`;
+      tip.innerHTML = `${dfmt(best[2].date)}<br><b>${fmtY(best[2].value)}</b> ${label.toLowerCase()}${extra && extraAt[best[2].date] != null ? `<br><b style="color:${extra.color}">${extraAt[best[2].date]}</b> ${extra.label}` : ""}`;
       tip.style.left = (best[0] / W * r.width) + "px"; tip.style.top = (best[1] / H * r.height) + "px"; tip.style.opacity = 1;
     });
     hit.addEventListener("pointerleave", () => { cross.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); tip.style.opacity = 0; });
@@ -1234,7 +1251,10 @@ function renderHero(d) {
   sparkline(curve);
   $("#today-val").textContent = last.value;
   $("#today-lbl").textContent = `search interest on ${dfmt(last.date)}`;
-  lineChart($("#pulse-chart"), curve, {tip: $("#pulse-tip"), table: $("#pulse-table"), markers: episodeMarkers(d), xEnd: addDaysIso(premiere, 2)});
+  const books = booksCurve(d);
+  $("#books-stat").hidden = $("#books-key").hidden = !books;
+  if (books) $("#books-val").textContent = signed(books.change);
+  lineChart($("#pulse-chart"), curve, {tip: $("#pulse-tip"), markers: episodeMarkers(d), xEnd: addDaysIso(premiere, 2), extra: books && {curve: books.curve, color: "#a99bd8", label: "book shopping"}});
 }
 const addDaysIso = (iso, n) => new Date(day(iso).getTime() + n * 864e5).toISOString().slice(0, 10);
 
@@ -1251,7 +1271,10 @@ function renderWhispers(rising) {
   const draw = () => {
     $("#whisper-filters").innerHTML = terms.length > 1 ? ["all", ...terms].map(t => `<button type="button" aria-pressed="${t === UI.whisper}" data-t="${esc(t)}">${t === "all" ? "Everything" : "Next to “" + esc(t) + "”"}</button>`).join("") : "";
     $("#whisper-filters").querySelectorAll("button").forEach(b => b.onclick = () => { UI.whisper = b.dataset.t; draw(); });
-    const shown = list.filter(r => UI.whisper === "all" || r.term === UI.whisper);
+    const matching = list.filter(r => UI.whisper === "all" || r.term === UI.whisper);
+    const shown = UI.whisperAll ? matching : matching.slice(0, 6);
+    $("#whisper-more").innerHTML = matching.length > 6 ? `<button type="button">${UI.whisperAll ? "Show fewer" : `Show all ${matching.length}`}</button>` : "";
+    $("#whisper-more button")?.addEventListener("click", () => { UI.whisperAll = !UI.whisperAll; draw(); });
     $("#whisper-list").innerHTML = shown.map((r, i) => `<a class="whisper" href="${trendsUrl(r.query)}" target="_blank" rel="noopener" data-q="${esc(r.query)}" style="--r:${((i * 53) % 5 - 2) * .7}deg;--d:${i * 70}ms">
       <span class="rank">${list.indexOf(r) + 1}</span>
       <q>${esc(r.query)}</q><span><span class="whisper-pct num">+${r.growthPct.toLocaleString("en")}%</span>${r.breakout ? `<b class="whisper-tag">Breakout</b>` : ""}</span>
@@ -1291,15 +1314,13 @@ function renderWhispers(rising) {
   next();
 }
 
-function renderBooks(d) {
-  const shop = d.shopping.find(s => s.property === "shopping") ?? d.shopping[0];
-  if (!shop?.curve.length) { $("#books").hidden = true; return; }
+/* Book shopping: Google Shopping searches for the books, drawn as a second line on the Owlery chart. */
+function booksCurve(d) {
+  const shop = d.shopping?.find(s => s.property === "shopping") ?? d.shopping?.[0];
+  if (!shop?.curve.length) return null;
   const raw = shop.curve, avg = a => a.reduce((x, p) => x + p.value, 0) / Math.max(1, a.length);
-  const change = pct(avg(raw.slice(-7)), avg(raw.slice(-35, -7)));
-  $("#books-val").textContent = signed(change);
   // Shopping searches are low-volume, so Google reports many days as 0. A 7-day average shows the trend without the noise.
-  const c = raw.slice(6).map((p, i) => ({date: p.date, value: Math.round(avg(raw.slice(i, i + 7)))}));
-  lineChart($("#books-chart"), c, {tip: $("#books-tip"), markers: episodeMarkers(d), label: "Shopping searches, 7-day average", xEnd: d.series.premiere});
+  return {curve: raw.slice(6).map((p, i) => ({date: p.date, value: Math.round(avg(raw.slice(i, i + 7)))})), change: pct(avg(raw.slice(-7)), avg(raw.slice(-35, -7)))};
 }
 
 /* letters */
@@ -1469,7 +1490,7 @@ function storylinesHtml(list) {
 
 // What the reader picked, kept when fresh data redraws the section.
 const WALL_PAGE = 10;
-const UI = {sent: "all", wall: null, topic: null, shown: {}, whisper: "all"};
+const UI = {sent: "all", wall: null, topic: null, shown: {}, whisper: "all", view: "posts", whisperAll: false, actorsAll: false};
 function renderSocial(soc) {
   $("#social-total").textContent = fmt(soc.week.posts);
   const series = soc.series.filter(r => r.volume > 0);
@@ -1482,11 +1503,19 @@ function renderSocial(soc) {
       $("#sent-legend").innerHTML = ["all", ...Object.keys(PLATFORM_NAMES)].map(k => `<button aria-pressed="${k === active}" data-k="${k}"><i style="background:${k === active ? "#e8c372" : "#555"}"></i>${k === "all" ? "All networks" : PLATFORM_NAMES[k]}</button>`).join("");
       $("#sent-legend").querySelectorAll("button").forEach(b => b.onclick = () => { active = UI.sent = b.dataset.k; draw(); });
       lineChart($("#sent-chart"), series.map(r => ({date: r.date, value: r[active] ?? null})), {tip: $("#sent-tip"), yMin: -1, yMax: 1, yTicks: [-1, -.5, 0, .5, 1], band: false, zero: true, label: "Average mood", fmtY: v => v == null ? "–" : (v > 0 ? "+" : "") + (+v).toFixed(2), markers: episodeMarkers(DATA)});
-      volumeBars($("#vol-chart"), series.map(r => ({date: r.date, value: active === "all" ? r.volume : r[active + "Volume"] ?? 0})));
     };
     draw();
   }
   renderTopics(soc.topics.slice(0, 8));
+  renderVoices(soc.voices);
+  const setView = () => {
+    const voices = UI.view === "voices";
+    $("#wall-view").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === UI.view));
+    $("#voices").hidden = !voices; $("#wall").hidden = voices; $("#wall-tabs").hidden = voices; $("#wall-more").hidden = voices;
+    $("#wall-sub").textContent = voices ? "Creators with 10K+ followers talking about the series. Tag them when you share." : "Top posts of the week.";
+  };
+  $("#wall-view").querySelectorAll("button").forEach(b => b.onclick = () => { UI.view = b.dataset.v; setView(); });
+  setView();
   $("#storylines").innerHTML = soc.storylines.length ? storylinesHtml(soc.storylines) : `<p class="empty-note">Storylines appear once enough posts are in.</p>`;
   const nets = Object.keys(PLATFORM_NAMES).filter(k => soc.walls[k]?.length);
   let tab = nets.includes(UI.wall) ? UI.wall : nets[0];
@@ -1500,6 +1529,23 @@ function renderSocial(soc) {
     $("#wall-more button")?.addEventListener("click", () => { UI.shown[tab] = shown + WALL_PAGE; drawWall(); });
   };
   drawWall();
+}
+
+/* Voices with reach: big accounts that posted about the series, one card each. */
+const handle = p => p.platform === "x" || p.platform === "tiktok" || p.platform === "threads" ? "@" + p.author : p.author;
+function renderVoices(list) {
+  const v = list ?? [];
+  // The "Voices with reach" view appears once there are a few voices to show.
+  $("#wall-view").hidden = v.length < 3;
+  if (v.length < 3) UI.view = "posts";
+  $("#voices").innerHTML = v.map(p => {
+    const initial = esc((p.author.replace(/^[@#]/, "")[0] || "?").toUpperCase());
+    return `<a class="voice" href="${safeUrl(p.url)}" target="_blank" rel="noopener" style="--net:${PLATFORM_COLORS[p.platform]}">
+      <span class="vh"><span class="vava">${p.avatar ? `<img src="${safeUrl(p.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${initial}'))">` : initial}</span>
+        <span class="vn"><b>${esc(handle(p))}</b><span><strong class="num">${fmt(p.followers)}</strong> followers · ${PLATFORM_NAMES[p.platform]}</span></span></span>
+      <p>${esc(p.textEn && p.lang !== "en" ? p.textEn : p.text)}</p>
+      <span class="vf"><span>${p.likes ? "♥ " + fmt(p.likes) : ""}${p.views ? " · ▶ " + fmt(p.views) : ""}</span>${p.sentiment != null ? `<span class="chip" style="--c:${sentColor(p.sentiment)}">${sentLabel(p.sentiment)}</span>` : ""}</span></a>`;
+  }).join("");
 }
 
 /* Topics: each bar is split into warm, mixed and cold posts; picking one shows what people say about it. */
@@ -1529,22 +1575,6 @@ function renderTopics(topics) {
     detail();
   });
   detail();
-}
-
-function volumeBars(box, rows) {
-  box.querySelector("svg")?.remove();
-  if (rows.length < 2) return;
-  const W = Math.max(300, Math.round(box.clientWidth || 600)), H = 70, m = {l: 34, r: W < 600 ? 30 : 56, t: 6, b: 6};
-  const max = Math.max(1, ...rows.map(r => r.value));
-  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Posts per day"});
-  box.prepend(svg);
-  const bw = (W - m.l - m.r) / rows.length;
-  rows.forEach((r, i) => {
-    const h = (H - m.t - m.b) * r.value / max;
-    el("rect", {x: m.l + i * bw + 1, y: H - m.b - h, width: Math.max(1, bw - 2), height: h, rx: 2, fill: "rgba(232,195,114,.35)"}, svg).appendChild(Object.assign(document.createElementNS(NS, "title"), {textContent: `${dfmt(r.date)}: ${r.value} posts`}));
-  });
-  el("text", {x: m.l - 8, y: m.t + 10, "text-anchor": "end", fill: "#928ea3", "font-size": 11}, svg).textContent = fmt(max);
-  el("text", {x: W - m.r + 6, y: H - m.b, fill: "#928ea3", "font-size": 11}, svg).textContent = "posts";
 }
 
 /* house cup */
@@ -1642,7 +1672,6 @@ async function main() {
   const d = DATA;
   renderHero(d);
   renderWhispers(d.rising);
-  renderBooks(d);
   renderLetters(d.episodes);
   renderSocial(d.social);
   renderCup(d.houseCup);
@@ -1681,9 +1710,9 @@ function poll() {
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // A rider on a broom, facing right. `lit` adds a gold rim so it reads on the dark page.
-  const rider = (lit = true) => {
+  const rider = (lit = true, robe = null) => {
     const rim = lit ? `stroke="#f3d28a" stroke-width="1.3" stroke-linejoin="round"` : "";
-    const ink = lit ? "#2b2150" : "#070a1f";
+    const ink = robe ?? (lit ? "#2b2150" : "#070a1f");
     return `<svg viewBox="0 0 240 130" aria-hidden="true">
       <path class="trail" d="M2 96 C 20 92, 40 92, 62 86" fill="none" stroke="#f5d98c" stroke-width="2.5" stroke-linecap="round" opacity=".9"/>
       <g fill="#f5d98c" class="glint"><circle cx="10" cy="104" r="1.6"/><circle cx="28" cy="84" r="1.2"/><circle cx="20" cy="98" r="1"/></g>
@@ -1800,22 +1829,22 @@ document.querySelectorAll("section.block h2").forEach(h => {
 /* ---------- the Actors behind the page, with their requests and cost ---------- */
 const UTM = "?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse";
 const ACTORS = [
-  {id: "apify/openrouter", name: "OpenRouter", ico: "AI", c: "#5b4bd6", desc: "The LLM that reads every post, review and article"},
-  {id: "apidojo/x-api", name: "X API", ico: "X", c: "#222634", desc: "Newest posts about the series, through a server Actor that answers in seconds"},
-  {id: "lergassy/threads-scraper", name: "Threads", ico: "@", c: "#222634", desc: "Recent Threads posts, through its server Actor"},
-  {id: "topapi/facebook-search-posts-scraper", name: "Facebook search", ico: "f", c: "#1877f2", desc: "Public posts about the series"},
-  {id: "apify/facebook-posts-scraper", name: "Facebook pages", ico: "f", c: "#1877f2", desc: "HBO’s own posts about the series"},
-  {id: "apify/facebook-comments-scraper", name: "Facebook comments", ico: "f", c: "#1877f2", desc: "Fans’ comments under HBO’s posts"},
-  {id: "apify/instagram-hashtag-scraper", name: "Instagram", ico: "IG", c: "#d62f73", desc: "Posts under the series’ hashtags"},
-  {id: "clockworks/tiktok-scraper", name: "TikTok", ico: "TT", c: "#0f8f8a", desc: "Videos under the series’ hashtags"},
-  {id: "streamers/youtube-scraper", name: "YouTube", ico: "YT", c: "#d93025", desc: "New videos about the series"},
-  {id: "apify/reddit-scraper", name: "Reddit", ico: "r/", c: "#ff4500", desc: "r/HarryPotteronHBO and HBO posts in r/harrypotter"},
-  {id: "apify/google-trends-scraper", name: "Google Trends", ico: "G", c: "#4285f4", desc: "Search interest, rising searches and Google Shopping searches"},
-  {id: "logiover/imdb-scraper", name: "IMDb", ico: "IM", c: "#c9a106", desc: "Episode ratings and user reviews"},
-  {id: "omkar-cloud/rotten-tomatoes-movie-scraper", name: "Rotten Tomatoes", ico: "RT", c: "#e0331a", desc: "Tomatometer and critic reviews"},
-  {id: "lhotanova/google-news-scraper", name: "Google News", ico: "N", c: "#3c78d8", desc: "Review articles and filming-location news"},
-  {id: "apify/website-content-crawler", name: "Website Content Crawler", ico: "W", c: "#2b8a5e", desc: "The text of each article, for its summary"},
-  {id: "compass/crawler-google-places", name: "Google Maps", ico: "M", c: "#34a853", desc: "Ratings and reviews of the filming locations"},
+  {id: "apify/openrouter", name: "OpenRouter", img: "https://apify-image-uploads-prod.s3.us-east-1.amazonaws.com/WcWdE46AyyVaWst5w-actor-sxck9mShRCfmMOZ8S-RXQiRDrK7e-Screenshot_2025-07-09_at_11.10.34.png", c: "#5b4bd6", desc: "The LLM that reads every post, review and article"},
+  {id: "apidojo/x-api", name: "X API", img: "https://apify-image-uploads-prod.s3.us-east-1.amazonaws.com/Xgifkh48ji5A55BpZ-actor-dVsKL9ViAVYTebPcN-KWNLb8Guz5-x-logo.jpg", c: "#222634", desc: "Newest posts about the series, through a server Actor that answers in seconds"},
+  {id: "lergassy/threads-scraper", name: "Threads", img: "https://apify-image-uploads-prod.s3.us-east-1.amazonaws.com/ahCzxnwfcj5Jy1qRJ-actor-hcPo0mbyQuWE4agKO-J3hCXphLvZ-icon.png", c: "#222634", desc: "Recent Threads posts, through its server Actor"},
+  {id: "apify/facebook-search-scraper", name: "Facebook Search", img: "https://apify-image-uploads-prod.s3.us-east-1.amazonaws.com/Us34x9p7VgjCz99H6/86izK9A4MweFVXPa3-FB_Search_Scraper.png", c: "#1877f2", desc: "Public posts about the series, from Facebook’s own search"},
+  {id: "apify/facebook-posts-scraper", name: "Facebook pages", img: "https://apify-image-uploads-prod.s3.amazonaws.com/KoJrdxJCTtpon81KY/bvisy927fdDTMKEKT-Facebook_Posts_Scraper.png", c: "#1877f2", desc: "HBO’s own posts about the series"},
+  {id: "apify/facebook-comments-scraper", name: "Facebook comments", img: "https://apify-image-uploads-prod.s3.amazonaws.com/us5srxAYnsrkgUv2v/CFhMaHNoBydj6NGc5-Facebook_Comments_Scraper.png", c: "#1877f2", desc: "Fans’ comments under HBO’s posts"},
+  {id: "apify/instagram-hashtag-scraper", name: "Instagram", img: "https://apify-image-uploads-prod.s3.amazonaws.com/reGe1ST3OBgYZSsZJ/ttMZaFhP3E3SaGYJS-Instagram_Hashtag_Scraper.png", c: "#d62f73", desc: "Posts under the series’ hashtags"},
+  {id: "clockworks/tiktok-scraper", name: "TikTok", img: "https://apify-image-uploads-prod.s3.amazonaws.com/GdWCkxBtKWOsKjdch/ztLG5hT3ZLhAFFeKN-TikTok_Scraper.png", c: "#0f8f8a", desc: "Videos under the series’ hashtags"},
+  {id: "streamers/youtube-scraper", name: "YouTube", img: "https://apify-image-uploads-prod.s3.amazonaws.com/h7sDV53CddomktSi5/dvMi6kaoa7yHbucqD-YouTube_Scraper.png", c: "#d93025", desc: "New videos about the series"},
+  {id: "apify/reddit-scraper", name: "Reddit", img: "https://apify-image-uploads-prod.s3.us-east-1.amazonaws.com/c3rq5btz94eFe6Tgm-actor-SIk2Q6QR0gkaUp56E-5vneQc8Htf-reddit-scraper-logo-e.png", c: "#ff4500", desc: "r/HarryPotteronHBO and HBO posts in r/harrypotter"},
+  {id: "apify/google-trends-scraper", name: "Google Trends", img: "https://apify-image-uploads-prod.s3.amazonaws.com/DyNQEYDj9awfGQf9A/aAFnf46wkw3jSnq4g-Google_Trends_Scraper.png", c: "#4285f4", desc: "Search interest, rising searches and Google Shopping searches"},
+  {id: "logiover/imdb-scraper", name: "IMDb", img: "https://apify-image-uploads-prod.s3.us-east-1.amazonaws.com/GjS6nQ8qauOdq9KGy-actor-bQqSK5gDIPEQqrq15-b9Ky5XUrzF-imdb_14058.png", c: "#c9a106", desc: "Episode ratings and user reviews"},
+  {id: "omkar-cloud/rotten-tomatoes-movie-scraper", name: "Rotten Tomatoes", img: "https://apify-image-uploads-prod.s3.us-east-1.amazonaws.com/ieDC65vX34h4d7gWw-actor-QfmQXZbO3W642jBJ5-JkoJPBCe29-rotten_tomatoes-Photoroom.png", c: "#e0331a", desc: "Tomatometer and critic reviews"},
+  {id: "lhotanova/google-news-scraper", name: "Google News", img: "https://apify-image-uploads-prod.s3.amazonaws.com/eWUEW5YpCaCBAa0Zs/TjXKcPtajZ3dvdHJi-Google_News_icon.png", c: "#3c78d8", desc: "Review articles and filming-location news"},
+  {id: "apify/website-content-crawler", name: "Website Content Crawler", img: "https://apify-image-uploads-prod.s3.amazonaws.com/aYG0l9s7dbB7j3gbS/PfToENkJZxahzPDu3-CleanShot_2023-03-28_at_10.40.20_2x.png", c: "#2b8a5e", desc: "The text of each article, for its summary"},
+  {id: "compass/crawler-google-places", name: "Google Maps", img: "https://apify-image-uploads-prod.s3.us-east-1.amazonaws.com/R6HCFYaZNqjQA9ZWx-actor-nwua9Gu5YrADL7ZDj-RezQPpuC3C-Google_Maps_Search.png", c: "#34a853", desc: "Ratings and reviews of the filming locations"},
   {id: "orchestrator", name: "Episode Pulse orchestrator", ico: "⚡", c: "#8e1c1c", desc: "Runs every Actor above on a schedule and builds this page", href: "https://github.com/danielarypl/hp-episode-pulse"},
 ];
 const usd = n => n == null ? "–" : "$" + (n < 10 ? n.toFixed(2) : n.toFixed(0));
@@ -1823,10 +1852,13 @@ function renderUsage(u) {
   const by = u?.actors ?? {};
   const has = Object.keys(by).length > 0;
   const list = [...ACTORS].sort((a, b) => (by[b.id]?.requests ?? 0) - (by[a.id]?.requests ?? 0));
-  $("#actor-cards").innerHTML = list.map(a => {
+  const shownActors = UI.actorsAll ? list : list.slice(0, 6);
+  $("#actors-more").innerHTML = `<button type="button">${UI.actorsAll ? "Show fewer" : `Show all ${list.length} Actors`}</button>`;
+  $("#actors-more button").onclick = () => { UI.actorsAll = !UI.actorsAll; renderUsage(u); };
+  $("#actor-cards").innerHTML = shownActors.map(a => {
     const x = by[a.id];
     return `<a class="acard" href="${a.href ?? `https://apify.com/${a.id}${UTM}`}" target="_blank" rel="noopener" style="--c:${a.c}">
-      <span class="top"><span class="ico" aria-hidden="true">${a.ico}</span><span class="nm"><b>${a.name}</b><code>${a.id === "orchestrator" ? "github.com/danielarypl/hp-episode-pulse" : a.id}</code></span><span class="arrow">↗</span></span>
+      <span class="top"><span class="ico" aria-hidden="true">${a.img ? `<img src="${a.img}" alt="" loading="lazy">` : a.ico}</span><span class="nm"><b>${a.name}</b><code>${a.id === "orchestrator" ? "github.com/danielarypl/hp-episode-pulse" : a.id}</code></span><span class="arrow">↗</span></span>
       <p>${a.desc}</p>
       <span class="use">${x ? `<span><b class="num">${fmt(x.requests)}</b>requests</span><span class="usd num">${usd(x.usd)}</span>` : `<span>${has ? "Not called yet" : "Counting starts with the next update"}</span>`}</span></a>`;
   }).join("");
@@ -1858,6 +1890,7 @@ async function copyText(text) {
     const ok = document.execCommand("copy"); ta.remove(); return ok;
   }
 }
+$("#spell-toggle").onclick = e => { const open = $("#spell-box").hidden; $("#spell-box").hidden = !open; e.currentTarget.setAttribute("aria-expanded", open); };
 $("#spells").innerHTML = SPELLS.map((x, i) => `<div class="spell"><h4>${x.t}</h4><p>${x.d}</p><blockquote id="spell-${i}">${esc(x.p)}</blockquote>
   <div class="row"><button type="button" class="copy" data-i="${i}">Copy prompt</button><button type="button" class="view" aria-expanded="false" aria-controls="spell-${i}">View prompt</button></div></div>`).join("");
 $("#spells").addEventListener("click", async e => {

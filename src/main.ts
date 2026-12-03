@@ -1,7 +1,7 @@
 import { Actor, log } from 'apify';
 import { Orchestrator } from 'apify-orchestrator';
 
-import { foldPosts, houseCup, mergeTallies, sentimentSeries, topicDetails, walls } from './aggregate.js';
+import { foldPosts, houseCup, mergeTallies, sentimentSeries, topicDetails, voices, walls } from './aggregate.js';
 import { Budget, STEPS } from './budget.js';
 import { discoverLocations } from './collectors/discover.js';
 import { collectEpisodes, collectNews, readArticles } from './collectors/episodes.js';
@@ -426,6 +426,7 @@ const dashboard = {
         series,
         topics: topics.map((t) => ({ ...t, ...(details[t.topic] ?? { warm: 0, mixed: 0, cold: 0, examples: [] }) })),
         walls: walls(weekPosts, 40),
+        voices: voices(recent.filter((p) => p.createdAt.slice(0, 10) >= addDays(today, -CONFIG.social.voices.days))),
         storylines: storyList,
         week: {
             posts: weekPosts.length,

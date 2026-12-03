@@ -37,6 +37,8 @@ export interface Post {
     /** A photo or a video's cover image, shown on the wall. CDN links expire after some days; the page hides broken ones. */
     media?: { image: string; video: boolean } | null;
     avatar?: string | null;
+    /** The author's followers or subscribers, where the network shows them (X, TikTok, YouTube, Threads). */
+    followers?: number | null;
     // Filled in by the LLM step. `null` = not scored (budget, sampling or LLM failure).
     relevant?: boolean | null;
     sentiment?: number | null; // -1..1
@@ -85,6 +87,13 @@ export interface SeriesConfig {
             perRunMax: { normal: number; live: number };
             /** Slower feeds outside episode windows: hashtag and "today" feeds return the same posts for hours. */
             slowEveryMinutes: Record<string, number>;
+        };
+        /** "Voices with reach": creators with a big following who posted about the series. */
+        voices: {
+            minFollowers: number;
+            days: number;
+            /** Official studio and network accounts, left out of the voices. A trailing * matches a name prefix. */
+            officialAccounts: string[];
         };
     };
     news: { queries: string[]; episodeQuery: string; locationQueries: string[]; episodeLocationQuery: string };

@@ -9,7 +9,7 @@ This is an unofficial, independent data project. It is not affiliated with or en
 | Step | Actor | What it collects |
 |---|---|---|
 | Search interest | [apify/google-trends-scraper](https://apify.com/apify/google-trends-scraper) | Daily interest, rising queries with their growth, top countries, Google Shopping searches for the books |
-| Facebook | [topapi/facebook-search-posts-scraper](https://apify.com/topapi/facebook-search-posts-scraper) | Posts matching the series' keywords |
+| Facebook | [apify/facebook-search-scraper](https://apify.com/apify/facebook-search-scraper) | Posts from Facebook's own search for the series' keywords, every two hours (every update in an episode window) |
 | Facebook pages | [apify/facebook-posts-scraper](https://apify.com/apify/facebook-posts-scraper) | HBO's and HBO Max's own posts about the series, every few hours |
 | Facebook comments | [apify/facebook-comments-scraper](https://apify.com/apify/facebook-comments-scraper) | Fans' comments under those posts |
 | Instagram | [apify/instagram-hashtag-scraper](https://apify.com/apify/instagram-hashtag-scraper) | Posts under the series' hashtags |
@@ -57,7 +57,7 @@ Up to `maxScoredPerPlatform` posts per network are scored per run: the most-enga
 
 ## Modes and schedules
 
-- **social**: new posts from the seven networks since the last update, scored and added to the page. Schedule it **every 15 minutes** (`*/15 * * * *`). Outside episode windows a run exits at once unless the last update was an hour ago, so the page updates hourly. From each episode's `airsAt` in [`config/series.json`](config/series.json), for 12 hours (36 for the Christmas premiere), every run collects. A run with **Run social update now** set ignores the cadence. Outside episode windows the slower feeds update less often, because they return the same posts for hours: YouTube every 6 hours, Instagram and TikTok every 2, Facebook comments every 3. Facebook search runs in monitor mode, so it only returns (and bills) posts it has not returned before.
+- **social**: new posts from the seven networks since the last update, scored and added to the page. Schedule it **every 15 minutes** (`*/15 * * * *`). Outside episode windows a run exits at once unless the last update was an hour ago, so the page updates hourly. From each episode's `airsAt` in [`config/series.json`](config/series.json), for 12 hours (36 for the Christmas premiere), every run collects. A run with **Run social update now** set ignores the cadence. Outside episode windows the slower feeds update less often, because they return the same posts for hours: YouTube every 6 hours, Instagram and TikTok every 2, Facebook comments every 3. 
 - **daily**: search interest, ratings, reviews, news and (on Mondays, and two days after each episode) new filming locations and places for the UTC day that just ended, then rebuilds the page data. Schedule it at 06:05 UTC. It collects social posts too only when no social update ran in the last three hours, as a fallback.
 - **rebuild**: no scraping and no LLM calls. Rebuilds the page data from what is stored.
 
