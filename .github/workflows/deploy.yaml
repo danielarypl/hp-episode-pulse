@@ -1,0 +1,29 @@
+name: Deploy to Apify
+
+# Every push to main rebuilds the Actor on Apify from this repository.
+# Needs two repository secrets: APIFY_TOKEN and APIFY_ACTOR_ID.
+on:
+    push:
+        branches: [main]
+    workflow_dispatch:
+
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Start an Apify build
+              env:
+                  APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+                  ACTOR_ID: ${{ secrets.APIFY_ACTOR_ID }}
+              run: |
+                  if [ -z "$APIFY_TOKEN" ] || [ -z "$ACTOR_ID" ]; then
+                    echo "APIFY_TOKEN or APIFY_ACTOR_ID secret is not set; skipping the Apify build."
+                    exit 0
+                  fi
+                  status=$(curl -s -o build.json -w '%{http_code}' -X POST \
+                    -H "Authorization: Bearer $APIFY_TOKEN" \
+                    "https://api.apify.com/v2/acts/$ACTOR_ID/builds?version=0.1&tag=latest&waitForFinish=300")
+                  test "$status" -lt 300 || { echo "Build request failed with HTTP $status"; exit 1; }
+                  build_status=$(jq -r '.data.status' build.json)
+                  echo "Build $(jq -r '.data.buildNumber' build.json): $build_status"
+                  test "$build_status" = "SUCCEEDED"

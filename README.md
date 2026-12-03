@@ -90,7 +90,7 @@ Rough costs: a daily run is $1 to $2 (cap $4). An hourly social update is about 
 
 ## The website
 
-[`site/index.html`](site/index.html) is a single static page with no build step. It reads the page data from the URL in its `data-url` meta tag, or from `?data=<url>`. Point it at the `dashboard` record of the key-value store, for example `https://api.apify.com/v2/key-value-stores/<store-id>/records/dashboard`.
+[`site/index.html`](site/index.html) is a single static page with no build step. It reads the page data from the URL in its `data-url` meta tag, or from `?data=<url>`. The live page reads the `dashboard` record of the production store, which is set to "anyone with the link can read". For local test data, open it with `?data=data/dashboard.json`. Point it at the `dashboard` record of the key-value store, for example `https://api.apify.com/v2/key-value-stores/<store-id>/records/dashboard`.
 
 The map of Britain uses Natural Earth outlines from [world-atlas](https://github.com/topojson/world-atlas), prepared once with [`tools/build_map.py`](tools/build_map.py).
 
@@ -103,6 +103,12 @@ apify push                 # deploy to your Apify account
 ```
 
 The account must be able to use `apify/openrouter`. If scoring fails, posts are still counted for volume but carry no sentiment.
+
+## Deploying
+
+The Actor on Apify builds from this repository (source type Git repository, branch `main`). [`.github/workflows/deploy.yaml`](.github/workflows/deploy.yaml) starts a new build after every push to `main` once two repository secrets exist: `APIFY_TOKEN` and `APIFY_ACTOR_ID`. Without them it skips.
+
+The site in [`site/`](site/) deploys to Vercel as a static project with `site` as the root directory and no build command.
 
 ## License
 
