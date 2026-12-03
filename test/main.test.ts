@@ -42,14 +42,30 @@ describe('foldPosts', () => {
         expect(x.topics.casting?.n).toBe(1);
     });
 
-    it('splits character attitudes by episode', () => {
+    it('splits character attitudes by episode window', () => {
         const history = foldPosts({}, [
-            post({ episode: 1, characters: [{ name: 'Severus Snape', attitude: 'like' }] }),
+            post({ episode: 2, characters: [{ name: 'Severus Snape', attitude: 'like' }] }),
+            // Untagged, in the double bill's window: counts for episode 1 only.
             post({ characters: [{ name: 'Severus Snape', attitude: 'dislike' }] }),
         ]);
         const d = history['2026-12-26'];
         expect(d.characters['Severus Snape']).toEqual({ like: 1, dislike: 1, neutral: 0 });
-        expect(d.episodes['1'].characters['Severus Snape']).toEqual({ like: 1, dislike: 0, neutral: 0 });
+        expect(d.episodes['2'].characters['Severus Snape']).toEqual({ like: 1, dislike: 0, neutral: 0 });
+        expect(d.episodes['1'].characters['Severus Snape']).toEqual({ like: 0, dislike: 1, neutral: 0 });
+    });
+
+    it('stops counting posts for an episode once the next one airs', () => {
+        const history = foldPosts({}, [
+            post({
+                createdAt: '2027-01-05T10:00:00.000Z',
+                episode: 1,
+                characters: [{ name: 'Severus Snape', attitude: 'like' }],
+            }),
+            post({ createdAt: '2027-01-05T10:00:00.000Z', characters: [{ name: 'Draco Malfoy', attitude: 'like' }] }),
+        ]);
+        const d = history['2027-01-05'];
+        expect(d.episodes['1']).toBeUndefined();
+        expect(d.episodes['3'].characters['Draco Malfoy']).toEqual({ like: 1, dislike: 0, neutral: 0 });
     });
 });
 
