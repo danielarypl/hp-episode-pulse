@@ -55,27 +55,36 @@ export async function collectTrends(client: ExtendedApifyClient, budget: Budget,
             `https://trends.google.com/trends/explore?date=${q(range)}&q=${q(s.label)}${s.gprop ? `&gprop=${s.gprop}` : ''}`,
     );
     // Search terms and Explore URLs go in separate runs: given both, the Actor only reads the URLs.
+    // Google Trends now and then answers a run with no items; each run gets one more try.
+    const withRetry = async (f: () => Promise<Record<string, unknown>[]>) => {
+        const first = await f();
+        return first.length ? first : f();
+    };
     const [termItems, shopItems] = await Promise.all([
-        runActor<Record<string, unknown>>(
-            client,
-            budget,
-            'trends',
-            'apify/google-trends-scraper',
-            {
-                searchTerms: trends.terms,
-                customTimeRange: range.startsWith('20') ? range : undefined,
-                timeRange: range.startsWith('20') ? undefined : range,
-                maxItems: trends.terms.length,
-            },
-            'trends-terms',
+        withRetry(async () =>
+            runActor<Record<string, unknown>>(
+                client,
+                budget,
+                'trends',
+                'apify/google-trends-scraper',
+                {
+                    searchTerms: trends.terms,
+                    customTimeRange: range.startsWith('20') ? range : undefined,
+                    timeRange: range.startsWith('20') ? undefined : range,
+                    maxItems: trends.terms.length,
+                },
+                'trends-terms',
+            ),
         ),
-        runActor<Record<string, unknown>>(
-            client,
-            budget,
-            'trends',
-            'apify/google-trends-scraper',
-            { startUrls: shoppingUrls.map((url) => ({ url })), maxItems: shoppingUrls.length },
-            'trends-shopping',
+        withRetry(async () =>
+            runActor<Record<string, unknown>>(
+                client,
+                budget,
+                'trends',
+                'apify/google-trends-scraper',
+                { startUrls: shoppingUrls.map((url) => ({ url })), maxItems: shoppingUrls.length },
+                'trends-shopping',
+            ),
         ),
     ]);
     const items = [...termItems, ...shopItems];

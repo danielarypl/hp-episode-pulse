@@ -139,7 +139,10 @@ export async function storylines(budget: Budget, posts: Post[], scope: string) {
         .filter((p) => p.relevant && p.text.length > 30)
         .sort((a, b) => b.engagement - a.engagement)
         .slice(0, 50);
-    if (pool.length < 8) return [];
+    if (pool.length < 8) {
+        log.info(`Storylines ${scope}: only ${pool.length} relevant posts, need 8`);
+        return [];
+    }
     const res = await chatJson<{
         storylines: { title: string; summary: string; sentiment: number; posts: number[] }[];
     }>(budget, [
@@ -157,7 +160,7 @@ export async function storylines(budget: Budget, posts: Post[], scope: string) {
                 .join('\n'),
         },
     ]);
-    return (res?.storylines ?? [])
+    const out = (res?.storylines ?? [])
         .map((s) => ({
             title: String(s.title ?? '').slice(0, 70),
             summary: String(s.summary ?? '').slice(0, 200),
@@ -168,6 +171,8 @@ export async function storylines(budget: Budget, posts: Post[], scope: string) {
                 .map((p) => ({ platform: p.platform, url: p.url, author: p.author })),
         }))
         .filter((s) => s.title && s.posts.length > 0);
+    log.info(`Storylines ${scope}: ${out.length} from ${pool.length} posts`);
+    return out;
 }
 
 /** What fans say about each place, from its newest Google Maps reviews that mention Harry Potter. */

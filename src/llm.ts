@@ -37,7 +37,10 @@ export async function chatJson<T>(
             };
             const u = json.usage;
             if (u) budget.addLlmCost(u.cost ?? (u.prompt_tokens * PRICE_IN + u.completion_tokens * PRICE_OUT) / 1e6);
-            return parseJson<T>(json.choices[0].message.content);
+            const content = json.choices[0]?.message?.content ?? '';
+            const parsed = parseJson<T>(content);
+            if (!parsed) log.warning(`LLM answer was not valid JSON: ${content.slice(0, 200)}`);
+            return parsed;
         } catch (err) {
             log.warning(`LLM call failed (attempt ${attempt + 1}): ${(err as Error).message}`);
             await new Promise<void>((resolve) => {

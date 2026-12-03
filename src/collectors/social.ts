@@ -199,7 +199,10 @@ const THREADS_PRICE = 0.0014; // lergassy/threads-scraper, per post
 
 /** X: newest tweets matching the series' queries, page by page until the window's start. */
 async function collectX(budget: Budget, w: SocialWindow): Promise<Post[]> {
-    const query = CONFIG.social.xQuery;
+    const past = Date.now() - new Date(w.until).getTime() > 60 * 60_000;
+    const query = past
+        ? `${CONFIG.social.xQuery} since:${isoDay(new Date(w.since))} until:${isoDay(new Date(w.until))}`
+        : CONFIG.social.xQuery;
     const out: Post[] = [];
     let cursor: string | undefined;
     for (let page = 0; page < Math.ceil(w.max / 20) + 1; page++) {
