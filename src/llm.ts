@@ -6,8 +6,8 @@ import type { Budget } from './budget.js';
 const ENDPOINT = 'https://openrouter.apify.actor/api/v1/chat/completions';
 
 // Rough price of the default model per 1M tokens, used only to keep the LLM step inside its budget share.
-const PRICE_IN = 0.3;
-const PRICE_OUT = 2.5;
+const PRICE_IN = 0.1;
+const PRICE_OUT = 0.5;
 
 export interface ChatMessage {
     role: 'system' | 'user' | 'assistant';
@@ -17,7 +17,7 @@ export interface ChatMessage {
 export async function chatJson<T>(
     budget: Budget,
     messages: ChatMessage[],
-    { model = 'google/gemini-2.5-flash', retries = 2 }: { model?: string; retries?: number } = {},
+    { model = 'anthropic/claude-haiku-5.5', retries = 2 }: { model?: string; retries?: number } = {},
 ): Promise<T | null> {
     if (!budget.llmHasRoom()) {
         log.warning('LLM step reached its budget share; skipping call');

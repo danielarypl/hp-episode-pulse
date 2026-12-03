@@ -37,7 +37,7 @@ Every Monday the run searches Google News for articles about the series' filming
 
 ## How posts are scored
 
-Each new post goes to the LLM (default `google/gemini-2.5-flash`) in batches of 25. For every post it returns:
+Each new post goes to the LLM (default `anthropic/claude-haiku-5.5`, called from inside the Actor run: `apify/openrouter` refuses calls from outside a run on free-plan accounts) in batches of 25. For every post it returns:
 
 - `relevant`: whether the post is about the HBO series and not only the films, books or parks.
 - `sentiment`: the writer's feeling about the series, from -1 to 1.
