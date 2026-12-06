@@ -112,7 +112,12 @@ The account must be able to use `apify/openrouter`. If scoring fails, posts are 
 
 The Actor on Apify builds from this repository (source type Git repository, branch `main`). [`.github/workflows/deploy.yaml`](.github/workflows/deploy.yaml) starts a new build after every push to `main` once two repository secrets exist: `APIFY_TOKEN` and `APIFY_ACTOR_ID`. Without them it skips.
 
-The site in [`site/`](site/) deploys to Vercel as a static project with `site` as the root directory and no build command.
+The site in [`site/`](site/) deploys to Vercel with `site` as the root directory and no build command. Two small functions in [`site/api/`](site/api/) sit in front of the static files:
+
+- `/` goes through `api/page.js`, which puts the latest dashboard data into the HTML. The page shows numbers on the first paint, and link previews and crawlers read real figures. The CDN keeps each copy for 5 minutes.
+- `/api/dashboard` serves the same JSON from the site's own domain, so ad blockers that stop calls to `api.apify.com` don't empty the page. The page polls it for updates and falls back to the Apify API if it fails.
+
+To run it locally the way Vercel does, serve `site/` and send `/` and `/api/dashboard` to those two handlers (each exports `(req, res)`).
 
 ## License
 

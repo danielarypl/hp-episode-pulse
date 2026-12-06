@@ -353,6 +353,7 @@ for (const e of CONFIG.episodes) {
     episodes.push({
         number: e.number,
         releaseDate: e.releaseDate,
+        airsAt: e.airsAt,
         released: isOut,
         open: today >= opens,
         opensOn: opens,

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/page.js": { "includeFiles": "index.html", "maxDuration": 10 },
+    "api/dashboard.js": { "maxDuration": 10 }
+  },
+  "routes": [
+    { "src": "/", "dest": "/api/page" },
+    { "src": "/index.html", "dest": "/api/page" },
+    { "handle": "filesystem" }
+  ]
+}
