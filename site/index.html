@@ -14,13 +14,13 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://hp-episode-pulse.vercel.app/">
 <meta property="og:title" content="How is the new Harry Potter series landing?">
-<meta property="og:description" content="We track what the world searches, posts and rates after every episode. Live data from Apify Actors.">
+<meta property="og:description" content="What the world searches, posts and rates after every episode.">
 <meta property="og:image" content="https://hp-episode-pulse.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="How is the new Harry Potter series landing?">
-<meta name="twitter:description" content="We track what the world searches, posts and rates after every episode. Live data from Apify Actors.">
+<meta name="twitter:description" content="What the world searches, posts and rates after every episode.">
 <meta name="twitter:image" content="https://hp-episode-pulse.vercel.app/og.png">
 <link rel="icon" href="https://apify.com/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -677,10 +677,10 @@ footer { margin-top: 130px; padding: 56px 0 40px; border-top: 1px solid var(--li
     <div class="hero-copy">
       <div class="eyebrow">An unofficial data tracker</div>
       <h1>How is the new Harry Potter series landing?</h1>
-      <p class="question">We track what the world searches, posts and rates after every episode.</p>
-      <div class="clock" id="clock" data-target="2026-12-25T00:00:00Z" data-label="until the premiere on <b>25 December</b>" role="timer" aria-live="off">
+      <p class="question">What the world searches, posts and rates after every episode.</p>
+      <div class="clock" id="clock" data-target="2026-12-25T00:00:00Z" data-label="until the premiere · <b>25 Dec</b>" role="timer" aria-live="off">
         <div class="clock-units"><div><b id="cd-d">–</b><small>days</small></div><div><b id="cd-h">–</b><small>hours</small></div><div><b id="cd-m">–</b><small>min</small></div><div><b id="cd-s">–</b><small>sec</small></div></div>
-        <div class="clock-label" id="clock-label">until the premiere on <b>25 December</b></div>
+        <div class="clock-label" id="clock-label">until the premiere · <b>25 Dec</b></div>
       </div>
       <div class="verdict"><strong id="verdict">The magic is stirring.</strong><svg id="spark" viewBox="0 0 150 26" aria-hidden="true"></svg></div>
       <p class="verdict-sub" id="verdict-sub">Reading the signals…</p>
@@ -698,7 +698,7 @@ footer { margin-top: 130px; padding: 56px 0 40px; border-top: 1px solid var(--li
           <p class="lede">Daily Google searches for the series. Each episode should leave a spike.</p>
           <details class="source"><summary>How we measure this</summary><p>Google Trends, worldwide, 100 = peak · <a href="https://apify.com/apify/google-trends-scraper?utm_source=hp-pulse&utm_medium=dashboard">Google Trends Scraper</a></p></details>
         </div>
-        <div class="big-stat"><div class="n num" id="today-val">–</div><div class="l" id="today-lbl">latest full day</div><div class="books-stat" id="books-stat" hidden><span id="books-name">Book shopping</span> <b class="num" id="books-val">–</b> <span>this week vs. the 4 before</span></div></div>
+        <div class="big-stat"><div class="n num" id="today-val">–</div><div class="l" id="today-lbl">latest full day</div><div class="books-stat" id="books-stat" hidden><span id="books-name">Book shopping</span> <b class="num" id="books-val">–</b> <span>vs. last month</span></div></div>
       </div>
       <div class="panel">
         <div class="legend"><span><i></i>Search interest</span><span id="books-key" hidden><i class="books"></i><span id="books-key-l">Shopping searches for the books</span></span><span><i class="band"></i>Usual range</span><span><i class="dash"></i>Episodes</span></div>
@@ -756,7 +756,7 @@ footer { margin-top: 130px; padding: 56px 0 40px; border-top: 1px solid var(--li
         </div>
         <div class="toggle" role="group" aria-label="Period"><button class="on" data-cup="week">This week</button><button data-cup="allTime">All season</button></div>
       </div>
-      <p class="cup-wait" id="cup-wait" hidden>The House Cup starts with episode 1 on 25 December. Before the premiere people talk about the casting more than the characters, so the points would not mean much yet. For what fans say now, see <a href="#social">the Pensieve</a>.</p>
+      <p class="cup-wait" id="cup-wait" hidden>Starts with episode 1 on 25 December. Until then fans talk casting, not characters. See <a href="#social">the Pensieve</a>.</p>
       <div class="cup-grid">
         <div class="hourglasses" id="hourglasses"></div>
         <div><ol class="talk" id="talk"></ol></div>
@@ -778,7 +778,7 @@ footer { margin-top: 130px; padding: 56px 0 40px; border-top: 1px solid var(--li
       <div class="head-row"><div>
         <h2>Whispers in the search bar</h2>
         <p class="lede">The searches rising fastest next to the series, and by how much.</p>
-        <details class="source"><summary>How we measure this</summary><p>Google Trends, last 3 months · searches about the actors’ private lives are left out</p></details>
+        <details class="source"><summary>How we measure this</summary><p>Google Trends, last 3 months · no searches about the actors’ private lives</p></details>
       </div></div>
       <a class="oracle" id="oracle" href="#" target="_blank" rel="noopener" aria-label="Rising searches, shown one by one">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -864,7 +864,7 @@ footer { margin-top: 130px; padding: 56px 0 40px; border-top: 1px solid var(--li
 <section class="spellbook" id="share">
   <div class="wrap">
     <h2 class="spell-title">Equip your AI agent with magical tools from Apify</h2>
-    <p class="spell-lede">Every wizard needs a wand. The Apify MCP server works like one: a single connection gives your AI 100K+ tools for the web.</p>
+    <p class="spell-lede">Every wizard needs a wand. Apify MCP gives your AI 100K+ tools.</p>
     <div class="spell-ctas">
       <a class="btn-magic" href="https://console.apify.com/sign-up?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener">Build your own live tracker</a>
       <a class="btn-ghost" href="https://mcp.apify.com/?utm_source=hp-pulse&utm_medium=dashboard&utm_campaign=lead_magnet&lead_magnet=hp-pulse" target="_blank" rel="noopener">Connect the Apify MCP server</a>
@@ -883,11 +883,11 @@ footer { margin-top: 130px; padding: 56px 0 40px; border-top: 1px solid var(--li
     <div class="spells" id="spells"></div>
     <div class="data-use">
       <h4>Use the data yourself</h4>
-      <p>Everything on this page is one public JSON file, refreshed with every run.</p>
+      <p>All the data on this page, as one public JSON file.</p>
       <pre><code>curl https://hp-episode-pulse.vercel.app/api/dashboard</code></pre>
-      <p>Or ask your AI agent with the Apify MCP server connected:</p>
-      <pre><code>Read the record "dashboard" from the Apify key-value store 7eBIpeLW9oIPgVEoF and tell me how the latest Harry Potter episode landed: search interest, ratings and the mood on social media.</code></pre>
-      <button type="button" class="copy" id="copy-curl">Copy the curl command</button>
+      <p>Or ask your AI agent via Apify MCP:</p>
+      <pre><code>Read record "dashboard" from Apify key-value store 7eBIpeLW9oIPgVEoF. How did the latest episode land?</code></pre>
+      <button type="button" class="copy" id="copy-curl">Copy curl</button>
     </div>
     </div>
   </div>
@@ -1311,8 +1311,8 @@ function nextAiring(d) {
   const next = eps.find(e => e.t > now);
   if (!next) return null;
   const same = eps.filter(e => e.t === next.t).map(e => e.n);
-  const when = new Date(next.t).toLocaleDateString("en-GB", {day: "numeric", month: "long", timeZone: "UTC"});
-  return {t: next.t, label: next.n === 1 ? `until the premiere on <b>${when}</b>${same.length > 1 ? ", two episodes at once" : ""}` : `until episode <b>${same.join(" and ")}</b> on <b>${when}</b>`};
+  const when = new Date(next.t).toLocaleDateString("en-GB", {day: "numeric", month: "short", timeZone: "UTC"});
+  return {t: next.t, label: next.n === 1 ? `until the premiere · <b>${when}</b>` : `until episode <b>${same.join(" + ")}</b> · <b>${when}</b>`};
 }
 function tickClock() {
   const c = $("#clock"), left = Number(c.dataset.t || Date.parse(c.dataset.target)) - Date.now();
@@ -1348,8 +1348,8 @@ function renderHero(d) {
   $("#verdict").textContent = verdict;
   const social = d.social.week.posts;
   $("#verdict-sub").innerHTML = out
-    ? `${out} of 8 episodes are out. Search interest is <b>${ratio.toFixed(1)}×</b> its three-month average, and <b>${fmt(social)}</b> posts about the series went up this week.`
-    : `Search interest is <b>${ratio.toFixed(1)}×</b> its three-month average.${social ? ` <b>${fmt(social)}</b> posts about the series went up this week.` : ""}`;
+    ? `${out} of 8 episodes out. Searches at <b>${ratio.toFixed(1)}×</b> the usual, <b>${fmt(social)}</b> posts this week.`
+    : `Searches at <b>${ratio.toFixed(1)}×</b> the usual${social ? `, <b>${fmt(social)}</b> posts this week` : ""}.`;
   $("#countdown").innerHTML = d.live
     ? `<i class="live-dot"></i>Episode <b>${d.live.episode}</b> just aired · live`
     : daysLeft > 0 ? `Premiere <b>${dfmt(premiere)}</b>` : out < 8 ? `Episode <b>${out} of 8</b> out` : `Season one <b>complete</b>`;

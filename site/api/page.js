@@ -20,8 +20,8 @@ function heroLine(d) {
     const posts = d.social?.week?.posts ?? 0;
     const out = (d.episodes ?? []).filter((e) => e.released).length;
     return out
-        ? `${out} of 8 episodes are out. Search interest is <b>${ratio.toFixed(1)}×</b> its three-month average, and <b>${fmt(posts)}</b> posts about the series went up this week.`
-        : `Search interest is <b>${ratio.toFixed(1)}×</b> its three-month average.${posts ? ` <b>${fmt(posts)}</b> posts about the series went up this week.` : ''}`;
+        ? `${out} of 8 episodes out. Searches at <b>${ratio.toFixed(1)}×</b> the usual, <b>${fmt(posts)}</b> posts this week.`
+        : `Searches at <b>${ratio.toFixed(1)}×</b> the usual${posts ? `, <b>${fmt(posts)}</b> posts this week` : ''}.`;
 }
 
 module.exports = async (req, res) => {
