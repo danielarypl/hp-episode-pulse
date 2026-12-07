@@ -446,6 +446,48 @@ if (refreshStorylines) await store.write('dashboard-storylines', dashboard.socia
 await store.write('social-state', social);
 await store.write('dashboard', dashboard);
 await Actor.setValue('dashboard', dashboard);
+
+// A short digest for AI agents. The full dashboard is over the size an MCP tool returns inline (256 KB).
+const pulseCurve = dashboard.pulse.curve;
+const pulseMean = pulseCurve.reduce((a, p) => a + p.value, 0) / Math.max(1, pulseCurve.length);
+const pulseLast = pulseCurve[pulseCurve.length - 1] ?? null;
+const summary = {
+    generatedAt: dashboard.generatedAt,
+    page: 'https://hp-episode-pulse.vercel.app/',
+    fullData: 'https://hp-episode-pulse.vercel.app/api/dashboard',
+    series: CONFIG.series,
+    searchInterest: {
+        latest: pulseLast,
+        vsThreeMonthAverage: pulseLast ? Number((pulseLast.value / pulseMean).toFixed(2)) : null,
+        topCountries: dashboard.pulse.topCountries.slice(0, 5),
+    },
+    risingSearches: dashboard.rising.slice(0, 8).map((r) => ({ query: r.query, growth: r.label })),
+    social: {
+        postsLast7Days: dashboard.social.week.posts,
+        byNetwork: dashboard.social.week.byPlatform,
+        // -1 (cold) to +1 (warm), all networks, last 7 days that have a score
+        moodByDay: dashboard.social.series.slice(-7).map((d) => ({ date: d.date, mood: d.all, posts: d.volume })),
+        topics: dashboard.social.topics.slice(0, 6).map((t) => ({ topic: t.topic, posts: t.posts, mood: t.sentiment })),
+        storylines: dashboard.social.storylines.map((x) => ({ title: x.title, summary: x.summary, mood: x.sentiment })),
+    },
+    episodes: episodes.map((e) => {
+        const last = e.ratings[e.ratings.length - 1];
+        return {
+            number: e.number,
+            airsAt: e.airsAt,
+            released: e.released,
+            imdb: last?.imdbRating ?? null,
+            imdbVotes: last?.imdbVotes ?? null,
+            rottenTomatoes: last?.tomatometer ?? null,
+            audienceScore: last?.popcornmeter ?? null,
+            posts: e.social?.posts ?? 0,
+            mood: e.social?.sentiment ?? null,
+            storylines: ((e.social?.storylines ?? []) as { title: string }[]).map((x) => x.title),
+            reviewArticles: e.news.count,
+        };
+    }),
+};
+await store.write('summary', summary);
 await Actor.setValue(
     'SUB_DATASETS',
     SUB_RUNS.map((r) => ({

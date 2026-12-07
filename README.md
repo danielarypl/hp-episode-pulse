@@ -117,6 +117,8 @@ The site in [`site/`](site/) deploys to Vercel with `site` as the root directory
 - `/` goes through `api/page.js`, which puts the latest dashboard data into the HTML. The page shows numbers on the first paint, and link previews and crawlers read real figures. The CDN keeps each copy for 5 minutes.
 - `/api/dashboard` serves the same JSON from the site's own domain, so ad blockers that stop calls to `api.apify.com` don't empty the page. The page polls it for updates and falls back to the Apify API if it fails.
 
+The Actor also writes a short `summary` record to the same store, small enough for an AI agent to read through the Apify MCP server (it returns records up to 256 KB inline; the full dashboard is larger).
+
 To run it locally the way Vercel does, serve `site/` and send `/` and `/api/dashboard` to those two handlers (each exports `(req, res)`).
 
 ## License
