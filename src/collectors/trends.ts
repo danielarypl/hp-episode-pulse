@@ -27,7 +27,7 @@ export interface TrendsResult {
 // Questions about the actors' private lives and looks, several of them children. Never shown on a public page.
 const PERSONAL = new RegExp(
     '\\b(black|white|race|ethnicity|height|tall|weight|age|how old|old is|born|married|wife|husband|girlfriend|boyfriend|' +
-        'dating|parents|religion|gay|net worth|instagram|veneers|teeth|hair|looks|ugly|hot|cute|body|face|skin|accent|years old|' +
+        'dating|parents|religion|gay|net worth|instagram|veneers|teeth|hair|eyes?|eye colou?r|looks|ugly|hot|cute|body|face|skin|accent|years old|' +
         // the same questions in the languages Google Trends surfaces most for this series
         'edad|idade|âge|alter|età|wiek|věk|leeftijd|altura|estatura|taille|größe|novia|novio|namorada|namorado|pareja|copine|freundin|padres|pais|eltern|origin|origine|origen|origem|nationality|nationalité|nacionalidad|ethnie|etnia|herkunft)\\b',
     'i',
