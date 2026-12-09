@@ -117,3 +117,32 @@ describe('parseJson', () => {
         expect(parseJson('no json here')).toBeNull();
     });
 });
+
+describe('fan counts', async () => {
+    const { countYoutube, emptyFan, isReaction, recordHashtags } = await import('../src/fan.js');
+    it('spots reactions and reviews in several languages', () => {
+        expect(isReaction('Harry Potter HBO: FINAL TRAILER Reaction')).toBe(true);
+        expect(isReaction('HARRY POTTER DİZİSİ - FİNAL FRAGMAN TEPKİ')).toBe(true);
+        expect(isReaction('Analizando las nuevas fotos de la serie')).toBe(true);
+        expect(isReaction('Harry Potter and the Philosopher’s Stone | Official Final Trailer')).toBe(false);
+    });
+    it('counts fan videos once per day and leaves out studio channels', () => {
+        const post = (id: string, author: string, text: string) =>
+            ({ platform: 'youtube', id, author, text, createdAt: '2026-12-08T10:00:00Z', relevant: true }) as never;
+        const s = countYoutube(emptyFan(), [
+            post('1', 'Some Fan', 'Final trailer reaction'),
+            post('2', 'Another Fan', 'Hogwarts set tour'),
+            post('3', 'HBO Max', 'Official trailer'),
+        ]);
+        expect(s.youtube.days['2026-12-08']).toEqual({ videos: 2, reactions: 1 });
+    });
+    it('keeps one hashtag reading per day', () => {
+        let s = recordHashtags(emptyFan(), { harrypotterhbo: 5 }, '2026-12-08');
+        s = recordHashtags(s, { harrypotterhbo: 6 }, '2026-12-08');
+        s = recordHashtags(s, { harrypotterhbo: 9 }, '2026-12-09');
+        expect(s.hashtags.harrypotterhbo).toEqual([
+            { date: '2026-12-08', views: 6 },
+            { date: '2026-12-09', views: 9 },
+        ]);
+    });
+});

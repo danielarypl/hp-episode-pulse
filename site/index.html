@@ -100,6 +100,30 @@ h1 { font-family: var(--display); font-weight: 900; font-size: clamp(36px, 5.6vw
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; } .flyers, .spark { display: none !important; } }
 
 /* ---------- social: sentiment, topics, storylines, wall ---------- */
+/* the common room */
+.fan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.fan-card { padding: 20px 22px 18px; display: flex; flex-direction: column; }
+.fan-big { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin: 10px 4px 12px; }
+.fan-big b { font: 700 clamp(38px, 5vw, 52px)/1 var(--caps); color: var(--gold); text-shadow: 0 0 22px rgba(232,195,114,.35); }
+.fan-big span { font-size: 14px; color: var(--ink-2); }
+.fan-big span b { font: 600 14px var(--sans); color: var(--gold); text-shadow: none; }
+.fan-line { height: 90px; margin: 0 4px 10px; }
+.fan-line svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.fan-line p { margin: 0; padding-top: 28px; font: italic 500 16px/1.4 var(--serif); color: var(--ink-3); }
+.fan-tags, .fan-eps { list-style: none; margin: auto 4px 0; padding: 0; display: grid; gap: 8px; }
+.fan-tags li, .fan-eps li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; font-size: 14px; color: var(--ink-2); }
+.fan-tags li b, .fan-eps li b { color: var(--ink); font-weight: 600; }
+.fan-tags li i { grid-column: 1 / -1; height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--gold), rgba(232,195,114,.25)); }
+.fan-bars { height: 120px; display: flex; align-items: flex-end; gap: 3px; margin: 0 4px; }
+.fan-bars div { flex: 1; min-width: 0; display: flex; flex-direction: column-reverse; border-radius: 3px 3px 0 0; overflow: hidden; }
+.fan-bars div i { display: block; background: rgba(207,197,173,.32); }
+.fan-bars div i.r { background: var(--gold); box-shadow: 0 0 8px rgba(232,195,114,.35); }
+.fan-axis { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--ink-3); margin: 6px 4px 10px; }
+.fan-key { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); margin: 0 4px 12px; }
+.fan-key i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; background: rgba(207,197,173,.32); }
+.fan-key i.r { background: var(--gold); }
+.fan-eps { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--line); }
+@media (max-width: 860px) { .fan-grid { grid-template-columns: 1fr; } }
 .social-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 24px; }
 .panel-title { font: 700 20px/1.2 var(--caps); margin: 4px 4px 2px; }
 .panel-sub { font: 500 16px/1.4 var(--serif); color: var(--ink-2); margin: 0 4px 14px; }
@@ -744,6 +768,33 @@ footer { margin-top: 130px; padding: 56px 0 40px; border-top: 1px solid var(--li
       <div class="wall" id="wall"></div>
       <div class="voices" id="voices" hidden></div>
       <div class="wall-more" id="wall-more"></div>
+    </div>
+  </section>
+  <section class="block" id="fan" hidden>
+    <div class="wrap">
+      <div class="head-row">
+        <div>
+          <h2>The Common Room</h2>
+          <p class="lede">What fans make: TikTok videos and YouTube reactions.</p>
+          <details class="source"><summary>How we measure this</summary><p>TikTok: total views on the series hashtags, as TikTok shows them, read daily with the <a href="https://apify.com/clockworks/tiktok-scraper?utm_source=hp-pulse&utm_medium=dashboard">TikTok Scraper</a>. YouTube: new videos about the series from fans and creators (studio channels left out), found with the <a href="https://apify.com/streamers/youtube-scraper?utm_source=hp-pulse&utm_medium=dashboard">YouTube Scraper</a>. Reactions and reviews are spotted by their titles.</p></details>
+        </div>
+      </div>
+      <div class="fan-grid">
+        <div class="panel fan-card">
+          <h3 class="panel-title">TikTok hashtag views</h3>
+          <div class="fan-big"><b class="num" id="tt-total">–</b><span id="tt-sub"></span></div>
+          <div class="fan-line" id="tt-chart"></div>
+          <ul class="fan-tags" id="tt-tags"></ul>
+        </div>
+        <div class="panel fan-card">
+          <h3 class="panel-title">New fan videos on YouTube</h3>
+          <div class="fan-big"><b class="num" id="yt-total">–</b><span id="yt-sub"></span></div>
+          <div class="fan-bars" id="yt-bars" role="img"></div>
+          <div class="fan-axis" id="yt-axis"></div>
+          <div class="fan-key"><span><i class="r"></i>Reactions and reviews</span><span><i></i>Other fan videos</span></div>
+          <ul class="fan-eps" id="yt-eps" hidden></ul>
+        </div>
+      </div>
     </div>
   </section>
   <section class="block" id="cup">
@@ -1687,6 +1738,50 @@ function renderTopics(topics) {
   detail();
 }
 
+/* the common room: what fans make */
+function renderFan(f, episodes = []) {
+  const has = f && (f.tiktok?.length || f.youtube?.days?.length);
+  $("#fan").hidden = !has;
+  if (!has) return;
+
+  // TikTok: all series hashtags together, day by day.
+  const tags = f.tiktok || [];
+  const dates = [...new Set(tags.flatMap(t => t.curve.map(p => p.date)))].sort();
+  const at = (t, d) => [...t.curve].reverse().find(p => p.date <= d)?.views ?? 0;
+  const combined = dates.map(d => ({date: d, value: tags.reduce((a, t) => a + at(t, d), 0)}));
+  const last = combined[combined.length - 1];
+  $("#tt-total").textContent = last ? fmt(last.value) : "–";
+  const base = combined.find(p => p.date >= addDaysIso(last?.date ?? "", -7)) ?? combined[0];
+  $("#tt-sub").innerHTML = combined.length > 1 && last.value > base.value
+    ? `views · <b>+${fmt(last.value - base.value)}</b> since ${dfmt(base.date)}`
+    : last ? `views · tracked since ${dfmt(combined[0].date)}` : "";
+  const box = $("#tt-chart");
+  if (combined.length >= 3) {
+    const lo = Math.min(...combined.map(p => p.value)), hi = Math.max(...combined.map(p => p.value)), span = Math.max(1, hi - lo);
+    const pts = combined.map((p, i) => `${(i / (combined.length - 1) * 300).toFixed(1)},${(78 - (p.value - lo) / span * 70).toFixed(1)}`);
+    box.innerHTML = `<svg viewBox="0 0 300 80" preserveAspectRatio="none" aria-label="TikTok hashtag views by day">
+      <defs><linearGradient id="ttFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8c372" stop-opacity=".35"/><stop offset="1" stop-color="#e8c372" stop-opacity="0"/></linearGradient></defs>
+      <polygon points="0,80 ${pts.join(" ")} 300,80" fill="url(#ttFill)"/>
+      <polyline points="${pts.join(" ")}" fill="none" stroke="#e8c372" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
+  } else box.innerHTML = `<p>The daily climb draws here as the days go by.</p>`;
+  const top = Math.max(1, ...tags.map(t => t.views));
+  $("#tt-tags").innerHTML = tags.map(t => `<li><a href="https://www.tiktok.com/tag/${encodeURIComponent(t.tag)}" target="_blank" rel="noopener" style="color:inherit">#${esc(t.tag)}</a><b class="num">${fmt(t.views)}</b><i style="width:${(t.views / top * 100).toFixed(1)}%"></i></li>`).join("");
+
+  // YouTube: new fan videos per day, reactions and reviews in gold.
+  const days = f.youtube?.days || [];
+  const week = days.slice(-7), sum = (a, k) => a.reduce((x, d) => x + d[k], 0);
+  $("#yt-total").textContent = fmt(sum(week, "videos"));
+  $("#yt-sub").innerHTML = `in the last 7 days · <b>${fmt(sum(week, "reactions"))}</b> reactions and reviews`;
+  const max = Math.max(1, ...days.map(d => d.videos));
+  $("#yt-bars").innerHTML = days.map(d => `<div style="height:${(d.videos / max * 100).toFixed(1)}%" title="${dfmt(d.date)}: ${d.videos} videos, ${d.reactions} reactions and reviews">
+    <i class="r" style="flex:${d.reactions}"></i><i style="flex:${d.videos - d.reactions}"></i></div>`).join("");
+  $("#yt-bars").setAttribute("aria-label", `New fan videos per day, ${days.length} days`);
+  $("#yt-axis").innerHTML = days.length ? `<span>${dfmt(days[0].date)}</span><span>${dfmt(days[days.length - 1].date)}</span>` : "";
+  const eps = episodes.filter(e => e.released).map(e => ({n: e.number, c: f.youtube.episodes?.[e.number]})).filter(e => e.c);
+  $("#yt-eps").hidden = !eps.length;
+  $("#yt-eps").innerHTML = eps.map(e => `<li><span>Episode ${ROMAN[e.n - 1]}</span><span><b class="num">${fmt(e.c.videos)}</b> videos · ${fmt(e.c.reactions)} reactions</span></li>`).join("");
+}
+
 /* house cup */
 function renderCupInto(glasses, talk, cup, prefix) {
   const max = Math.max(1, ...cup.houses.map(h => h.points));
@@ -1790,6 +1885,7 @@ async function main() {
   renderWhispers(d.rising);
   renderLetters(d.episodes);
   renderSocial(d.social);
+  renderFan(d.fan, d.episodes);
   renderCup(d.houseCup, d.episodes);
   renderUsage(d.usage);
   await renderPlaces(d.places);
@@ -1814,6 +1910,7 @@ function poll() {
           renderHero(d);
           renderLetters(d.episodes);
           renderSocial(d.social);
+          renderFan(d.fan, d.episodes);
           renderCup(d.houseCup, d.episodes);
           renderUsage(d.usage);
           $("#updated").textContent = `Data updated ${new Date(d.generatedAt).toLocaleString("en-GB", {dateStyle: "medium", timeStyle: "short", timeZone: "UTC"})} UTC.`;

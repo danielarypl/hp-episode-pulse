@@ -3,6 +3,7 @@ import type { ExtendedApifyClient } from 'apify-orchestrator';
 
 import type { Budget } from '../budget.js';
 import { addDays, CONFIG, isoDay } from '../config.js';
+import { HASHTAG_VIEWS } from '../fan.js';
 import { get, num, runActor, str } from '../run.js';
 import { standby } from '../standby.js';
 import type { Platform, Post } from '../types.js';
@@ -407,6 +408,13 @@ export async function collectSocial(
                 ),
             ),
         );
+        // TikTok hashtag feeds carry the hashtag's total views on every item.
+        if (p === 'tiktok')
+            for (const i of runs.flat()) {
+                const tag = str(get(i, 'searchHashtag.name')).toLowerCase();
+                const views = num(get(i, 'searchHashtag.views'));
+                if (tag && views) HASHTAG_VIEWS[tag] = Math.max(HASHTAG_VIEWS[tag] ?? 0, views);
+            }
         return runs
             .flat()
             .map(src.map)

@@ -193,13 +193,15 @@ export function topicDetails(posts: Post[]) {
  * Voices with reach: creators with a big following who posted about the series, one card each (their most-engaged post).
  * Official studio and network accounts are left out, so the list is critics, fan accounts and creators people can tag.
  */
+/** Studio and network accounts. "hbo*" matches every name that starts with "hbo" (HBO Max Latam, HBO Max UK...). */
+export function isOfficialAccount(name: string) {
+    const n = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+    return CONFIG.social.voices.officialAccounts.some((a) => (a.endsWith('*') ? n.startsWith(a.slice(0, -1)) : n === a));
+}
+
 export function voices(posts: Post[], limit = 12) {
-    const { minFollowers, officialAccounts } = CONFIG.social.voices;
-    // "hbo*" leaves out every account whose name starts with "hbo" (HBO Max Latam, HBO Max UK...); others match exactly.
-    const isOfficial = (name: string) => {
-        const n = name.toLowerCase().replace(/[^a-z0-9]/g, '');
-        return officialAccounts.some((a) => (a.endsWith('*') ? n.startsWith(a.slice(0, -1)) : n === a));
-    };
+    const { minFollowers } = CONFIG.social.voices;
+    const isOfficial = isOfficialAccount;
     const best = new Map<string, Post>();
     for (const p of posts) {
         if (p.relevant === false || (p.followers ?? 0) < minFollowers || !p.author) continue;

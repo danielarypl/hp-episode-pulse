@@ -13,9 +13,9 @@ This is an unofficial, independent data project. It is not affiliated with or en
 | Facebook pages | [apify/facebook-posts-scraper](https://apify.com/apify/facebook-posts-scraper) | HBO's and HBO Max's own posts about the series, every few hours |
 | Facebook comments | [apify/facebook-comments-scraper](https://apify.com/apify/facebook-comments-scraper) | Fans' comments under those posts |
 | Instagram | [apify/instagram-hashtag-scraper](https://apify.com/apify/instagram-hashtag-scraper) | Posts under the series' hashtags |
-| TikTok | [clockworks/tiktok-scraper](https://apify.com/clockworks/tiktok-scraper) | Videos under the series' hashtags |
+| TikTok | [clockworks/tiktok-scraper](https://apify.com/clockworks/tiktok-scraper) | Videos under the series' hashtags, and each hashtag's total views (read from the same run, no extra cost) |
 | X | [apidojo/x-api](https://apify.com/apidojo/x-api) (server Actor, HTTP) | Newest tweets matching the keywords, page by page back to the last update |
-| YouTube | [streamers/youtube-scraper](https://apify.com/streamers/youtube-scraper) | Videos uploaded today |
+| YouTube | [streamers/youtube-scraper](https://apify.com/streamers/youtube-scraper) | Videos uploaded today. New fan videos (studio channels left out) are counted per day and per episode; titles mark reactions and reviews |
 | Threads | [lergassy/threads-scraper](https://apify.com/lergassy/threads-scraper) (server Actor, HTTP) | The "recent" search page for each keyword |
 | Reddit | [apify/reddit-scraper](https://apify.com/apify/reddit-scraper) | New posts in r/HarryPotteronHBO, and posts about HBO in r/harrypotter |
 | IMDb | [logiover/imdb-scraper](https://apify.com/logiover/imdb-scraper) | Rating and votes for every episode, user reviews for released episodes |
@@ -80,6 +80,7 @@ The named key-value store (default `hp-episode-pulse`) holds:
 - `dashboard`: everything the website shows, rebuilt on every run.
 - `history`: per UTC day and network, post volume, scored and relevant counts, engagement, sentiment sums, topic counts, character attitudes, and the same split by episode.
 - `episode-<n>`: an episode's daily rating snapshots (IMDb and Rotten Tomatoes), reviews, articles with summaries, and the press digest.
+- `fan`: a daily reading of each TikTok hashtag's total views, and new fan videos on YouTube per day and per episode.
 - `places`: weekly snapshots of every place (rating, review count, newest reviews, summary).
 - `series-locations`: series filming locations found in the news.
 - `recent-posts`, `seen-posts`, `trends`, `series-news`: working data for the next run.

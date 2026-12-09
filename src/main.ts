@@ -11,6 +11,8 @@ import type { OfficialPost, SocialWindow } from './collectors/social.js';
 import { collectOfficialPosts, collectSocial, mentionsSeries } from './collectors/social.js';
 import { collectTrends, isPersonalQuery } from './collectors/trends.js';
 import { addDays, CONFIG, episodeFor, episodeWindow, isoDay, releasedEpisodes } from './config.js';
+import type { FanState } from './fan.js';
+import { countYoutube, emptyFan, fanView, HASHTAG_VIEWS, recordHashtags } from './fan.js';
 import { SUB_RUNS } from './run.js';
 import { scorePosts, storylines, summarizeNews, summarizePlaces } from './score.js';
 import { ratingPoint, Store } from './store.js';
@@ -127,6 +129,12 @@ let recent = (await store.recentPosts()).filter((p) => mentionsSeries(p) && (p.p
 let placesLog = await store.places();
 let trends = await store.read<Awaited<ReturnType<typeof collectTrends>> | null>('trends', null);
 let seriesNews = await store.read<Awaited<ReturnType<typeof collectNews>>>('series-news', []);
+let fan = await store.read<FanState>('fan', emptyFan());
+// First run with fan counts: start from the YouTube videos already kept, so the chart is not empty.
+if (!fan.youtube.since) {
+    const counted = countYoutube(fan, recent);
+    fan = { ...counted, youtube: { ...counted.youtube, since: today } };
+}
 
 /** Drop posts seen before, score the new ones, fold them into the daily history and the rolling week. */
 async function takePosts(posts: Post[]) {
@@ -135,6 +143,7 @@ async function takePosts(posts: Post[]) {
     log.info(`Social: ${posts.length} posts collected, ${fresh.length} new`);
     const scored = await scorePosts(budget, fresh, input.maxScoredPerPlatform ?? 150);
     foldPosts(history, scored);
+    fan = countYoutube(fan, scored);
     await store.addPosts(scored);
     await Actor.pushData(scored);
     for (const p of scored) seen.add(`${p.platform}:${p.id}`);
@@ -296,6 +305,8 @@ if (mode === 'daily') {
 // ---------- build the page data (also the whole job of mode "rebuild") ----------
 await store.write('history', history);
 await store.write('recent-posts', recent);
+fan = recordHashtags(fan, HASHTAG_VIEWS, today);
+await store.write('fan', fan);
 await store.write('places', placesLog);
 if (trends) await store.write('trends', trends);
 await store.write('series-news', seriesNews);
@@ -435,6 +446,7 @@ const dashboard = {
         },
     },
     houseCup: { allTime: houseCup(allTallies), week: houseCup(weekTallies) },
+    fan: fanView(fan, today),
     episodes,
     news: seriesNews.slice(0, 20).map(({ body, ...a }) => a),
     places: placesView(),
@@ -470,6 +482,9 @@ const summary = {
         topics: dashboard.social.topics.slice(0, 6).map((t) => ({ topic: t.topic, posts: t.posts, mood: t.sentiment })),
         storylines: dashboard.social.storylines.map((x) => ({ title: x.title, summary: x.summary, mood: x.sentiment })),
     },
+    tiktokHashtagViews: dashboard.fan.tiktok.map((t) => ({ tag: `#${t.tag}`, views: t.views })),
+    youtubeFanVideosByDay: dashboard.fan.youtube.days.slice(-7),
+    youtubeFanVideosByEpisode: dashboard.fan.youtube.episodes,
     episodes: episodes.map((e) => {
         const last = e.ratings[e.ratings.length - 1];
         return {
