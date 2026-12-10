@@ -255,6 +255,9 @@ async function collectThreads(budget: Budget, w: SocialWindow): Promise<Post[]> 
             includeViews: false,
             includeContacts: false,
             includeRunSummary: false,
+            // Threads as a logged-out visitor only: no third-party data provider, no paid unblocking route.
+            allowExternalProviders: false,
+            allowUnblocker: false,
         },
     });
     const threadsCost = (res.charged?.post ?? res.rows?.length ?? 0) * THREADS_PRICE;

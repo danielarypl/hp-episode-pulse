@@ -122,6 +122,17 @@ The Actor also writes a short `summary` record to the same store, small enough f
 
 To run it locally the way Vercel does, serve `site/` and send `/` and `/api/dashboard` to those two handlers (each exports `(req, res)`).
 
+## After the campaign
+
+Legal asked for the collected posts and data to be deleted when the campaign ends. In this order:
+
+1. Disable the schedules of the orchestrator Actor in Apify Console.
+2. Delete the named key-value store `hp-episode-pulse` (posts, history, dashboard, summary) and the named dataset `hp-episode-pulse-posts`.
+3. Delete the runs' own datasets (each run pushes its scored posts there), or let them expire with the account's data retention.
+4. Take the website down in Vercel, or point it at a final page without posts.
+
+No Actor logs in to any platform or uses account cookies: every input is a public search, hashtag, page or subreddit.
+
 ## License
 
 [MIT](LICENSE)
