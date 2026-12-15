@@ -112,7 +112,8 @@ export async function collectEpisodes(
 
 /**
  * Google News articles (headline, publisher, date and the publisher's own URL). Bodies are read separately with
- * `readArticles`, only for articles not summarised yet. Several queries are joined with OR into one search.
+ * `readArticles`, only for articles not summarised yet. Queries use Google's own syntax and several are joined with OR. Do not quote
+ * a whole query: an exact phrase such as "harry potter hbo episode 1 review" matches almost no headline.
  */
 export async function collectNews(
     client: ExtendedApifyClient,
@@ -128,7 +129,7 @@ export async function collectNews(
         'news',
         'lhotanova/google-news-scraper',
         {
-            query: queries.map((q) => `"${q}"`).join(' OR '),
+            query: queries.length > 1 ? queries.map((q) => `(${q})`).join(' OR ') : queries[0],
             language: 'US:en',
             dateFrom: since,
             maxItems: max,

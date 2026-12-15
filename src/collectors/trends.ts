@@ -28,6 +28,7 @@ export interface TrendsResult {
 const PERSONAL = new RegExp(
     '\\b(black|white|race|ethnicity|height|tall|weight|age|how old|old is|born|married|wife|husband|girlfriend|boyfriend|' +
         'dating|parents|religion|gay|net worth|instagram|veneers|teeth|hair|eyes?|eye colou?r|looks|ugly|hot|cute|body|face|skin|accent|years old|' +
+        'where (?:is|are|was) .+ from|is he from|is she from|wiki|biography|real name|family|siblings?|sister|brother|mother|father|school|birthday|' +
         // the same questions in the languages Google Trends surfaces most for this series
         'edad|idade|âge|alter|età|wiek|věk|leeftijd|altura|estatura|taille|größe|novia|novio|namorada|namorado|pareja|copine|freundin|padres|pais|eltern|origin|origine|origen|origem|nationality|nationalité|nacionalidad|ethnie|etnia|herkunft)\\b',
     'i',

@@ -137,15 +137,13 @@
   },
   "news": {
     "queries": [
-      "harry potter hbo series",
-      "harry potter hbo review"
+      "\"harry potter\" hbo (series OR review)"
     ],
-    "episodeQuery": "harry potter hbo episode {n} review",
+    "episodeQuery": "\"harry potter\" hbo \"episode {n}\" (review OR recap)",
     "locationQueries": [
-      "harry potter hbo filming location",
-      "where was the harry potter series filmed"
+      "\"harry potter\" hbo (filming OR filmed) (location OR locations)"
     ],
-    "episodeLocationQuery": "harry potter hbo episode {n} filming locations"
+    "episodeLocationQuery": "\"harry potter\" hbo \"episode {n}\" (filming OR filmed)"
   },
   "characters": [
     {

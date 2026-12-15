@@ -146,3 +146,23 @@ describe('fan counts', async () => {
         ]);
     });
 });
+
+describe('rising searches', async () => {
+    const { isPersonalQuery } = await import('../src/collectors/trends.js');
+    it('leaves out questions about the cast’s private lives', () => {
+        for (const q of [
+            'where is dominic mclaughlin from',
+            'dominic mclaughlin where is he from',
+            'arabella stanton wiki',
+            'arabella stanton eyes',
+        ])
+            expect(isPersonalQuery(q), q).toBe(true);
+        for (const q of [
+            'harry potter hbo final trailer',
+            'ron weasley',
+            'draco malfoy actor new',
+            'where was harry potter filmed',
+        ])
+            expect(isPersonalQuery(q), q).toBe(false);
+    });
+});
