@@ -465,8 +465,8 @@ const pulseMean = pulseCurve.reduce((a, p) => a + p.value, 0) / Math.max(1, puls
 const pulseLast = pulseCurve[pulseCurve.length - 1] ?? null;
 const summary = {
     generatedAt: dashboard.generatedAt,
-    page: 'https://hp-episode-pulse.vercel.app/',
-    fullData: 'https://hp-episode-pulse.vercel.app/api/dashboard',
+    page: 'https://wizardwatch.apify.tools/',
+    fullData: 'https://wizardwatch.apify.tools/api/dashboard',
     series: CONFIG.series,
     searchInterest: {
         latest: pulseLast,

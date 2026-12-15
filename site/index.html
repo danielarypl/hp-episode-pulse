@@ -10,18 +10,18 @@
 <meta name="data-fallback" content="https://api.apify.com/v2/key-value-stores/7eBIpeLW9oIPgVEoF/records/dashboard">
 <title>How is the new Harry Potter series landing? Live tracker</title>
 <meta name="description" content="A live tracker of how HBO’s new Harry Potter series lands, episode by episode: Google searches, posts on seven social networks, IMDb and Rotten Tomatoes ratings, and filming locations. Data from Apify Actors.">
-<link rel="canonical" href="https://hp-episode-pulse.vercel.app/">
+<link rel="canonical" href="https://wizardwatch.apify.tools/">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://hp-episode-pulse.vercel.app/">
+<meta property="og:url" content="https://wizardwatch.apify.tools/">
 <meta property="og:title" content="How is the new Harry Potter series landing?">
 <meta property="og:description" content="What the world searches, posts and rates after every episode.">
-<meta property="og:image" content="https://hp-episode-pulse.vercel.app/og.png">
+<meta property="og:image" content="https://wizardwatch.apify.tools/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="How is the new Harry Potter series landing?">
 <meta name="twitter:description" content="What the world searches, posts and rates after every episode.">
-<meta name="twitter:image" content="https://hp-episode-pulse.vercel.app/og.png">
+<meta name="twitter:image" content="https://wizardwatch.apify.tools/og.png">
 <link rel="icon" href="https://apify.com/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -935,7 +935,7 @@ footer { margin-top: 130px; padding: 56px 0 40px; border-top: 1px solid var(--li
     <div class="data-use">
       <h4>Use the data yourself</h4>
       <p>All the data on this page, as one public JSON file.</p>
-      <pre><code>curl https://hp-episode-pulse.vercel.app/api/dashboard</code></pre>
+      <pre><code>curl https://wizardwatch.apify.tools/api/dashboard</code></pre>
       <p>Or ask your AI agent via Apify MCP:</p>
       <pre><code>Read record "summary" from Apify key-value store 7eBIpeLW9oIPgVEoF. How is the Harry Potter series landing?</code></pre>
       <button type="button" class="copy" id="copy-curl">Copy curl</button>
@@ -2114,7 +2114,7 @@ async function copyText(text) {
     const ok = document.execCommand("copy"); ta.remove(); return ok;
   }
 }
-$("#copy-curl").onclick = async () => toast(await copyText("curl https://hp-episode-pulse.vercel.app/api/dashboard") ? "Copied. Run it in a terminal." : "Could not copy; select the text instead.");
+$("#copy-curl").onclick = async () => toast(await copyText("curl https://wizardwatch.apify.tools/api/dashboard") ? "Copied. Run it in a terminal." : "Could not copy; select the text instead.");
 $("#spell-toggle").onclick = e => { const open = $("#spell-box").hidden; $("#spell-box").hidden = !open; e.currentTarget.setAttribute("aria-expanded", open); };
 $("#spells").innerHTML = SPELLS.map((x, i) => `<div class="spell"><h4>${x.t}</h4><p>${x.d}</p><blockquote id="spell-${i}">${esc(x.p)}</blockquote>
   <div class="row"><button type="button" class="copy" data-i="${i}">Copy prompt</button><button type="button" class="view" aria-expanded="false" aria-controls="spell-${i}">View prompt</button></div></div>`).join("");

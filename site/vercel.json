@@ -1,12 +1,38 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
-    "api/page.js": { "includeFiles": "index.html", "maxDuration": 10 },
-    "api/dashboard.js": { "maxDuration": 10 }
+    "api/page.js": {
+      "includeFiles": "index.html",
+      "maxDuration": 10
+    },
+    "api/dashboard.js": {
+      "maxDuration": 10
+    }
   },
   "routes": [
-    { "src": "/", "dest": "/api/page" },
-    { "src": "/index.html", "dest": "/api/page" },
-    { "handle": "filesystem" }
+    {
+      "src": "/(index\\.html)?",
+      "has": [
+        {
+          "type": "host",
+          "value": "hp-episode-pulse.vercel.app"
+        }
+      ],
+      "status": 308,
+      "headers": {
+        "Location": "https://wizardwatch.apify.tools/"
+      }
+    },
+    {
+      "src": "/",
+      "dest": "/api/page"
+    },
+    {
+      "src": "/index.html",
+      "dest": "/api/page"
+    },
+    {
+      "handle": "filesystem"
+    }
   ]
 }
