@@ -1,6 +1,6 @@
-# Episode Pulse
+# Wizardwatch
 
-Episode Pulse tracks how each episode of HBO's *Harry Potter and the Philosopher's Stone* series (premiere 25 December 2026) lands with the public. One orchestrator Actor on Apify collects Google search interest, posts from seven social networks, IMDb and Rotten Tomatoes ratings and reviews, and review articles from Google News. An LLM reads every post and article. The results go to a key-value store that the website in [`site/`](site/) reads.
+Wizardwatch tracks how each episode of HBO's *Harry Potter and the Philosopher's Stone* series (premiere 25 December 2026) lands with the public. One orchestrator Actor on Apify collects Google search interest, posts from seven social networks, IMDb and Rotten Tomatoes ratings and reviews, and review articles from Google News. An LLM reads every post and article. The results go to a key-value store that the website in [`site/`](site/) reads.
 
 This is an unofficial, independent data project. It is not affiliated with or endorsed by Warner Bros., HBO, J.K. Rowling or the rights holders.
 

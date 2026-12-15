@@ -2,7 +2,7 @@
     "name": "hp-episode-pulse",
     "version": "0.0.1",
     "type": "module",
-    "description": "Orchestrator Actor behind Episode Pulse: tracks how the HBO Harry Potter series lands across search, social, reviews and news",
+    "description": "Orchestrator Actor behind Wizardwatch: tracks how the HBO Harry Potter series lands across search, social, reviews and news",
     "engines": {
         "node": ">=22"
     },

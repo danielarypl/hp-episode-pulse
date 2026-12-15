@@ -1,6 +1,6 @@
 {
     "actorOutputSchemaVersion": 1,
-    "title": "Episode Pulse output",
+    "title": "Wizardwatch output",
     "properties": {
         "posts": {
             "type": "string",

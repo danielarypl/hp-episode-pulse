@@ -1795,10 +1795,18 @@ function renderCupInto(glasses, talk, cup, prefix) {
     : `<li class="empty-note" style="display:block">No character opinions counted yet.</li>`;
 }
 
+// The data marks an episode as released only at the next update, so the note goes by the clock.
+function cupWaitText() {
+  const first = Math.min(...(DATA?.episodes ?? []).map(e => Date.parse(e.airsAt || e.releaseDate + "T00:00:00Z")));
+  const text = Date.now() >= first ? "Episodes 1 and 2 are out. The first points appear with the next data update." : "Starts with episode 1 on 25 December.";
+  if ($("#cup-wait").textContent !== text) $("#cup-wait").textContent = text;
+}
+setInterval(cupWaitText, 1000); // for pages left open while the countdown ends
 function renderCup(hc, episodes = []) {
   // Before episode 1 airs, posts are about the casting, not the characters: the Cup waits.
   const started = episodes.some(e => e.released);
   $("#cup-wait").hidden = started;
+  cupWaitText();
   $(".cup-grid").hidden = !started;
   $("#cup .toggle").hidden = !started;
   if (!started) return;
@@ -2061,7 +2069,7 @@ const ACTORS = [
   {id: "lhotanova/google-news-scraper", name: "Google News", img: "https://apify-image-uploads-prod.s3.amazonaws.com/eWUEW5YpCaCBAa0Zs/TjXKcPtajZ3dvdHJi-Google_News_icon.png", c: "#3c78d8", desc: "Review articles and filming-location news"},
   {id: "apify/website-content-crawler", name: "Website Content Crawler", img: "https://apify-image-uploads-prod.s3.amazonaws.com/aYG0l9s7dbB7j3gbS/PfToENkJZxahzPDu3-CleanShot_2023-03-28_at_10.40.20_2x.png", c: "#2b8a5e", desc: "The text of each article, for its summary"},
   {id: "compass/crawler-google-places", name: "Google Maps", img: "https://apify-image-uploads-prod.s3.us-east-1.amazonaws.com/R6HCFYaZNqjQA9ZWx-actor-nwua9Gu5YrADL7ZDj-RezQPpuC3C-Google_Maps_Search.png", c: "#34a853", desc: "Ratings and reviews of the filming locations"},
-  {id: "orchestrator", name: "Episode Pulse orchestrator", ico: "⚡", c: "#8e1c1c", desc: "Runs every Actor above on a schedule and builds this page", href: "https://github.com/danielarypl/hp-episode-pulse"},
+  {id: "orchestrator", name: "Wizardwatch orchestrator", ico: "⚡", c: "#8e1c1c", desc: "Runs every Actor above on a schedule and builds this page", href: "https://github.com/danielarypl/hp-episode-pulse"},
 ];
 const usd = n => n == null ? "–" : "$" + (n < 10 ? n.toFixed(2) : n.toFixed(0));
 function renderUsage(u) {
@@ -2126,7 +2134,7 @@ function shareText() {
     const posts = d.social?.week?.posts;
     line = `Search interest in the Harry Potter series is ${ratio.toFixed(1)}× its usual level${posts ? `, and ${fmt(posts)} posts about it went up this week` : ""}.`;
   }
-  return {text: `${line} I’m following it on Episode Pulse, a live tracker built with Apify ⚡`, url: pageUrl};
+  return {text: `${line} I’m following it on Wizardwatch, a live tracker built with Apify ⚡`, url: pageUrl};
 }
 document.querySelector(".share-row").addEventListener("click", async e => {
   const b = e.target.closest("button[data-share]"); if (!b) return;
@@ -2135,7 +2143,7 @@ document.querySelector(".share-row").addEventListener("click", async e => {
   switch (b.dataset.share) {
     case "x": open(`https://x.com/intent/post?text=${q(text)}&url=${q(url)}`); break;
     case "linkedin": open(`https://www.linkedin.com/feed/?shareActive=true&text=${q(both)}`); break;
-    case "reddit": open(`https://www.reddit.com/submit?url=${q(url)}&title=${q("Episode Pulse: a live tracker of how the Harry Potter series lands")}`); break;
+    case "reddit": open(`https://www.reddit.com/submit?url=${q(url)}&title=${q("Wizardwatch: a live tracker of how the Harry Potter series lands")}`); break;
     case "facebook":
       // Facebook takes only the link; the drafted text goes to the clipboard.
       await copyText(both); toast("Post text copied. Paste it into Facebook.");

@@ -2,7 +2,7 @@
     "$schema": "https://apify.com/schemas/v1/actor.ide.json",
     "actorSpecification": 1,
     "name": "hp-episode-pulse",
-    "title": "Episode Pulse: HBO Harry Potter series tracker",
+    "title": "Wizardwatch: HBO Harry Potter series tracker",
     "description": "Orchestrator Actor that tracks how each episode of the HBO Harry Potter series lands: Google search interest, posts from seven social networks scored by an LLM, IMDb and Rotten Tomatoes ratings and reviews, and news reviews with summaries.",
     "version": "0.1",
     "buildTag": "latest",
