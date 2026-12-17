@@ -129,8 +129,6 @@ Delete the collected posts and data when the campaign ends. In this order:
 3. Delete the runs' own datasets (each run pushes its scored posts there), or let them expire with the account's data retention.
 4. Take the website down in Vercel, or point it at a final page without posts.
 
-No Actor logs in to any platform or uses account cookies: every input is a public search, hashtag, page or subreddit.
-
 ## License
 
 [MIT](LICENSE)
