@@ -154,6 +154,10 @@ describe('rising searches', async () => {
             'where is dominic mclaughlin from',
             'dominic mclaughlin where is he from',
             'arabella stanton wiki',
+            'arabella stanton wikipedia',
+            'arabella stanton wikipédia',
+            'arabella stanton âge',
+            'arabella stanton bio',
             'arabella stanton eyes',
         ])
             expect(isPersonalQuery(q), q).toBe(true);
