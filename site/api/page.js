@@ -1,5 +1,6 @@
 // Serves the page with the latest data already inside it. Visitors see numbers on the first paint even if
 // scripts load slowly, and link previews and crawlers read real figures instead of an empty shell.
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { dashboardText } = require('./_shared.js');
@@ -8,6 +9,23 @@ const { dashboardText } = require('./_shared.js');
 const TEMPLATE = [path.join(__dirname, '..', 'index.html'), path.join(process.cwd(), 'index.html')]
     .filter((f) => fs.existsSync(f))
     .map((f) => fs.readFileSync(f, 'utf8'))[0];
+
+// Content-Security-Policy: the browser runs only the scripts written in index.html, recognised by their hash,
+// so a post that slipped past the escaping could not run code. The hashes are computed here from the template,
+// so editing a script in index.html needs no change in this file. Inline event attributes (onclick=...) do not run.
+const SCRIPT_HASHES = [...TEMPLATE.matchAll(/<script>([\s\S]*?)<\/script>/g)]
+    .map((m) => `'sha256-${crypto.createHash('sha256').update(m[1], 'utf8').digest('base64')}'`);
+const CSP = [
+    "default-src 'none'",
+    `script-src ${SCRIPT_HASHES.join(' ')}`,
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    'font-src https://fonts.gstatic.com data:',
+    "img-src 'self' data: https:",
+    "connect-src 'self' https://api.apify.com https://translate.googleapis.com",
+    "base-uri 'none'",
+    "form-action 'none'",
+    "frame-ancestors 'none'",
+].join('; ');
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fmt = (n) => new Intl.NumberFormat('en', { notation: n >= 10000 ? 'compact' : 'standard', maximumFractionDigits: 1 }).format(n);
@@ -43,6 +61,11 @@ module.exports = async (req, res) => {
         }
     }
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Content-Security-Policy', CSP);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
     // The CDN serves a copy for 5 minutes and refreshes it in the background; the page polls for newer data itself.
     res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=300, stale-while-revalidate=86400');
     res.end(html);

@@ -875,7 +875,7 @@ footer { margin-top: 130px; padding: 56px 0 40px; border-top: 1px solid var(--li
 
 <dialog id="episode-dialog" aria-labelledby="ep-title">
   <div class="ep-sheet">
-    <button class="ep-close" aria-label="Close" onclick="this.closest('dialog').close()">✕</button>
+    <button class="ep-close" aria-label="Close">✕</button>
     <div id="ep-body"></div>
   </div>
 </dialog>
@@ -1574,13 +1574,13 @@ function wallCard(p, i = 0) {
   const name = p.author || PLATFORM_NAMES[p.platform];
   const initial = esc((name.replace(/^[@#]/, "")[0] || "?").toUpperCase());
   const ava = p.avatar
-    ? `<img src="${safeUrl(p.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${initial}'))">`
+    ? `<img src="${safeUrl(p.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-initial="${initial}">`
     : initial;
   const where = p.community ? `r/${esc(p.community)}` : PLATFORM_NAMES[p.platform];
   // CDN links to photos expire after some days; a broken one quietly drops out and the card stays text-only.
   const media = p.media?.image
     ? `<a class="wmedia${p.media.video ? " is-video" : ""}" href="${safeUrl(p.url)}" target="_blank" rel="noopener" aria-label="${p.media.video ? "Play" : "Open"} on ${PLATFORM_NAMES[p.platform]}">
-        <img src="${safeUrl(p.media.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.wcard').classList.remove('has-media');this.parentElement.remove()">
+        <img src="${safeUrl(p.media.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">
         ${p.media.video ? `<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>` : ""}
       </a>`
     : "";
@@ -1601,6 +1601,16 @@ function wallCard(p, i = 0) {
     <div class="meta"><span class="stats">${stats}</span>${p.sentiment != null ? `<span class="chip" style="--c:${sentColor(p.sentiment)}">${sentLabel(p.sentiment)}</span>` : ""}</div>
   </article>`;
 }
+
+// Images that fail to load (expired CDN links): an avatar becomes the author's initial, a post photo drops out.
+// One listener for the whole page instead of onerror attributes, which the Content-Security-Policy does not run.
+document.addEventListener("error", e => {
+  const img = e.target;
+  if (!(img instanceof HTMLImageElement)) return;
+  if (img.dataset.initial != null) img.replaceWith(document.createTextNode(img.dataset.initial));
+  else if (img.parentElement?.classList.contains("wmedia")) { img.closest(".wcard")?.classList.remove("has-media"); img.parentElement.remove(); }
+}, true);
+document.querySelector("#episode-dialog .ep-close").addEventListener("click", e => e.currentTarget.closest("dialog").close());
 
 // "Show in English": the original slides out and the translation slides in, without leaving the page.
 // Source of the translation, in order: the LLM's translation stored with the post; the browser's own on-device
@@ -1703,7 +1713,7 @@ function renderVoices(list) {
   $("#voices").innerHTML = v.map(p => {
     const initial = esc((p.author.replace(/^[@#]/, "")[0] || "?").toUpperCase());
     return `<a class="voice" href="${safeUrl(p.url)}" target="_blank" rel="noopener" style="--net:${PLATFORM_COLORS[p.platform]}">
-      <span class="vh"><span class="vava">${p.avatar ? `<img src="${safeUrl(p.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${initial}'))">` : initial}</span>
+      <span class="vh"><span class="vava">${p.avatar ? `<img src="${safeUrl(p.avatar)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-initial="${initial}">` : initial}</span>
         <span class="vn"><b>${esc(handle(p))}</b><span><strong class="num">${fmt(p.followers)}</strong> followers · ${PLATFORM_NAMES[p.platform]}</span></span></span>
       <p>${esc(p.textEn && p.lang !== "en" ? p.textEn : p.text)}</p>
       <span class="vf"><span>${p.likes ? "♥ " + fmt(p.likes) : ""}${p.views ? " · ▶ " + fmt(p.views) : ""}</span>${p.sentiment != null ? `<span class="chip" style="--c:${sentColor(p.sentiment)}">${sentLabel(p.sentiment)}</span>` : ""}</span></a>`;
