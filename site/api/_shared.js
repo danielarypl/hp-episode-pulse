@@ -1,5 +1,5 @@
 // Shared by the two functions below: one cached copy of the page data per warm instance.
-const SOURCE = 'https://api.apify.com/v2/key-value-stores/7eBIpeLW9oIPgVEoF/records/dashboard';
+const SOURCE = 'https://api.apify.com/v2/key-value-stores/7eBIpeLW9oIPgVEoF/records/dashboard?signature=BjLUFlYzrgLcxrtyq3uf';
 
 let cache = { at: 0, text: null };
 

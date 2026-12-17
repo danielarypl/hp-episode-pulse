@@ -93,7 +93,7 @@ Set **Max total charge (USD)** on each schedule. A daily run splits it evenly ac
 
 ## The website
 
-[`site/index.html`](site/index.html) is a single static page with no build step. It reads the page data from the URL in its `data-url` meta tag, or from `?data=<url>` when it runs on localhost. The live page reads the `dashboard` record of the production store, which is set to "anyone with the link can read". For local test data, open it with `?data=data/dashboard.json`. Point it at the `dashboard` record of the key-value store, for example `https://api.apify.com/v2/key-value-stores/<store-id>/records/dashboard`.
+[`site/index.html`](site/index.html) is a single static page with no build step. It reads the page data from the URL in its `data-url` meta tag, or from `?data=<url>` when it runs on localhost. The production store is private. The live page reads its `dashboard` record through a signed link, which opens that one record and nothing else in the store (in Apify Console: the link icon next to the record). For local test data, open it with `?data=data/dashboard.json`. Point it at the `dashboard` record of the key-value store, for example `https://api.apify.com/v2/key-value-stores/<store-id>/records/dashboard`.
 
 The map of Britain uses Natural Earth outlines from [world-atlas](https://github.com/topojson/world-atlas), prepared once with [`tools/build_map.py`](tools/build_map.py).
 
