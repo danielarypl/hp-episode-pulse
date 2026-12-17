@@ -166,3 +166,14 @@ describe('rising searches', async () => {
             expect(isPersonalQuery(q), q).toBe(false);
     });
 });
+
+describe('episode times', async () => {
+    const { releasedEpisodes } = await import('../src/config.js');
+    const out = (t: string) => releasedEpisodes(new Date(t)).map((e) => e.number);
+    it('counts an episode as out from the hour it airs', () => {
+        expect(out('2026-12-25T07:59:00Z')).toEqual([]);
+        expect(out('2026-12-25T08:00:00Z')).toEqual([1, 2]);
+        expect(out('2027-01-04T00:30:00Z')).toEqual([1, 2]);
+        expect(out('2027-01-04T01:00:00Z')).toEqual([1, 2, 3]);
+    });
+});

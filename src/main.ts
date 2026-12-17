@@ -121,7 +121,7 @@ for (let waited = 0; ; waited += 30) {
 await store.write('lock', { runId, at: now.toISOString() });
 const releaseLock = async () => store.write('lock', null);
 
-const released = releasedEpisodes(today);
+const released = releasedEpisodes(now);
 const history = await store.history();
 // Posts stored before the keyword check existed (or before it was tightened) are dropped here too, and so are
 // Reddit posts without a subreddit: they come from an earlier source that searched all of Reddit.
@@ -336,7 +336,7 @@ const previous = await store.read<{ episodes?: { number: number; social?: Episod
 
 const episodes = [];
 for (const e of CONFIG.episodes) {
-    const isOut = e.releaseDate <= today;
+    const isOut = released.includes(e);
     const opens = addDays(e.releaseDate, 1);
     const rec = isOut ? await store.episode(e.number) : null;
     const win = episodeWindow(e.number);

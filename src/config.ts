@@ -8,9 +8,9 @@ const path = fileURLToPath(new URL('../config/series.json', import.meta.url));
 
 export const CONFIG: SeriesConfig = JSON.parse(readFileSync(path, 'utf8'));
 
-/** Episodes whose release date is on or before `day` (YYYY-MM-DD). */
-export function releasedEpisodes(day: string) {
-    return CONFIG.episodes.filter((e) => e.releaseDate <= day);
+/** Episodes already on air at `at`. Goes by the hour, not the date: the premiere airs at 08:00 UTC. */
+export function releasedEpisodes(at: Date) {
+    return CONFIG.episodes.filter((e) => Date.parse(e.airsAt) <= at.getTime());
 }
 
 export const isoDay = (d: Date) => d.toISOString().slice(0, 10);

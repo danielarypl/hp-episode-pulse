@@ -71,7 +71,7 @@ Storylines cost an LLM call each, so they refresh in the daily run and every six
 
 ## Episode schedule
 
-Episodes 1 and 2 air on 25 December 2026. Episodes 3 to 8 follow weekly on Sundays at 8pm ET (Mondays 01:00 GMT), from 3 January to 7 February 2027. Episode letters on the page open the day after release. The daily run keeps collecting an episode's ratings, reviews and articles for four weeks after it airs.
+Episodes 1 and 2 air on 25 December 2026 at 8am GMT / 3am ET ([HBO Max](https://help.hbomax.com/cw/Answer/Detail/000002823)). Episodes 3 to 8 follow weekly on Sundays at 8pm ET (Mondays 01:00 GMT), from 3 January to 7 February 2027. Episode letters on the page open the day after release. The daily run keeps collecting an episode's ratings, reviews and articles for four weeks after it airs.
 
 ## Output
 
