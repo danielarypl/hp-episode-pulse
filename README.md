@@ -91,11 +91,9 @@ Every scored post also goes to the named dataset `hp-episode-pulse-posts` and to
 
 Set **Max total charge (USD)** on each schedule. A daily run splits it evenly across six steps (trends, social, episodes, news, places, LLM); a social update splits it across two (social, LLM). Each child run gets its share as `maxTotalChargeUsd`, server Actor requests are counted at their list price, and the LLM step stops once its estimated spend reaches its share.
 
-Rough costs: a daily run is $1 to $2 (cap $4). An hourly social update is about $0.10 (cap $1), so about $3 a day. An episode day at 15-minute updates is about $10. Over the season (December to mid-February) that comes to roughly $350, including the LLM.
-
 ## The website
 
-[`site/index.html`](site/index.html) is a single static page with no build step. It reads the page data from the URL in its `data-url` meta tag, or from `?data=<url>`. The live page reads the `dashboard` record of the production store, which is set to "anyone with the link can read". For local test data, open it with `?data=data/dashboard.json`. Point it at the `dashboard` record of the key-value store, for example `https://api.apify.com/v2/key-value-stores/<store-id>/records/dashboard`.
+[`site/index.html`](site/index.html) is a single static page with no build step. It reads the page data from the URL in its `data-url` meta tag, or from `?data=<url>` when it runs on localhost. The live page reads the `dashboard` record of the production store, which is set to "anyone with the link can read". For local test data, open it with `?data=data/dashboard.json`. Point it at the `dashboard` record of the key-value store, for example `https://api.apify.com/v2/key-value-stores/<store-id>/records/dashboard`.
 
 The map of Britain uses Natural Earth outlines from [world-atlas](https://github.com/topojson/world-atlas), prepared once with [`tools/build_map.py`](tools/build_map.py).
 
@@ -124,7 +122,7 @@ To run it locally the way Vercel does, serve `site/` and send `/` and `/api/dash
 
 ## After the campaign
 
-Legal asked for the collected posts and data to be deleted when the campaign ends. In this order:
+Delete the collected posts and data when the campaign ends. In this order:
 
 1. Disable the schedules of the orchestrator Actor in Apify Console.
 2. Delete the named key-value store `hp-episode-pulse` (posts, history, dashboard, summary) and the named dataset `hp-episode-pulse-posts`.

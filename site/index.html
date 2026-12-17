@@ -1317,7 +1317,8 @@ function hourglass(house, points, max, prefix = "main") {
 
 /* ---------- render ---------- */
 // Where the page data lives: ?data=<url>, else the <meta name="data-url">, else the local file.
-const DATA_PARAM = new URLSearchParams(location.search).get("data");
+// ?data= works on a local machine only: on the live site a crafted link could show anyone's text under this address.
+const DATA_PARAM = ["localhost", "127.0.0.1"].includes(location.hostname) ? new URLSearchParams(location.search).get("data") : null;
 const DATA_URL = DATA_PARAM || document.querySelector('meta[name="data-url"]')?.content || "data/dashboard.json";
 const DATA_FALLBACK = DATA_PARAM ? null : document.querySelector('meta[name="data-fallback"]')?.content;
 async function fetchData() {
