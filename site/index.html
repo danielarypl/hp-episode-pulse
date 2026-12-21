@@ -25,7 +25,7 @@
 <link rel="icon" href="https://apify.com/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
   color-scheme: dark;
@@ -62,9 +62,9 @@ nav img { height: 26px; display: block; }
 .hero-copy { position: relative; padding-top: clamp(88px, 13vh, 130px); padding-bottom: 30vh; max-width: 760px; }
 .hero-copy::before { content: ""; position: absolute; left: -12%; right: -18%; top: 40%; bottom: 22%; z-index: -1; background: radial-gradient(closest-side, rgba(6,9,23,.55), transparent); filter: blur(10px); }
 .eyebrow { font: 600 13.5px/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; color: var(--gold); opacity: .9; }
-/* Cinzel Decorative draws a lowercase h whose crossbar runs into the next letter, so "the" reads as "THE" smudged together.
-   Words with a lowercase h (and "tools", whose double o it also joins) use plain Cinzel, which has the same capitals-only look. */
-.plain-h { font-family: "Cinzel", Georgia, serif; }
+/* Cinzel Decorative draws a lowercase h whose crossbar runs into the next letter, and joins a double o.
+   A little extra space after those letters keeps "the", "with" and "tools" readable in the same font. */
+.kern { letter-spacing: .09em; }
 h1 { font-family: var(--display); font-weight: 900; font-size: clamp(36px, 5.6vw, 74px); line-height: 1.04; margin: 14px 0 18px; max-width: 17ch; letter-spacing: .01em;
   background: linear-gradient(180deg, #fff6d8 0%, #f2d28a 38%, #c99437 70%, #f5dc9d 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 0 18px rgba(232,195,114,.45)) drop-shadow(0 2px 0 rgba(60,35,5,.6)); }
@@ -704,7 +704,7 @@ footer { margin-top: 130px; padding: 56px 0 40px; border-top: 1px solid var(--li
   <div class="wrap">
     <div class="hero-copy">
       <div class="eyebrow">An unofficial data tracker</div>
-      <h1>How is <span class="plain-h">the</span> new Harry Potter series landing?</h1>
+      <h1>How is t<span class="kern">h</span>e new Harry Potter series landing?</h1>
       <p class="question">What the world searches, posts and rates after every episode.</p>
       <div class="clock" id="clock" data-target="2026-12-25T08:00:00Z" data-label="until the premiere · <b>25 Dec</b>" role="timer" aria-live="off">
         <div class="clock-units"><div><b id="cd-d">–</b><small>days</small></div><div><b id="cd-h">–</b><small>hours</small></div><div><b id="cd-m">–</b><small>min</small></div><div><b id="cd-s">–</b><small>sec</small></div></div>
@@ -918,7 +918,7 @@ footer { margin-top: 130px; padding: 56px 0 40px; border-top: 1px solid var(--li
 
 <section class="spellbook" id="share">
   <div class="wrap">
-    <h2 class="spell-title">Equip your AI agent <span class="plain-h">with</span> magical <span class="plain-h">tools</span> from Apify</h2>
+    <h2 class="spell-title">Equip your AI agent wit<span class="kern">h</span> magical t<span class="kern">o</span>ols from Apify</h2>
     <p class="spell-lede">Every wizard needs a wand. Apify MCP gives your AI 100K+ tools.</p>
     <div class="spell-ctas">
       <a class="btn-magic" href="https://console.apify.com/sign-up?utm_source=wizardwatch&utm_medium=microsite&utm_campaign=gtm-cam-264&utm_content=final-cta" target="_blank" rel="noopener">Build your own live tracker</a>
