@@ -1520,7 +1520,7 @@ function openEpisode(n) {
     <p class="sub">Aired ${dfmt(e.releaseDate)} · read on ${dfmt(new Date().toISOString().slice(0, 10))}${e.collectedUntil ? (Date.parse(e.collectedUntil) <= Date.now()
       ? ` · posts sealed on ${dfmt(e.collectedUntil.slice(0, 10))}, when the next episode aired`
       : ` · posts still coming in until ${dfmt(e.collectedUntil.slice(0, 10))}`) : ""}</p>
-    ${e.freshUntil && Date.now() < Date.parse(e.freshUntil) ? `<p class="fresh-note">Still filling in: IMDb and Rotten Tomatoes refresh every ${e.ratingsEveryHours ?? 3} hours for the first two days${e.news.count ? "" : ", and press reviews arrive with the morning update"}.</p>` : ""}
+    ${e.freshUntil && Date.now() < Date.parse(e.freshUntil) ? `<p class="fresh-note">Still filling in · updates every ${e.ratingsEveryHours ?? 3} hours</p>` : ""}
     <div class="ep-stats">
       <div><b class="num">${last.imdbRating?.toFixed(1) ?? "–"}</b><span>IMDb rating · ${fmt(last.imdbVotes ?? 0)} votes</span></div>
       <div><b class="num">${last.tomatometer != null ? last.tomatometer + "%" : "–"}</b><span>Rotten Tomatoes critics · ${fmt(last.criticReviews ?? 0)} reviews</span></div>
