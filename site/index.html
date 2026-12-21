@@ -25,7 +25,7 @@
 <link rel="icon" href="https://apify.com/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
   color-scheme: dark;
@@ -62,6 +62,9 @@ nav img { height: 26px; display: block; }
 .hero-copy { position: relative; padding-top: clamp(88px, 13vh, 130px); padding-bottom: 30vh; max-width: 760px; }
 .hero-copy::before { content: ""; position: absolute; left: -12%; right: -18%; top: 40%; bottom: 22%; z-index: -1; background: radial-gradient(closest-side, rgba(6,9,23,.55), transparent); filter: blur(10px); }
 .eyebrow { font: 600 13.5px/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; color: var(--gold); opacity: .9; }
+/* Cinzel Decorative draws a lowercase h whose crossbar runs into the next letter, so "the" reads as "THE" smudged together.
+   Words with a lowercase h (and "tools", whose double o it also joins) use plain Cinzel, which has the same capitals-only look. */
+.plain-h { font-family: "Cinzel", Georgia, serif; }
 h1 { font-family: var(--display); font-weight: 900; font-size: clamp(36px, 5.6vw, 74px); line-height: 1.04; margin: 14px 0 18px; max-width: 17ch; letter-spacing: .01em;
   background: linear-gradient(180deg, #fff6d8 0%, #f2d28a 38%, #c99437 70%, #f5dc9d 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 0 18px rgba(232,195,114,.45)) drop-shadow(0 2px 0 rgba(60,35,5,.6)); }
@@ -286,6 +289,7 @@ dialog#episode-dialog::backdrop { background: rgba(3,4,15,.78); backdrop-filter:
 .ep-sheet h2 { color: var(--parchment-ink); margin-bottom: 2px; }
 .ep-sheet .sub { font: italic 500 18px var(--serif); color: var(--parchment-ink-2); margin: 0 0 22px; }
 .ep-sheet h3 { font: 700 20px/1.2 var(--caps); margin: 28px 0 10px; border-bottom: 1px dashed rgba(90,60,20,.4); padding-bottom: 6px; }
+.fresh-note { margin: -10px 0 20px; padding: 8px 12px; border-left: 3px solid var(--wax); background: rgba(120,80,30,.08); font: 500 15px/1.45 var(--sans); color: var(--parchment-ink-2); }
 .ep-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .ep-stats div { border-top: 2px solid rgba(90,60,20,.4); padding-top: 8px; }
 .ep-stats b { display: block; font: 700 28px/1.1 var(--caps); color: var(--wax); }
@@ -700,7 +704,7 @@ footer { margin-top: 130px; padding: 56px 0 40px; border-top: 1px solid var(--li
   <div class="wrap">
     <div class="hero-copy">
       <div class="eyebrow">An unofficial data tracker</div>
-      <h1>How is the new Harry Potter series landing?</h1>
+      <h1>How is <span class="plain-h">the</span> new Harry Potter series landing?</h1>
       <p class="question">What the world searches, posts and rates after every episode.</p>
       <div class="clock" id="clock" data-target="2026-12-25T08:00:00Z" data-label="until the premiere · <b>25 Dec</b>" role="timer" aria-live="off">
         <div class="clock-units"><div><b id="cd-d">–</b><small>days</small></div><div><b id="cd-h">–</b><small>hours</small></div><div><b id="cd-m">–</b><small>min</small></div><div><b id="cd-s">–</b><small>sec</small></div></div>
@@ -818,7 +822,7 @@ footer { margin-top: 130px; padding: 56px 0 40px; border-top: 1px solid var(--li
     <div class="wrap">
       <div class="head-row"><div>
         <h2>Eight sealed letters</h2>
-        <p class="lede">One per episode. Each breaks its seal the day after it airs.</p>
+        <p class="lede">One per episode. Each breaks its seal two hours after the episode airs.</p>
         <details class="source"><summary>How we measure this</summary><p>Ratings, reviews, press and posts · <a href="https://apify.com/logiover/imdb-scraper?utm_source=wizardwatch&utm_medium=microsite&utm_campaign=gtm-cam-264&utm_content=actor-link">IMDb Scraper</a>, <a href="https://apify.com/omkar-cloud/rotten-tomatoes-movie-scraper?utm_source=wizardwatch&utm_medium=microsite&utm_campaign=gtm-cam-264&utm_content=actor-link">Rotten Tomatoes Scraper</a>, <a href="https://apify.com/lhotanova/google-news-scraper?utm_source=wizardwatch&utm_medium=microsite&utm_campaign=gtm-cam-264&utm_content=actor-link">Google News Scraper</a></p></details>
       </div></div>
       <div class="letters" id="letters"></div>
@@ -829,7 +833,7 @@ footer { margin-top: 130px; padding: 56px 0 40px; border-top: 1px solid var(--li
       <div class="head-row"><div>
         <h2>Whispers in the search bar</h2>
         <p class="lede">The searches rising fastest next to the series, and by how much.</p>
-        <details class="source"><summary>How we measure this</summary><p>Google Trends, last 3 months · no searches about the actors’ private lives</p></details>
+        <details class="source"><summary>How we measure this</summary><p>Google Trends, last 3 months</p></details>
       </div></div>
       <a class="oracle" id="oracle" href="#" target="_blank" rel="noopener" aria-label="Rising searches, shown one by one">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -887,7 +891,7 @@ footer { margin-top: 130px; padding: 56px 0 40px; border-top: 1px solid var(--li
       <div>
         <details><summary>What is this?</summary><p>A live tracker of how HBO’s <em>Harry Potter and the Philosopher’s Stone</em> lands with the public, episode by episode: what people search for, what they post, how critics and viewers rate each episode, and whether fans travel to the places it was filmed.</p></details>
         <details><summary>Where does the data come from?</summary><p>Public sources only: Google Trends, seven social networks, IMDb, Rotten Tomatoes, Google News and Google Maps. Each is collected by an Apify Actor from the list below, and one orchestrator Actor runs them all and builds this page.</p></details>
-        <details><summary>How often does it update?</summary><p>Social posts every hour. For 12 hours after each episode airs, every 15 minutes, with X and Threads read through Apify server Actors that answer in seconds. Search interest, ratings, reviews and news update every morning, and Google Maps places weekly on Mondays and two days after each episode, when new filming locations are looked up in the press. The page checks for new data by itself, so there is no need to reload. An episode’s letter opens the day after it airs. It collects posts until the next episode airs and is then sealed; its ratings, reviews and articles keep updating for four weeks.</p></details>
+        <details><summary>How often does it update?</summary><p>Social posts every hour. For 12 hours after each episode airs, every 15 minutes, with X and Threads read through Apify server Actors that answer in seconds. Search interest, ratings, reviews and news update every morning; for the first two days after an episode, its IMDb and Rotten Tomatoes ratings update every 3 hours. Google Maps places update weekly on Mondays and two days after each episode, when new filming locations are looked up in the press. The page checks for new data by itself, so there is no need to reload. An episode’s letter opens two hours after it airs. It collects posts until the next episode airs and is then sealed; its ratings, reviews and articles keep updating for four weeks.</p></details>
       </div>
       <div>
 <details><summary>How do you know how people feel?</summary><p>An LLM (Claude Haiku 5.5 through OpenRouter on Apify) reads up to 150 posts per network a day. For each it decides whether the post is about the series, how the writer feels (from −1 to +1), the main topic, and which characters the writer likes or dislikes. Posts that are only about the films, books or theme parks are left out.</p></details>
@@ -914,7 +918,7 @@ footer { margin-top: 130px; padding: 56px 0 40px; border-top: 1px solid var(--li
 
 <section class="spellbook" id="share">
   <div class="wrap">
-    <h2 class="spell-title">Equip your AI agent with magical tools from Apify</h2>
+    <h2 class="spell-title">Equip your AI agent <span class="plain-h">with</span> magical <span class="plain-h">tools</span> from Apify</h2>
     <p class="spell-lede">Every wizard needs a wand. Apify MCP gives your AI 100K+ tools.</p>
     <div class="spell-ctas">
       <a class="btn-magic" href="https://console.apify.com/sign-up?utm_source=wizardwatch&utm_medium=microsite&utm_campaign=gtm-cam-264&utm_content=final-cta" target="_blank" rel="noopener">Build your own live tracker</a>
@@ -1489,7 +1493,10 @@ function booksCurve(d) {
 function renderLetters(episodes) {
   $("#letters").innerHTML = episodes.map((e, i) => {
     const r = ((i * 37) % 7 - 3) * .6;
-    const when = e.released ? `opens ${dfmt(e.opensOn)}` : `airs ${dfmt(e.releaseDate)}`;
+    // A letter opens a couple of hours after its episode airs; until then the card says when, in the visitor's own time.
+    const when = e.released
+      ? (e.opensAt ? `opens at ${new Date(e.opensAt).toLocaleTimeString([], {hour: "numeric", minute: "2-digit"})}` : `opens ${dfmt(e.opensOn)}`)
+      : `airs ${dfmt(e.releaseDate)}`;
     const imdb = e.ratings.at?.(-1)?.imdbRating, rt = e.ratings.at?.(-1)?.tomatometer;
     return `<article class="letter${e.open ? " open" : ""}" style="--r:${r}deg" aria-label="Episode ${e.number}" ${e.open ? `tabindex="0" role="button" data-ep="${e.number}"` : ""}>
       <div class="seal">${ROMAN[e.number - 1]}</div><div class="meta"><b>Episode ${ROMAN[e.number - 1]}</b><span>${when}</span></div>
@@ -1513,6 +1520,7 @@ function openEpisode(n) {
     <p class="sub">Aired ${dfmt(e.releaseDate)} · read on ${dfmt(new Date().toISOString().slice(0, 10))}${e.collectedUntil ? (Date.parse(e.collectedUntil) <= Date.now()
       ? ` · posts sealed on ${dfmt(e.collectedUntil.slice(0, 10))}, when the next episode aired`
       : ` · posts still coming in until ${dfmt(e.collectedUntil.slice(0, 10))}`) : ""}</p>
+    ${e.freshUntil && Date.now() < Date.parse(e.freshUntil) ? `<p class="fresh-note">Still filling in: IMDb and Rotten Tomatoes refresh every ${e.ratingsEveryHours ?? 3} hours for the first two days${e.news.count ? "" : ", and press reviews arrive with the morning update"}.</p>` : ""}
     <div class="ep-stats">
       <div><b class="num">${last.imdbRating?.toFixed(1) ?? "–"}</b><span>IMDb rating · ${fmt(last.imdbVotes ?? 0)} votes</span></div>
       <div><b class="num">${last.tomatometer != null ? last.tomatometer + "%" : "–"}</b><span>Rotten Tomatoes critics · ${fmt(last.criticReviews ?? 0)} reviews</span></div>

@@ -13,6 +13,22 @@ export function releasedEpisodes(at: Date) {
     return CONFIG.episodes.filter((e) => Date.parse(e.airsAt) <= at.getTime());
 }
 
+/** When an episode's letter opens: a couple of hours after it airs, when the first viewers have finished it. */
+export function letterOpensAt(e: { airsAt: string }) {
+    return Date.parse(e.airsAt) + CONFIG.letters.opensAfterHours * 3600_000;
+}
+
+/** Until when an episode's ratings refresh every few hours instead of once a day. */
+export function freshUntil(e: { airsAt: string }) {
+    return Date.parse(e.airsAt) + CONFIG.letters.freshHours * 3600_000;
+}
+
+/** Episodes whose letter is open and whose ratings still refresh every few hours at `at`. */
+export function freshEpisodes(at: Date) {
+    const t = at.getTime();
+    return CONFIG.episodes.filter((e) => letterOpensAt(e) <= t && t < freshUntil(e));
+}
+
 export const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
 /**

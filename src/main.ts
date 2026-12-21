@@ -2,6 +2,7 @@ import { Actor, log } from 'apify';
 import { Orchestrator } from 'apify-orchestrator';
 
 import { foldPosts, houseCup, mergeTallies, sentimentSeries, topicDetails, voices, walls } from './aggregate.js';
+import type { Step } from './budget.js';
 import { Budget, STEPS } from './budget.js';
 import { discoverLocations } from './collectors/discover.js';
 import { collectEpisodes, collectNews, readArticles } from './collectors/episodes.js';
@@ -10,12 +11,23 @@ import { collectPlaces, HP_REVIEW } from './collectors/places.js';
 import type { OfficialPost, SocialWindow } from './collectors/social.js';
 import { collectOfficialPosts, collectSocial, mentionsSeries } from './collectors/social.js';
 import { collectTrends, isPersonalQuery } from './collectors/trends.js';
-import { addDays, CONFIG, episodeFor, episodeWindow, isoDay, releasedEpisodes } from './config.js';
+import {
+    addDays,
+    CONFIG,
+    episodeFor,
+    episodeWindow,
+    freshEpisodes,
+    freshUntil,
+    isoDay,
+    letterOpensAt,
+    releasedEpisodes,
+} from './config.js';
 import type { FanState } from './fan.js';
 import { countYoutube, emptyFan, fanView, HASHTAG_VIEWS, recordHashtags } from './fan.js';
 import { SUB_RUNS } from './run.js';
 import { scorePosts, storylines, summarizeNews, summarizePlaces } from './score.js';
 import { ratingPoint, Store } from './store.js';
+import type { EpisodeSnapshot } from './collectors/episodes.js';
 import type { Location, Platform, Post, Review } from './types.js';
 import { PLATFORMS } from './types.js';
 import type { UsageRecord } from './usage.js';
@@ -57,11 +69,6 @@ const orchestrator = new Orchestrator({
     abortAllRunsOnGracefulAbort: true,
 });
 const client = await orchestrator.apifyClient({ name: 'MAIN' });
-const budget = await Budget.create(
-    client,
-    Actor.getEnv().actorRunId ?? undefined,
-    mode === 'social' ? ['social', 'llm'] : STEPS,
-);
 const store = await Store.open(input.storeName ?? 'hp-episode-pulse');
 log.info(`Mode ${mode}, day ${day}, platforms ${platforms.join(', ')}, store "${store.name}"`);
 
@@ -75,6 +82,8 @@ interface SocialState {
     storylinesAt: string | null;
     /** Last update per slow feed (youtube, instagram, tiktok, facebookComments). */
     feedAt?: Record<string, string>;
+    /** Last IMDb and Rotten Tomatoes refresh by a social update (fresh episodes only). */
+    ratingsAt?: string | null;
 }
 const now = new Date();
 const { live } = CONFIG.social;
@@ -102,6 +111,18 @@ if (mode === 'social' && !input.force) {
         await Actor.exit();
     }
 }
+
+// Fresh episodes (letter open, first two days): a social update also refreshes IMDb and Rotten Tomatoes every few hours.
+const freshNow = freshEpisodes(now);
+const ratingsDue =
+    mode === 'social' &&
+    freshNow.length > 0 &&
+    minutesSince(social.ratingsAt ?? null) >= CONFIG.letters.ratingsEveryHours * 60 - 5;
+function budgetSteps(): readonly Step[] {
+    if (mode !== 'social') return STEPS;
+    return ratingsDue ? ['social', 'llm', 'episodes'] : ['social', 'llm'];
+}
+const budget = await Budget.create(client, Actor.getEnv().actorRunId ?? undefined, budgetSteps());
 
 // Runs share one store; a lock keeps an hourly update from writing over the daily run, and the other way round.
 const runId = Actor.getEnv().actorRunId ?? `local-${now.getTime()}`;
@@ -134,6 +155,16 @@ let fan = await store.read<FanState>('fan', emptyFan());
 if (!fan.youtube.since) {
     const counted = countYoutube(fan, recent);
     fan = { ...counted, youtube: { ...counted.youtube, since: today } };
+}
+
+/** Today's rating point and any new reviews, merged into an episode's stored record. */
+async function saveRatings(snap: EpisodeSnapshot) {
+    const rec = await store.episode(snap.number);
+    rec.ratings = [...rec.ratings.filter((r) => r.date !== today), ratingPoint(today, snap)];
+    const byKey = new Map<string, Review>(rec.reviews.map((r) => [r.url ?? r.text, r]));
+    for (const r of snap.reviews) byKey.set(r.url ?? r.text, r);
+    rec.reviews = [...byKey.values()];
+    await store.write(`episode-${snap.number}`, rec);
 }
 
 /** Drop posts seen before, score the new ones, fold them into the daily history and the rolling week. */
@@ -191,16 +222,20 @@ if (mode === 'social') {
     const commentsNow = platforms.includes('facebook') && due('facebookComments');
     for (const f of [...runNow, ...(commentsNow ? ['facebookComments'] : [])]) feedAt[f] = now.toISOString();
     log.info(`Feeds this update: ${runNow.join(', ')}${commentsNow ? ', facebook comments' : ''}`);
-    const posts = await collectSocial(
-        client,
-        budget,
-        { ...w, monitor: true },
-        runNow,
-        commentsNow ? await officialPosts() : [],
-    );
+    if (ratingsDue) log.info(`Ratings refresh for episode ${freshNow.map((e) => e.number).join(', ')}`);
+    const [posts, ratings] = await Promise.all([
+        collectSocial(client, budget, { ...w, monitor: true }, runNow, commentsNow ? await officialPosts() : []),
+        ratingsDue ? collectEpisodes(client, budget, freshNow) : Promise.resolve(null),
+    ]);
     social = { ...social, feedAt };
     if (aborting) process.exit(0);
     await takePosts(posts);
+    if (ratings) {
+        for (const snap of ratings.episodes) await saveRatings(snap);
+        if (ratings.seasonAudience.length)
+            await store.write('season-audience-reviews', ratings.seasonAudience.slice(0, 50));
+        social = { ...social, ratingsAt: now.toISOString() };
+    }
     social = { ...social, lastRun: now.toISOString(), cursor: w.until };
 }
 
@@ -280,14 +315,9 @@ if (mode === 'daily') {
 
     // Episodes: one rating point per day, merged reviews and articles, a fresh press digest.
     for (const [idx, e] of watchEpisodes.entries()) {
-        const rec = await store.episode(e.number);
         const snap = epRes.episodes.find((s) => s.number === e.number);
-        if (snap) {
-            rec.ratings = [...rec.ratings.filter((r) => r.date !== today), ratingPoint(today, snap)];
-            const byKey = new Map<string, Review>(rec.reviews.map((r) => [r.url ?? r.text, r]));
-            for (const r of snap.reviews) byKey.set(r.url ?? r.text, r);
-            rec.reviews = [...byKey.values()];
-        }
+        if (snap) await saveRatings(snap);
+        const rec = await store.episode(e.number);
         const urls = new Map(rec.news.map((a) => [a.url, a]));
         for (const a of episodeNews[idx] ?? []) if (!urls.has(a.url)) urls.set(a.url, a);
         rec.news = [...urls.values()].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
@@ -337,7 +367,7 @@ const previous = await store.read<{ episodes?: { number: number; social?: Episod
 const episodes = [];
 for (const e of CONFIG.episodes) {
     const isOut = released.includes(e);
-    const opens = addDays(e.releaseDate, 1);
+    const opens = letterOpensAt(e);
     const rec = isOut ? await store.episode(e.number) : null;
     const win = episodeWindow(e.number);
     // Once the next episode airs, this letter's social side is final: keep what it showed at that moment.
@@ -366,8 +396,11 @@ for (const e of CONFIG.episodes) {
         releaseDate: e.releaseDate,
         airsAt: e.airsAt,
         released: isOut,
-        open: today >= opens,
-        opensOn: opens,
+        open: now.getTime() >= opens,
+        opensAt: new Date(opens).toISOString(),
+        // Until then IMDb and Rotten Tomatoes refresh every few hours; the letter says so.
+        freshUntil: new Date(freshUntil(e)).toISOString(),
+        ratingsEveryHours: CONFIG.letters.ratingsEveryHours,
         // Posts, storylines and the House Cup stop here; ratings, reviews and news keep updating for four weeks.
         collectedUntil: new Date(win.end).toISOString(),
         ratings: rec?.ratings ?? [],

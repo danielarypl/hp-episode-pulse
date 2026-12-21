@@ -67,6 +67,12 @@ export interface Episode {
 export interface SeriesConfig {
     series: { name: string; imdbId: string; rottenTomatoesUrl: string; premiere: string };
     episodes: Episode[];
+    /**
+     * Episode letters: a letter opens `opensAfterHours` after its episode airs. From then on, for `freshHours`
+     * after the episode aired, social updates also refresh IMDb and Rotten Tomatoes every `ratingsEveryHours`;
+     * after that the daily run keeps them current.
+     */
+    letters: { opensAfterHours: number; ratingsEveryHours: number; freshHours: number };
     trends: { pulseTerm: string; terms: string[]; shopping: { label: string; gprop: string }[] };
     social: {
         queries: string[];

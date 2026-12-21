@@ -57,6 +57,7 @@
       "airsAt": "2027-02-08T01:00:00Z"
     }
   ],
+  "letters": { "opensAfterHours": 2, "ratingsEveryHours": 3, "freshHours": 48 },
   "scheduleNote": "Episodes 1-2 on 25 Dec 2026 08:00 GMT; then Sundays 8pm ET (Mondays 01:00 GMT) 3 Jan - 7 Feb 2027 (Collider, 1 Dec 2026).",
   "trends": {
     "pulseTerm": "harry potter hbo",

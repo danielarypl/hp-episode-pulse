@@ -180,4 +180,17 @@ describe('episode times', async () => {
         expect(out('2027-01-04T00:30:00Z')).toEqual([1, 2]);
         expect(out('2027-01-04T01:00:00Z')).toEqual([1, 2, 3]);
     });
+
+    it('opens a letter two hours after its episode airs and refreshes ratings for two days', async () => {
+        const { freshEpisodes, letterOpensAt } = await import('../src/config.js');
+        const fresh = (t: string) => freshEpisodes(new Date(t)).map((e) => e.number);
+        expect(new Date(letterOpensAt({ airsAt: '2026-12-25T08:00:00Z' })).toISOString()).toBe(
+            '2026-12-25T10:00:00.000Z',
+        );
+        expect(fresh('2026-12-25T09:59:00Z')).toEqual([]);
+        expect(fresh('2026-12-25T10:00:00Z')).toEqual([1, 2]);
+        expect(fresh('2026-12-27T07:59:00Z')).toEqual([1, 2]);
+        expect(fresh('2026-12-27T08:00:00Z')).toEqual([]);
+        expect(fresh('2027-01-04T03:00:00Z')).toEqual([3]);
+    });
 });
