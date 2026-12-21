@@ -62,14 +62,14 @@ nav img { height: 26px; display: block; }
 .hero-copy { position: relative; padding-top: clamp(88px, 13vh, 130px); padding-bottom: 30vh; max-width: 760px; }
 .hero-copy::before { content: ""; position: absolute; left: -12%; right: -18%; top: 40%; bottom: 22%; z-index: -1; background: radial-gradient(closest-side, rgba(6,9,23,.55), transparent); filter: blur(10px); }
 .eyebrow { font: 600 13.5px/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; color: var(--gold); opacity: .9; }
-/* Cinzel Decorative draws a lowercase h whose crossbar runs into the next letter, and joins a double o.
-   A little extra space after those letters keeps "the", "with" and "tools" readable in the same font. */
-.kern { letter-spacing: .09em; }
+/* Cinzel Decorative's kerning pulls "he" and "oo" into each other (THE, TOOLS); the headings look right without it. */
+h1, .spell-title { font-kerning: none; }
 h1 { font-family: var(--display); font-weight: 900; font-size: clamp(36px, 5.6vw, 74px); line-height: 1.04; margin: 14px 0 18px; max-width: 17ch; letter-spacing: .01em;
   background: linear-gradient(180deg, #fff6d8 0%, #f2d28a 38%, #c99437 70%, #f5dc9d 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 0 18px rgba(232,195,114,.45)) drop-shadow(0 2px 0 rgba(60,35,5,.6)); }
 .question { font: 500 clamp(22px, 3.2vw, 34px)/1.2 var(--serif); color: var(--ink); margin: 0; }
-.verdict { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin: 18px 0 10px; }
+/* The search sparkline sits under the verdict, not beside it: beside it, it runs into the castle's towers. */
+.verdict { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin: 18px 0 10px; }
 .verdict strong { font: 700 clamp(30px, 5vw, 54px)/1.05 var(--caps); color: var(--gold); text-shadow: 0 0 24px var(--gold-glow); }
 .verdict svg { width: 150px; height: 34px; background: rgba(11,16,48,.55); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
 .verdict-sub { font: 500 clamp(17px, 2.1vw, 21px)/1.45 var(--serif); color: var(--ink-2); max-width: 620px; margin: 0; }
@@ -289,6 +289,11 @@ dialog#episode-dialog::backdrop { background: rgba(3,4,15,.78); backdrop-filter:
 .ep-sheet h2 { color: var(--parchment-ink); margin-bottom: 2px; }
 .ep-sheet .sub { font: italic 500 18px var(--serif); color: var(--parchment-ink-2); margin: 0 0 22px; }
 .ep-sheet h3 { font: 700 20px/1.2 var(--caps); margin: 28px 0 10px; border-bottom: 1px dashed rgba(90,60,20,.4); padding-bottom: 6px; }
+.ep-wall-head { align-items: center; margin: -2px 0 6px; }
+.ep-wall-head .panel-sub { color: var(--parchment-ink-2); margin: 0; }
+.ep-sheet .toggle { border-color: rgba(90,60,20,.4); }
+.ep-sheet .toggle button { color: var(--parchment-ink-2); }
+.ep-sheet .toggle button.on { background: rgba(142,28,28,.12); color: var(--wax); }
 .fresh-note { margin: -10px 0 20px; padding: 8px 12px; border-left: 3px solid var(--wax); background: rgba(120,80,30,.08); font: 500 15px/1.45 var(--sans); color: var(--parchment-ink-2); }
 .ep-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .ep-stats div { border-top: 2px solid rgba(90,60,20,.4); padding-top: 8px; }
@@ -704,7 +709,7 @@ footer { margin-top: 130px; padding: 56px 0 40px; border-top: 1px solid var(--li
   <div class="wrap">
     <div class="hero-copy">
       <div class="eyebrow">An unofficial data tracker</div>
-      <h1>How is t<span class="kern">h</span>e new Harry Potter series landing?</h1>
+      <h1>How is the new Harry Potter series landing?</h1>
       <p class="question">What the world searches, posts and rates after every episode.</p>
       <div class="clock" id="clock" data-target="2026-12-25T08:00:00Z" data-label="until the premiere · <b>25 Dec</b>" role="timer" aria-live="off">
         <div class="clock-units"><div><b id="cd-d">–</b><small>days</small></div><div><b id="cd-h">–</b><small>hours</small></div><div><b id="cd-m">–</b><small>min</small></div><div><b id="cd-s">–</b><small>sec</small></div></div>
@@ -918,7 +923,7 @@ footer { margin-top: 130px; padding: 56px 0 40px; border-top: 1px solid var(--li
 
 <section class="spellbook" id="share">
   <div class="wrap">
-    <h2 class="spell-title">Equip your AI agent wit<span class="kern">h</span> magical t<span class="kern">o</span>ols from Apify</h2>
+    <h2 class="spell-title">Equip your AI agent with magical tools from Apify</h2>
     <p class="spell-lede">Every wizard needs a wand. Apify MCP gives your AI 100K+ tools.</p>
     <div class="spell-ctas">
       <a class="btn-magic" href="https://console.apify.com/sign-up?utm_source=wizardwatch&utm_medium=microsite&utm_campaign=gtm-cam-264&utm_content=final-cta" target="_blank" rel="noopener">Build your own live tracker</a>
@@ -1540,9 +1545,9 @@ function openEpisode(n) {
     <div class="cup-grid"><div class="hourglasses" id="ep-hourglasses"></div><div><ol class="talk" id="ep-talk"></ol></div></div>
     ${s.storylines.length ? `<h3>What people discussed</h3>${storylinesHtml(s.storylines)}` : ""}
     <h3>Posts about this episode</h3>
-    <div class="wall" id="ep-wall"></div>`;
+    <div id="ep-wallbox"></div>`;
   renderCupInto($("#ep-hourglasses"), $("#ep-talk"), s.houseCup, "ep");
-  $("#ep-wall").innerHTML = Object.values(s.wall).flat().sort((a, b) => b.likes - a.likes).slice(0, 9).map(wallCard).join("") || `<p class="muted">No posts tagged to this episode yet.</p>`;
+  loadEpisodeWall(e).then(w => { if ($("#ep-wallbox")) mountWall($("#ep-wallbox"), w); });
   const dlg = $("#episode-dialog");
   dlg.showModal();
   if (e.ratings.length > 1) {
@@ -1724,6 +1729,48 @@ function renderSocial(soc) {
   drawWall();
 }
 
+/* A letter's wall: the same networks, "Show more" and "Voices with reach" as the main wall, for one episode's posts.
+   The full wall is a record of its own (wallUrl), fetched when the letter opens; the small one in the page data is the fallback. */
+const EP_WALLS = {};
+async function loadEpisodeWall(e) {
+  const s = e.social;
+  if (EP_WALLS[e.number]) return EP_WALLS[e.number];
+  const small = {walls: s.wall ?? {}, voices: [], byPlatform: {}};
+  if (!s.wallUrl) return small;
+  try {
+    const r = await fetch(s.wallUrl, {cache: "no-cache"});
+    if (!r.ok) throw new Error(r.status);
+    return (EP_WALLS[e.number] = await r.json());
+  } catch { return small; }
+}
+function mountWall(root, w) {
+  const st = {view: "posts", shown: {}};
+  const nets = Object.keys(PLATFORM_NAMES).filter(k => w.walls?.[k]?.length);
+  if (!nets.length) { root.innerHTML = `<p class="muted">No posts tagged to this episode yet.</p>`; return; }
+  const hasVoices = (w.voices ?? []).length >= 3;
+  root.innerHTML = `<div class="wall-head ep-wall-head"><p class="panel-sub" data-r="sub"></p>
+      <div class="toggle" data-r="view" role="group" aria-label="Show" ${hasVoices ? "" : "hidden"}><button type="button" data-v="posts">Top posts</button><button type="button" data-v="voices">Voices with reach</button></div></div>
+    <div class="tabs" data-r="tabs" role="tablist"></div><div class="wall" data-r="wall"></div><div class="voices" data-r="voices" hidden></div><div class="wall-more" data-r="more"></div>`;
+  const el = k => root.querySelector(`[data-r="${k}"]`);
+  el("voices").innerHTML = voicesHtml(w.voices ?? []);
+  let tab = nets[0];
+  const draw = () => {
+    const voices = st.view === "voices";
+    el("view").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === st.view));
+    el("voices").hidden = !voices; el("wall").hidden = voices; el("tabs").hidden = voices; el("more").hidden = voices;
+    el("sub").textContent = voices ? "Creators with 10K+ followers who posted about this episode." : "Top posts about this episode, by network.";
+    el("tabs").innerHTML = nets.map(k => `<button role="tab" aria-selected="${k === tab}" data-k="${k}">${PLATFORM_NAMES[k]}<span>${w.byPlatform?.[k] || w.walls[k].length}</span></button>`).join("");
+    el("tabs").querySelectorAll("button").forEach(b => b.onclick = () => { tab = b.dataset.k; draw(); });
+    const all = w.walls[tab], shown = Math.min(all.length, st.shown[tab] ?? WALL_PAGE);
+    el("wall").innerHTML = all.slice(0, shown).map(wallCard).join("");
+    const left = all.length - shown;
+    el("more").innerHTML = left > 0 ? `<button type="button">Show ${Math.min(WALL_PAGE, left)} more</button>` : "";
+    el("more").querySelector("button")?.addEventListener("click", () => { st.shown[tab] = shown + WALL_PAGE; draw(); });
+  };
+  el("view").querySelectorAll("button").forEach(b => b.onclick = () => { st.view = b.dataset.v; draw(); });
+  draw();
+}
+
 /* Voices with reach: big accounts that posted about the series, one card each. */
 const handle = p => p.platform === "x" || p.platform === "tiktok" || p.platform === "threads" ? "@" + p.author : p.author;
 function renderVoices(list) {
@@ -1731,7 +1778,10 @@ function renderVoices(list) {
   // The "Voices with reach" view appears once there are a few voices to show.
   $("#wall-view").hidden = v.length < 3;
   if (v.length < 3) UI.view = "posts";
-  $("#voices").innerHTML = v.map(p => {
+  $("#voices").innerHTML = voicesHtml(v);
+}
+function voicesHtml(v) {
+  return v.map(p => {
     const initial = esc((p.author.replace(/^[@#]/, "")[0] || "?").toUpperCase());
     return `<a class="voice" href="${safeUrl(p.url)}" target="_blank" rel="noopener" style="--net:${PLATFORM_COLORS[p.platform]}">
       <span class="vh"><span class="vava">${liveImg(p.avatar) ? `<img src="${safeUrl(liveImg(p.avatar))}" alt="" loading="lazy" referrerpolicy="no-referrer" data-initial="${initial}">` : initial}</span>
@@ -2122,7 +2172,7 @@ function renderUsage(u) {
     const tot = Object.values(by).reduce((t, x) => ({r: t.r + x.requests, u: t.u + x.usd}), {r: 0, u: 0});
     $("#usage-req").textContent = fmt(tot.r);
     $("#usage-usd").textContent = usd(tot.u);
-    $("#usage-since").textContent = `since ${new Date(u.since).toLocaleDateString("en-GB", {day: "numeric", month: "short"})}, counted as the Actors answer`;
+    $("#usage-since").textContent = `since ${new Date(u.since).toLocaleDateString("en-GB", {day: "numeric", month: "short"})}`;
     $("#usage-total").hidden = false;
   }
 }

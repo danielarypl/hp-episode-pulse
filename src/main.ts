@@ -357,6 +357,8 @@ interface EpisodeSocial {
     sentiment: number | null;
     houseCup: ReturnType<typeof houseCup>;
     wall: ReturnType<typeof walls>;
+    /** Signed link to the letter's full wall (top 40 posts per network and the voices), loaded when the letter opens. */
+    wallUrl?: string;
     storylines: unknown[];
 }
 const previous = await store.read<{ episodes?: { number: number; social?: EpisodeSocial }[] } | null>(
@@ -380,11 +382,25 @@ for (const e of CONFIG.episodes) {
         const epPosts = isOut ? recent.filter((p) => episodeFor(p) === e.number) : [];
         const tallies = mergeTallies(dayKeys.map((d) => history[d].episodes[String(e.number)]?.characters ?? {}));
         const scored = epPosts.filter((p) => p.relevant);
+        // The full wall is a record of its own, so the page data stays small: 8 letters × 280 posts would triple it.
+        let wallUrl: string | undefined;
+        if (isOut) {
+            const key = `episode-wall-${e.number}`;
+            await store.write(key, {
+                walls: walls(epPosts, 40),
+                voices: voices(epPosts),
+                byPlatform: Object.fromEntries(
+                    PLATFORMS.map((p) => [p, epPosts.filter((x) => x.platform === p && x.relevant !== false).length]),
+                ),
+            });
+            wallUrl = store.publicUrl(key);
+        }
         epSocial = {
             posts: epPosts.length,
             sentiment: scored.length ? scored.reduce((a, p) => a + (p.sentiment ?? 0), 0) / scored.length : null,
             houseCup: houseCup(tallies),
             wall: walls(epPosts, 6),
+            wallUrl,
             storylines:
                 refreshStorylines && isOut && now.getTime() < win.end
                     ? await storylines(budget, epPosts, `episode ${e.number}`)

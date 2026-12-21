@@ -42,6 +42,11 @@ export class Store {
         return this.kv.id;
     }
 
+    /** A link that opens one record without a token: signed with the store's own key, so the store can stay private. */
+    publicUrl(key: string) {
+        return this.kv.getPublicUrl(key);
+    }
+
     async read<T>(key: string, fallback: T): Promise<T> {
         return ((await this.kv.getValue<T>(key)) ?? fallback) as T;
     }
