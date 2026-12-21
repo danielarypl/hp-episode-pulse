@@ -1639,6 +1639,11 @@ document.addEventListener("error", e => {
   else if (img.parentElement?.classList.contains("wmedia")) { img.closest(".wcard")?.classList.remove("has-media"); img.parentElement.remove(); }
 }, true);
 document.querySelector("#episode-dialog .ep-close").addEventListener("click", e => e.currentTarget.closest("dialog").close());
+// A click outside the letter (on the dimmed page behind it) closes it too.
+document.querySelector("#episode-dialog").addEventListener("click", e => {
+  const r = e.currentTarget.querySelector(".ep-sheet").getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) e.currentTarget.close();
+});
 
 // "Show in English": the original slides out and the translation slides in, without leaving the page.
 // Source of the translation, in order: the LLM's translation stored with the post; the browser's own on-device
