@@ -105,6 +105,8 @@ export interface SeriesConfig {
     news: { queries: string[]; episodeQuery: string; locationQueries: string[]; episodeLocationQuery: string };
     characters: Character[];
     locations: Location[];
+    /** Names of places found by the news search that repeat a tracked place; they are not collected or shown. */
+    mergedLocations?: string[];
 }
 
 export interface NewsArticle {
@@ -131,6 +133,8 @@ export interface Location {
     name: string;
     /** Google Maps search string. */
     search: string;
+    /** Google Maps place ID. When set, the place is read by this ID and `search` is not used. */
+    placeId?: string;
     lat: number | null;
     lng: number | null;
     /** Map label; places in one area share one seal. */

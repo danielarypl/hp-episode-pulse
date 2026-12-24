@@ -747,7 +747,7 @@ footer { margin-top: 130px; padding: 56px 0 40px; border-top: 1px solid var(--li
       <div class="head-row">
         <div>
           <h2>The Pensieve</h2>
-          <p class="lede">What fans say on seven networks. An AI reads every post and scores the mood.</p>
+          <p class="lede">What fans say on seven networks. An AI reads up to 150 posts per network per update and scores the mood.</p>
           <details class="source"><summary>How we measure this</summary><p>Seven social networks · scored with <a href="https://apify.com/apify/openrouter?utm_source=wizardwatch&utm_medium=microsite&utm_campaign=gtm-cam-264&utm_content=actor-link">OpenRouter on Apify</a></p></details>
         </div>
         <div class="big-stat"><div class="n num" id="social-total">–</div><div class="l">posts in the last 7 days</div></div>
@@ -901,7 +901,7 @@ footer { margin-top: 130px; padding: 56px 0 40px; border-top: 1px solid var(--li
         <details><summary>How often does it update?</summary><p>Social posts every hour. For 12 hours after each episode airs, every 15 minutes, with X and Threads read through Apify server Actors that answer in seconds. Search interest, ratings, reviews and news update every morning; for the first two days after an episode, its IMDb and Rotten Tomatoes ratings update every 3 hours. Google Maps places update weekly on Mondays and two days after each episode, when new filming locations are looked up in the press. The page checks for new data by itself, so there is no need to reload. An episode’s letter opens two hours after it airs. It collects posts until the next episode airs and is then sealed; its ratings, reviews and articles keep updating for four weeks.</p></details>
       </div>
       <div>
-<details><summary>How do you know how people feel?</summary><p>An LLM (Claude Haiku 5.5 through OpenRouter on Apify) reads up to 150 posts per network a day. For each it decides whether the post is about the series, how the writer feels (from −1 to +1), the main topic, and which characters the writer likes or dislikes. Posts that are only about the films, books or theme parks are left out.</p></details>
+<details><summary>How do you know how people feel?</summary><p>An LLM (Claude Haiku 5.5 through OpenRouter on Apify) reads up to 150 posts per network per update. For each it decides whether the post is about the series, how the writer feels (from −1 to +1), the main topic, and which characters the writer likes or dislikes. Posts that are only about the films, books or theme parks are left out.</p></details>
         <details><summary>Can I build something like this?</summary><p>Yes. The code is open on GitHub and every Actor above runs on Apify’s free plan. Swap the keywords in one config file and it tracks a different show, launch or brand.</p></details>
       </div>
     </div>
@@ -1411,8 +1411,8 @@ function renderHero(d) {
   $("#verdict").textContent = verdict;
   const social = d.social.week.posts;
   $("#verdict-sub").innerHTML = out
-    ? `${out} of 8 episodes out. Searches at <b>${ratio.toFixed(1)}×</b> the usual, <b>${fmt(social)}</b> posts this week.`
-    : `Searches at <b>${ratio.toFixed(1)}×</b> the usual${social ? `, <b>${fmt(social)}</b> posts this week` : ""}.`;
+    ? `${out} of 8 episodes out. Searches at <b>${ratio.toFixed(1)}×</b> the usual (average since ${dfmt(curve[0].date)}), <b>${fmt(social)}</b> posts this week.`
+    : `Searches at <b>${ratio.toFixed(1)}×</b> the usual (average since ${dfmt(curve[0].date)})${social ? `, <b>${fmt(social)}</b> posts this week` : ""}.`;
   $("#countdown").innerHTML = d.live
     ? `<i class="live-dot"></i>Episode <b>${d.live.episode}</b> just aired · live`
     : daysLeft > 0 ? `Premiere <b>${dfmt(premiere)}</b>` : out < 8 ? `Episode <b>${out} of 8</b> out` : `Season one <b>complete</b>`;
@@ -2142,7 +2142,7 @@ document.querySelectorAll("section.block h2").forEach(h => {
 /* ---------- the Actors behind the page, with their requests and cost ---------- */
 const UTM = "?utm_source=wizardwatch&utm_medium=microsite&utm_campaign=gtm-cam-264&utm_content=actor-link";
 const ACTORS = [
-  {id: "apify/openrouter", name: "OpenRouter", img: "https://apify-image-uploads-prod.s3.us-east-1.amazonaws.com/WcWdE46AyyVaWst5w-actor-sxck9mShRCfmMOZ8S-RXQiRDrK7e-Screenshot_2025-07-09_at_11.10.34.png", c: "#5b4bd6", desc: "The LLM that reads every post, review and article"},
+  {id: "apify/openrouter", name: "OpenRouter", img: "https://apify-image-uploads-prod.s3.us-east-1.amazonaws.com/WcWdE46AyyVaWst5w-actor-sxck9mShRCfmMOZ8S-RXQiRDrK7e-Screenshot_2025-07-09_at_11.10.34.png", c: "#5b4bd6", desc: "The LLM that reads the posts, reviews and articles"},
   {id: "apidojo/x-api", name: "X API", img: "https://apify-image-uploads-prod.s3.us-east-1.amazonaws.com/Xgifkh48ji5A55BpZ-actor-dVsKL9ViAVYTebPcN-KWNLb8Guz5-x-logo.jpg", c: "#222634", desc: "Newest posts about the series, through a server Actor that answers in seconds"},
   {id: "lergassy/threads-scraper", name: "Threads", img: "https://apify-image-uploads-prod.s3.us-east-1.amazonaws.com/ahCzxnwfcj5Jy1qRJ-actor-hcPo0mbyQuWE4agKO-J3hCXphLvZ-icon.png", c: "#222634", desc: "Recent Threads posts, through its server Actor"},
   {id: "apify/facebook-search-scraper", name: "Facebook Search", img: "https://apify-image-uploads-prod.s3.us-east-1.amazonaws.com/Us34x9p7VgjCz99H6/86izK9A4MweFVXPa3-FB_Search_Scraper.png", c: "#1877f2", desc: "Public posts about the series, from Facebook’s own search"},

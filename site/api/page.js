@@ -36,10 +36,13 @@ function heroLine(d) {
     if (!curve.length) return null;
     const ratio = curve[curve.length - 1].value / (curve.reduce((a, p) => a + p.value, 0) / curve.length);
     const posts = d.social?.week?.posts ?? 0;
+    // Same wording and date format as the page script (dfmt in index.html).
+    const since = new Date(`${curve[0].date}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+    const usual = `the usual (average since ${since})`;
     const out = (d.episodes ?? []).filter((e) => e.released).length;
     return out
-        ? `${out} of 8 episodes out. Searches at <b>${ratio.toFixed(1)}×</b> the usual, <b>${fmt(posts)}</b> posts this week.`
-        : `Searches at <b>${ratio.toFixed(1)}×</b> the usual${posts ? `, <b>${fmt(posts)}</b> posts this week` : ''}.`;
+        ? `${out} of 8 episodes out. Searches at <b>${ratio.toFixed(1)}×</b> ${usual}, <b>${fmt(posts)}</b> posts this week.`
+        : `Searches at <b>${ratio.toFixed(1)}×</b> ${usual}${posts ? `, <b>${fmt(posts)}</b> posts this week` : ''}.`;
 }
 
 module.exports = async (req, res) => {

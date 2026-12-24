@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { foldPosts, houseCup, sentimentSeries, walls } from '../src/aggregate.js';
 import { parseJson } from '../src/llm.js';
-import type { Post } from '../src/types.js';
+import type { Location, Post } from '../src/types.js';
 
 const post = (over: Partial<Post>): Post => ({
     platform: 'x',
@@ -192,5 +192,133 @@ describe('episode times', async () => {
         expect(fresh('2026-12-27T07:59:00Z')).toEqual([1, 2]);
         expect(fresh('2026-12-27T08:00:00Z')).toEqual([]);
         expect(fresh('2027-01-04T03:00:00Z')).toEqual([3]);
+    });
+});
+
+describe('filming places', async () => {
+    const { matchPlaces, placeIdOf, reviewBaseline } = await import('../src/collectors/places.js');
+    const { CONFIG } = await import('../src/config.js');
+    const loc = (over: Partial<Location>): Location => ({
+        name: 'Millennium Bridge',
+        search: 'Millennium Bridge, London',
+        lat: 51.51,
+        lng: -0.098,
+        area: 'London',
+        kind: 'film',
+        filmNote: null,
+        seriesNote: null,
+        source: null,
+        episodes: [],
+        ...over,
+    });
+    const london = 'ChIJkYISzKsEdkgRHE5RL_zqXL0';
+    const denver = 'ChIJUWIAkcF4bIcRAuxzDUKP2WE';
+    const url = (id: string) =>
+        `https://www.google.com/maps/search/?api=1&query=Millennium%20Bridge&query_place_id=${id}`;
+    const item = (over: Record<string, unknown>) => ({
+        title: 'Millennium Bridge',
+        placeId: london,
+        totalScore: 4.6,
+        reviewsCount: 18548,
+        url: url(london),
+        location: { lat: 51.5, lng: -0.09 },
+        reviews: [],
+        ...over,
+    });
+
+    it('reads a pinned place by its ID and ignores a same-named search result', () => {
+        const [snap] = matchPlaces(
+            [loc({ placeId: london })],
+            [
+                item({
+                    placeId: denver,
+                    reviewsCount: 801,
+                    searchString: 'Millennium Bridge, London',
+                    url: url(denver),
+                }),
+                item({ inputPlaceId: london, searchString: `place_id:${london}` }),
+            ],
+        );
+        expect(snap.reviews).toBe(18548);
+        expect(snap.placeId).toBe(london);
+    });
+
+    it('matches a place without an ID by its search string, and leaves a missing place empty', () => {
+        const snaps = matchPlaces(
+            [
+                loc({ name: 'Malham Cove', search: 'Malham Cove North Yorkshire', lat: null, lng: null }),
+                loc({ placeId: london }),
+            ],
+            [item({ placeId: 'ChIJmalham', reviewsCount: 6859, searchString: 'Malham Cove North Yorkshire' })],
+        );
+        expect(snaps[0].reviews).toBe(6859);
+        expect(snaps[0].lat).toBe(51.5);
+        expect(snaps[1].reviews).toBeNull();
+        expect(snaps[1].mapsUrl).toBeNull();
+        expect(snaps[1].placeId).toBe(london);
+        expect(snaps[0].placeId).toBe('ChIJmalham');
+    });
+
+    it('keeps only reviews that mention Harry Potter but counts all that were read', () => {
+        const [snap] = matchPlaces(
+            [loc({ placeId: london })],
+            [
+                item({
+                    inputPlaceId: london,
+                    reviews: [
+                        {
+                            text: 'The bridge the Death Eaters destroy in Harry Potter, lovely walk',
+                            stars: 5,
+                            publishedAtDate: '2026-12-20T10:00:00Z',
+                        },
+                        {
+                            text: 'Nice view of St Paul’s from the middle of the bridge',
+                            stars: 4,
+                            publishedAtDate: '2026-12-19T10:00:00Z',
+                        },
+                    ],
+                }),
+            ],
+        );
+        expect(snap.reviewsChecked).toBe(2);
+        expect(snap.recentReviews).toHaveLength(1);
+        expect(snap.seriesMentions).toBe(1);
+    });
+
+    it('reads the place ID of an old snapshot from its Maps link', () => {
+        expect(placeIdOf({ mapsUrl: url(london) })).toBe(london);
+        expect(placeIdOf({ placeId: denver, mapsUrl: url(london) })).toBe(denver);
+        expect(placeIdOf({ mapsUrl: null })).toBeNull();
+    });
+
+    it('counts review growth only from snapshots of the same Google Maps place', () => {
+        const snap = (id: string | null, reviews: number | null) => ({
+            ...matchPlaces([loc({})], [])[0],
+            reviews,
+            mapsUrl: id ? url(id) : null,
+        });
+        const log = [
+            { date: '2026-12-03', places: [snap(denver, 801)] },
+            { date: '2026-12-07', places: [snap(london, 18483)] },
+            { date: '2026-12-21', places: [snap(london, 18548)] },
+        ];
+        expect(reviewBaseline(log, { ...snap(null, 18560), placeId: london })).toEqual({
+            firstTracked: '2026-12-07',
+            reviewsAtStart: 18483,
+        });
+        // A place Google no longer matches has no ID: fall back to the first count under its name.
+        expect(reviewBaseline(log, snap(null, null))).toEqual({ firstTracked: '2026-12-03', reviewsAtStart: 801 });
+        // A place seen for the first time today has no earlier snapshot of itself.
+        expect(reviewBaseline(log, { ...snap(null, 5), placeId: 'ChIJnew' })).toEqual({
+            firstTracked: null,
+            reviewsAtStart: null,
+        });
+    });
+
+    it('gives every listed place its own valid place ID', () => {
+        const ids = CONFIG.locations.map((l) => l.placeId);
+        for (const id of ids) expect(id).toMatch(/^(ChIJ|GhIJ)[\w-]{23}$/);
+        expect(new Set(ids).size).toBe(ids.length);
+        expect(new Set(CONFIG.locations.map((l) => l.name)).size).toBe(CONFIG.locations.length);
     });
 });

@@ -5,9 +5,10 @@ import { foldPosts, houseCup, mergeTallies, sentimentSeries, topicDetails, voice
 import type { Step } from './budget.js';
 import { Budget, STEPS } from './budget.js';
 import { discoverLocations } from './collectors/discover.js';
+import type { EpisodeSnapshot } from './collectors/episodes.js';
 import { collectEpisodes, collectNews, readArticles } from './collectors/episodes.js';
 import type { PlaceSnapshot } from './collectors/places.js';
-import { collectPlaces, HP_REVIEW } from './collectors/places.js';
+import { collectPlaces, HP_REVIEW, reviewBaseline } from './collectors/places.js';
 import type { OfficialPost, SocialWindow } from './collectors/social.js';
 import { collectOfficialPosts, collectSocial, mentionsSeries } from './collectors/social.js';
 import { collectTrends, isPersonalQuery } from './collectors/trends.js';
@@ -27,7 +28,6 @@ import { countYoutube, emptyFan, fanView, HASHTAG_VIEWS, recordHashtags } from '
 import { SUB_RUNS } from './run.js';
 import { scorePosts, storylines, summarizeNews, summarizePlaces } from './score.js';
 import { ratingPoint, Store } from './store.js';
-import type { EpisodeSnapshot } from './collectors/episodes.js';
 import type { Location, Platform, Post, Review } from './types.js';
 import { PLATFORMS } from './types.js';
 import type { UsageRecord } from './usage.js';
@@ -278,7 +278,13 @@ if (mode === 'daily') {
                   const found = await discoverLocations(client, budget, tracked, released, today);
                   if (found.length)
                       await store.write('series-locations', [...tracked.filter((l) => l.discoveredOn), ...found]);
-                  const snaps = await collectPlaces(client, budget, [...tracked, ...found]);
+                  // Discovered places that repeat another one stay known to the search, so they are not found again.
+                  const merged = new Set((CONFIG.mergedLocations ?? []).map((n) => n.toLowerCase()));
+                  const snaps = await collectPlaces(
+                      client,
+                      budget,
+                      [...tracked, ...found].filter((l) => !merged.has(l.name.toLowerCase())),
+                  );
                   await summarizePlaces(budget, snaps);
                   return snaps;
               })()
@@ -297,7 +303,12 @@ if (mode === 'daily') {
     ]);
     if (aborting) process.exit(0);
     if (trendsRes.pulse.length) trends = trendsRes;
-    if (places) placesLog = [...placesLog.filter((p) => p.date !== today), { date: today, places }].slice(-60);
+    // A failed Google Maps run comes back with no matches; keep the last good snapshot on the page instead.
+    const matched = places?.filter((p) => p.mapsUrl).length ?? 0;
+    if (places && matched >= places.length / 2)
+        placesLog = [...placesLog.filter((p) => p.date !== today), { date: today, places }].slice(-60);
+    else if (places)
+        log.warning(`Places: only ${matched} of ${places.length} matched on Google Maps; snapshot not stored`);
 
     // Social: drop posts seen before, score the new ones, fold them into the daily history.
     if (posts.length) await takePosts(posts);
@@ -430,16 +441,13 @@ for (const e of CONFIG.episodes) {
     });
 }
 
-/** Latest snapshot of each place, with how its review count has grown since we started tracking it. */
+/** Latest snapshot of each place, with how its review count has grown since we started tracking that place. */
 function placesView() {
     const latest = placesLog[placesLog.length - 1]?.places ?? [];
     return latest.map(({ recentReviews, ...p }) => {
-        const first = placesLog.find((d) => d.places.some((x) => x.name === p.name && x.reviews != null));
-        const start = first?.places.find((x) => x.name === p.name)?.reviews ?? null;
         return {
             ...p,
-            firstTracked: first?.date ?? null,
-            reviewsAtStart: start,
+            ...reviewBaseline(placesLog, { ...p, recentReviews }),
             // Only reviews about Harry Potter are shown (snapshots from before this rule kept every review).
             quotes: (recentReviews ?? []).filter((r) => r.text.length > 40 && HP_REVIEW.test(r.text)).slice(0, 2),
             reviewsSampled: p.reviewsChecked ?? recentReviews?.length ?? 0,

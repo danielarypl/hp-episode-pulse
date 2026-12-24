@@ -1,6 +1,6 @@
 # Wizardwatch
 
-Wizardwatch tracks how each episode of HBO's *Harry Potter and the Philosopher's Stone* series (premiere 25 December 2026) lands with the public. One orchestrator Actor on Apify collects Google search interest, posts from seven social networks, IMDb and Rotten Tomatoes ratings and reviews, and review articles from Google News. An LLM reads every post and article. The results go to a key-value store that the website in [`site/`](site/) reads.
+Wizardwatch tracks how each episode of HBO's *Harry Potter and the Philosopher's Stone* series (premiere 25 December 2026) lands with the public. One orchestrator Actor on Apify collects Google search interest, posts from seven social networks, IMDb and Rotten Tomatoes ratings and reviews, and review articles from Google News. An LLM reads up to 150 posts per network per update, and the review articles. The results go to a key-value store that the website in [`site/`](site/) reads.
 
 This is an unofficial, independent data project. It is not affiliated with or endorsed by Warner Bros., HBO, J.K. Rowling or the rights holders.
 
@@ -33,7 +33,7 @@ Before a post is stored it must pass a keyword check: it names Harry Potter or H
 
 The series does not use the films' locations. [`config/series.json`](config/series.json) lists the film locations and fan spots, plus the series locations reported by ScreenRant and Condé Nast Traveller before the premiere, each with what was filmed there and its source.
 
-Every Monday the run searches Google News for articles about the series' filming locations (and, once an episode is out, about that episode's locations), reads them and asks the LLM for real places named as series locations. New places are stored in `series-locations` and tracked from then on. For every place, Google Maps gives the rating, review count and newest reviews; the LLM summarises what visitors say and counts how many reviews mention Harry Potter.
+Every Monday the run searches Google News for articles about the series' filming locations (and, once an episode is out, about that episode's locations), reads them and asks the LLM for real places named as series locations. New places are stored in `series-locations` and tracked from then on. Places in `config/series.json` carry a Google Maps `placeId` and are read by it, because a search by name can land on a place of the same name in another country; places found in the news are searched by name until they get an ID. Review growth is counted only within one Google Maps place: if a place's match changes, its count starts again. A found place that repeats a tracked one goes in `mergedLocations`. For every place, Google Maps gives the rating, review count and newest reviews; the LLM summarises what visitors say and counts how many reviews mention Harry Potter.
 
 ## How posts are scored
 
