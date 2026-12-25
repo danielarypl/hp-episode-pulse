@@ -638,6 +638,9 @@ footer { margin-top: 130px; padding: 56px 0 40px; border-top: 1px solid var(--li
   .hourglasses { grid-template-columns: repeat(2, 1fr); gap: 18px; }
   .verdict svg { display: none; }
 }
+#countdown { white-space: nowrap; }
+@media (max-width: 480px) { .live-word { display: none; } }
+@media (max-width: 360px) { #countdown { font-size: 11.5px; letter-spacing: 0; padding: 9px 10px; } }
 </style>
 </head>
 <body>
@@ -1398,6 +1401,12 @@ function setClock(d) {
 tickClock();
 setInterval(tickClock, 1000);
 
+/** "Episode 3", or "Episodes 1 and 2" when several aired together. */
+function liveLabel(d) {
+  const airsAt = d.episodes.find(e => e.number === d.live.episode)?.airsAt;
+  const n = airsAt ? d.episodes.filter(e => e.airsAt === airsAt).map(e => e.number) : [d.live.episode];
+  return `Episode${n.length > 1 ? "s" : ""} ${n.map(x => `<b>${x}</b>`).join(" and ")}`;
+}
 function renderHero(d) {
   setClock(d);
   const curve = d.pulse.curve, premiere = d.series.premiere;
@@ -1415,7 +1424,7 @@ function renderHero(d) {
     ? `${out} of 8 episodes out. Searches at <b>${ratio.toFixed(1)}×</b> the usual (average since ${dfmt(curve[0].date)}), <b>${fmt(social)}</b> posts this week.`
     : `Searches at <b>${ratio.toFixed(1)}×</b> the usual (average since ${dfmt(curve[0].date)})${social ? `, <b>${fmt(social)}</b> posts this week` : ""}.`;
   $("#countdown").innerHTML = d.live
-    ? `<i class="live-dot"></i>Episode <b>${d.live.episode}</b> just aired · live`
+    ? `<i class="live-dot"></i>${liveLabel(d)} just aired<span class="live-word"> · live</span>`
     : daysLeft > 0 ? `Premiere <b>${dfmt(premiere)}</b>` : out < 8 ? `Episode <b>${out} of 8</b> out` : `Season one <b>complete</b>`;
   sparkline(curve);
   $("#today-val").textContent = last.value;
