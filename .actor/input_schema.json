@@ -23,7 +23,7 @@
         "force": {
             "title": "Run social update now",
             "type": "boolean",
-            "description": "Social mode only: collect even if the last update was less than an hour (or, in an episode window, 15 minutes) ago.",
+            "description": "Social mode only: collect even if the last update was less than an hour (or, in an episode window, 15 minutes) ago. In an episode's first two days this also refreshes its ratings and press articles.",
             "default": false
         },
         "day": {

@@ -1096,7 +1096,7 @@ function lineChart(box, curve, {tip, table, markers = [], yMin = 0, yMax = 100, 
   box.querySelector("svg")?.remove();
   if (!curve.length) return;
   const W = Math.max(300, Math.round(box.clientWidth || 600)), narrow = W < 600;
-  const H = height ?? (narrow ? 240 : 330), m = {l: 34, r: narrow ? 30 : 56, t: 18, b: 28};
+  const H = height ?? (narrow ? 240 : 330), m = {l: Math.max(34, ...yTicks.map(v => String(fmtY(v)).length * 8 + 12)), r: narrow ? 30 : 56, t: 18, b: 28};
   const ink = light ? "#6b5234" : "#928ea3", grid = light ? "rgba(90,60,20,.15)" : "rgba(232,195,114,.08)";
   const x0 = day(curve[0].date).getTime();
   const x1 = Math.max(day(curve[curve.length - 1].date).getTime(), xEnd ? day(xEnd).getTime() : 0) + 864e5;
@@ -1498,6 +1498,12 @@ function booksCurve(d) {
 }
 
 /* letters */
+/** Rotten Tomatoes critics for an episode; the whole season's score stands in until the episode has its own. */
+function rtScore(r) {
+  if (r?.tomatometer != null) return {score: r.tomatometer, reviews: r.criticReviews ?? 0, season: false};
+  if (r?.seasonTomatometer != null) return {score: r.seasonTomatometer, reviews: r.seasonCriticReviews ?? 0, season: true};
+  return null;
+}
 function renderLetters(episodes) {
   $("#letters").innerHTML = episodes.map((e, i) => {
     const r = ((i * 37) % 7 - 3) * .6;
@@ -1505,10 +1511,10 @@ function renderLetters(episodes) {
     const when = e.released
       ? (e.opensAt ? `opens at ${new Date(e.opensAt).toLocaleTimeString([], {hour: "numeric", minute: "2-digit"})}` : `opens ${dfmt(e.opensOn)}`)
       : `airs ${dfmt(e.releaseDate)}`;
-    const imdb = e.ratings.at?.(-1)?.imdbRating, rt = e.ratings.at?.(-1)?.tomatometer;
+    const imdb = e.ratings.at?.(-1)?.imdbRating, rt = rtScore(e.ratings.at?.(-1));
     return `<article class="letter${e.open ? " open" : ""}" style="--r:${r}deg" aria-label="Episode ${e.number}${e.title ? `: ${esc(e.title)}` : ""}" ${e.open ? `tabindex="0" role="button" data-ep="${e.number}"` : ""}>
       <div class="seal">${ROMAN[e.number - 1]}</div><div class="meta"><b>Episode ${ROMAN[e.number - 1]}</b><span>${when}</span></div>
-      <div class="inside"><small>Episode ${ROMAN[e.number - 1]} · IMDb</small><div class="score num">${imdb ? imdb.toFixed(1) + " ★" : "Opened"}</div>${rt != null ? `<span class="sub2">Rotten Tomatoes ${rt}%</span>` : ""}<span class="read">Read the letter →</span></div>
+      <div class="inside"><small>Episode ${ROMAN[e.number - 1]} · IMDb</small><div class="score num">${imdb ? imdb.toFixed(1) + " ★" : "Opened"}</div>${rt ? `<span class="sub2">Rotten Tomatoes ${rt.score}%${rt.season ? " · season" : ""}</span>` : ""}<span class="read">Read the letter →</span></div>
     </article>`;
   }).join("");
   document.querySelectorAll(".letter.open").forEach(l => {
@@ -1527,6 +1533,9 @@ function articleHtml(a) {
 function openEpisode(n) {
   const e = DATA.episodes.find(x => x.number === n);
   const last = e.ratings[e.ratings.length - 1] ?? {};
+  const rt = rtScore(last);
+  // Chart one thing only: the episode's own score, or the season's while the episode has never had one.
+  const rtSeason = !e.ratings.some(r => r.tomatometer != null) && e.ratings.some(r => r.seasonTomatometer != null);
   const s = e.social;
   // Viewers first, IMDb and Rotten Tomatoes in turn; critics fill the remaining places.
   const by = src => e.reviews.filter(r => r.text && r.source === src);
@@ -1542,12 +1551,12 @@ function openEpisode(n) {
     ${e.freshUntil && Date.now() < Date.parse(e.freshUntil) ? `<p class="fresh-note">Still filling in · updates every ${e.ratingsEveryHours ?? 3} hours</p>` : ""}
     <div class="ep-stats">
       <div><b class="num">${last.imdbRating?.toFixed(1) ?? "–"}</b><span>IMDb rating · ${last.imdbRating != null ? fmt(last.imdbVotes ?? 0) + " votes" : "no score published yet"}</span></div>
-      <div><b class="num">${last.tomatometer != null ? last.tomatometer + "%" : "–"}</b><span>Rotten Tomatoes critics · ${last.tomatometer != null || last.criticReviews ? fmt(last.criticReviews ?? 0) + " reviews" : "no score published yet"}</span></div>
+      <div><b class="num">${rt ? rt.score + "%" : "–"}</b><span>Rotten Tomatoes critics${rt?.season ? ", whole season" : ""} · ${rt ? fmt(rt.reviews) + " reviews" : "no score published yet"}</span></div>
       <div><b class="num">${e.news.count}</b><span>review articles in Google News</span></div>
       <div><b class="num" style="color:${sentColor(s.sentiment)}">${s.sentiment == null ? "–" : (s.sentiment > 0 ? "+" : "") + s.sentiment.toFixed(2)}</b><span>social mood · ${fmt(s.posts)} posts</span></div>
     </div>
     <h3>Ratings over time</h3>
-    ${e.ratings.length > 1 ? `<div class="ep-charts"><div><div class="cap">IMDb rating (out of 10)</div><div id="ep-imdb"></div></div><div><div class="cap">Rotten Tomatoes critics (% positive)</div><div id="ep-rt"></div></div></div>` : `<p class="muted">The rating history starts with the second daily reading after release.</p>`}
+    ${e.ratings.length > 1 ? `<div class="ep-charts"><div><div class="cap">IMDb rating (out of 10)</div><div id="ep-imdb"></div></div><div><div class="cap">Rotten Tomatoes critics${rtSeason ? ", whole season" : ""} (% positive)</div><div id="ep-rt"></div></div></div>` : `<p class="muted">The rating history starts with the second daily reading after release.</p>`}
     <h3>What the press says</h3>
     ${e.news.digest ? `<p class="digest">${esc(e.news.digest)}</p>` : ""}
     ${e.news.articles.length ? `<ul class="articles">${e.news.articles.slice(0, 8).map(articleHtml).join("")}</ul>${e.news.articles.length > 8 ? `<details class="more-articles"><summary>Show ${e.news.articles.length - 8} more</summary><ul class="articles">${e.news.articles.slice(8).map(articleHtml).join("")}</ul></details>` : ""}` : `<p class="muted">No review articles found yet.</p>`}
@@ -1564,7 +1573,7 @@ function openEpisode(n) {
   dlg.showModal();
   if (e.ratings.length > 1) {
     lineChart($("#ep-imdb"), e.ratings.map(r => ({date: r.date, value: r.imdbRating})), {yMin: 0, yMax: 10, yTicks: [0, 2, 4, 6, 8, 10], band: false, height: 200, color: "#8e1c1c", light: true, label: "IMDb rating", fmtY: v => v == null ? "–" : (+v).toFixed(1)});
-    lineChart($("#ep-rt"), e.ratings.map(r => ({date: r.date, value: r.tomatometer})), {band: false, height: 200, color: "#8e1c1c", light: true, label: "Critics positive", fmtY: v => v == null ? "–" : v + "%"});
+    lineChart($("#ep-rt"), e.ratings.map(r => ({date: r.date, value: rtSeason ? r.seasonTomatometer : r.tomatometer})), {band: false, height: 200, color: "#8e1c1c", light: true, label: "Critics positive", fmtY: v => v == null ? "–" : v + "%"});
   }
 }
 

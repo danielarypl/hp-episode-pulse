@@ -125,7 +125,7 @@ const unrated =
     );
 const everyMinutes = CONFIG.letters.ratingsEveryHours * 60;
 const freshDue = (at: string | null | undefined, every: number) =>
-    mode === 'social' && freshNow.length > 0 && minutesSince(at ?? null) >= every - 5;
+    mode === 'social' && freshNow.length > 0 && (!!input.force || minutesSince(at ?? null) >= every - 5);
 const ratingsDue = freshDue(social.ratingsAt, unrated ? 60 : everyMinutes);
 const newsDue = freshDue(social.newsAt, everyMinutes);
 function budgetSteps(): readonly Step[] {
@@ -182,6 +182,11 @@ async function saveRatings(snap: EpisodeSnapshot) {
             criticReviews: Math.max(before.criticReviews, point.criticReviews),
         });
     point.popcornmeter ??= before?.popcornmeter ?? null;
+    if (before?.seasonTomatometer != null && point.seasonTomatometer == null)
+        Object.assign(point, {
+            seasonTomatometer: before.seasonTomatometer,
+            seasonCriticReviews: before.seasonCriticReviews,
+        });
     rec.ratings = [...rec.ratings.filter((r) => r.date !== today), point];
     const byKey = new Map<string, Review>(rec.reviews.map((r) => [r.url ?? r.text, r]));
     for (const r of snap.reviews) byKey.set(r.url ?? r.text, r);

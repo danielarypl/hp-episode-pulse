@@ -11,7 +11,14 @@ export interface EpisodeSnapshot {
     number: number;
     title?: string;
     imdb: { rating: number | null; votes: number };
-    rt: { tomatometer: number | null; criticReviews: number; popcornmeter: number | null; audienceRatings: number };
+    rt: {
+        tomatometer: number | null;
+        criticReviews: number;
+        popcornmeter: number | null;
+        audienceRatings: number;
+        seasonTomatometer: number | null;
+        seasonCriticReviews: number;
+    };
     reviews: Review[];
 }
 
@@ -109,6 +116,8 @@ export async function collectEpisodes(
                 criticReviews: num(get(rt, 'scores.critics.all.review_count')),
                 popcornmeter: nullable(rt?.popcornmeter),
                 audienceRatings: num(get(rt, 'scores.audience.all.rating_count')),
+                seasonTomatometer: nullable(season?.tomatometer),
+                seasonCriticReviews: num(get(season, 'scores.critics.all.review_count')),
             },
             reviews: [
                 ...criticReviews(rt),

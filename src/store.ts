@@ -12,6 +12,9 @@ export interface RatingPoint {
     tomatometer: number | null;
     criticReviews: number;
     popcornmeter: number | null;
+    /** Rotten Tomatoes critics on the whole season: usually there long before any single episode has a score. */
+    seasonTomatometer?: number | null;
+    seasonCriticReviews?: number;
 }
 
 export interface EpisodeRecord {
@@ -86,5 +89,7 @@ export function ratingPoint(date: string, s: EpisodeSnapshot): RatingPoint {
         tomatometer: s.rt.tomatometer,
         criticReviews: s.rt.criticReviews,
         popcornmeter: s.rt.popcornmeter,
+        seasonTomatometer: s.rt.seasonTomatometer,
+        seasonCriticReviews: s.rt.seasonCriticReviews,
     };
 }
