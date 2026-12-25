@@ -60,6 +60,33 @@ export function episodeFor(p: { episode?: number | null; createdAt: string; rele
     return CONFIG.episodes.find((e) => inside(e.number))?.number ?? null;
 }
 
+const NUMBER_WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+
+/** Episode numbers a headline names: "Episode 3", "Episodes 1 & 2", "Ep 1-2", "Episode One". Empty when it names none. */
+export function episodesInTitle(title: string) {
+    const word = `(?:\\d+|${NUMBER_WORDS.join('|')})\\b`;
+    const found = new Set<number>();
+    const toNumber = (w: string) => NUMBER_WORDS.indexOf(w.toLowerCase()) + 1 || Number(w);
+    for (const m of title.matchAll(
+        new RegExp(`\\bep(?:isode)?s?\\.?\\s*(${word})(?:\\s*(?:&|and|-|–|,|to)\\s*(${word}))?`, 'gi'),
+    ))
+        for (const w of [m[1], m[2]]) if (w) found.add(toNumber(w));
+    return [...found];
+}
+
+/**
+ * Whether a press article belongs in an episode's letter. Most reviews never say "episode 1", so an article that names
+ * no episode counts for whichever episodes aired last when it came out (both, on a double bill). Reviews go live at the
+ * hour of airing or just before it, hence the hour's grace.
+ */
+export function newsFitsEpisode(a: { title: string; publishedAt: string }, n: number) {
+    const t = Date.parse(a.publishedAt);
+    const w = episodeWindow(n);
+    if (!Number.isFinite(t) || t < w.start - 3600_000) return false;
+    const named = episodesInTitle(a.title);
+    return named.length ? named.includes(n) : t < w.end - 3600_000;
+}
+
 export function addDays(day: string, n: number) {
     const d = new Date(`${day}T00:00:00Z`);
     d.setUTCDate(d.getUTCDate() + n);

@@ -102,7 +102,13 @@ export interface SeriesConfig {
             officialAccounts: string[];
         };
     };
-    news: { queries: string[]; episodeQuery: string; locationQueries: string[]; episodeLocationQuery: string };
+    news: {
+        queries: string[];
+        episodeQuery: string;
+        reviewQuery: string;
+        locationQueries: string[];
+        episodeLocationQuery: string;
+    };
     characters: Character[];
     locations: Location[];
     /** Names of places found by the news search that repeat a tracked place; they are not collected or shown. */
@@ -117,6 +123,8 @@ export interface NewsArticle {
     body: string;
     summary?: string;
     verdict?: 'positive' | 'mixed' | 'negative' | null;
+    /** False when the LLM found no review or recap in it (viewing guides, cast lists); kept so it is not read again. */
+    review?: boolean;
 }
 
 export interface Review {

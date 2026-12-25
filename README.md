@@ -65,7 +65,7 @@ Runs share one store, so each takes a lock. A social update that finds the store
 
 ### Episode letters
 
-Each letter opens two hours after its episode airs (`letters.opensAfterHours` in [`config/series.json`](config/series.json)). For the first two days after an episode (`letters.freshHours`), social updates also refresh its IMDb and Rotten Tomatoes ratings and reviews every 3 hours (`letters.ratingsEveryHours`); after that the daily run keeps them current. It collects posts from the episode's `airsAt` until the next episode's `airsAt` (two weeks after the finale): posts the LLM ties to the episode, plus untagged posts about the series made in that window. On the Christmas double bill, untagged posts go to episode 1 and only posts tied to episode 2 go to episode 2, so nothing is counted twice. When the window closes the letter's posts, storylines and House Cup are frozen. Ratings, reviews and news keep updating for four weeks after release. If HBO moves an air date, update `releaseDate` and `airsAt` in `config/series.json`.
+Each letter opens two hours after its episode airs (`letters.opensAfterHours` in [`config/series.json`](config/series.json)). For the first two days after an episode (`letters.freshHours`), social updates also refresh its IMDb and Rotten Tomatoes ratings and reviews and its Google News articles every 3 hours (`letters.ratingsEveryHours`; ratings every hour until IMDb publishes a score); after that the daily run keeps them current. It collects posts from the episode's `airsAt` until the next episode's `airsAt` (two weeks after the finale): posts the LLM ties to the episode, plus untagged posts about the series made in that window. On the Christmas double bill, untagged posts go to episode 1 and only posts tied to episode 2 go to episode 2, so nothing is counted twice. When the window closes the letter's posts, storylines and House Cup are frozen. Ratings, reviews and news keep updating for four weeks after release. If HBO moves an air date, update `releaseDate` and `airsAt` in `config/series.json`.
 
 Storylines cost an LLM call each, so they refresh in the daily run and every six hours from social updates, every hour during an episode window. The page checks for new data every five minutes, every two during an episode window.
 
@@ -89,7 +89,7 @@ Every scored post also goes to the named dataset `hp-episode-pulse-posts` and to
 
 ## Cost control
 
-Set **Max total charge (USD)** on each schedule. A daily run splits it evenly across six steps (trends, social, episodes, news, places, LLM); a social update splits it across two (social, LLM), or three (plus episodes) when it also refreshes ratings for a fresh episode. Each child run gets its share as `maxTotalChargeUsd`, server Actor requests are counted at their list price, and the LLM step stops once its estimated spend reaches its share.
+Set **Max total charge (USD)** on each schedule. A daily run splits it evenly across six steps (trends, social, episodes, news, places, LLM); a social update splits it across two (social, LLM), plus episodes and news when it also refreshes ratings or press articles for a fresh episode. Each child run gets its share as `maxTotalChargeUsd`, server Actor requests are counted at their list price, and the LLM step stops once its estimated spend reaches its share.
 
 ## The website
 

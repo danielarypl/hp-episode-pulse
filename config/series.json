@@ -141,6 +141,7 @@
       "\"harry potter\" hbo (series OR review)"
     ],
     "episodeQuery": "\"harry potter\" hbo \"episode {n}\" (review OR recap)",
+    "reviewQuery": "\"harry potter\" hbo (review OR reviews OR recap)",
     "locationQueries": [
       "\"harry potter\" hbo (filming OR filmed) (location OR locations)"
     ],

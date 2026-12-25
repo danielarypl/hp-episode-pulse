@@ -21,6 +21,7 @@ import {
     freshUntil,
     isoDay,
     letterOpensAt,
+    newsFitsEpisode,
     releasedEpisodes,
 } from './config.js';
 import type { FanState } from './fan.js';
@@ -28,7 +29,7 @@ import { countYoutube, emptyFan, fanView, HASHTAG_VIEWS, recordHashtags } from '
 import { SUB_RUNS } from './run.js';
 import { scorePosts, storylines, summarizeNews, summarizePlaces } from './score.js';
 import { ratingPoint, Store } from './store.js';
-import type { Location, Platform, Post, Review } from './types.js';
+import type { Episode, Location, NewsArticle, Platform, Post, Review } from './types.js';
 import { PLATFORMS } from './types.js';
 import type { UsageRecord } from './usage.js';
 import { mergeUsage, track } from './usage.js';
@@ -84,6 +85,8 @@ interface SocialState {
     feedAt?: Record<string, string>;
     /** Last IMDb and Rotten Tomatoes refresh by a social update (fresh episodes only). */
     ratingsAt?: string | null;
+    /** Last Google News refresh by a social update (fresh episodes only). */
+    newsAt?: string | null;
 }
 const now = new Date();
 const { live } = CONFIG.social;
@@ -112,15 +115,22 @@ if (mode === 'social' && !input.force) {
     }
 }
 
-// Fresh episodes (letter open, first two days): a social update also refreshes IMDb and Rotten Tomatoes every few hours.
+// Fresh episodes (letter open, first two days): a social update also refreshes ratings and press reviews every few hours.
 const freshNow = freshEpisodes(now);
-const ratingsDue =
+// While IMDb has published no score yet, look every hour, so the letter fills in soon after the first one appears.
+const unrated =
     mode === 'social' &&
-    freshNow.length > 0 &&
-    minutesSince(social.ratingsAt ?? null) >= CONFIG.letters.ratingsEveryHours * 60 - 5;
+    (await Promise.all(freshNow.map(async (e) => store.episode(e.number)))).some(
+        (rec) => rec.ratings[rec.ratings.length - 1]?.imdbRating == null,
+    );
+const everyMinutes = CONFIG.letters.ratingsEveryHours * 60;
+const freshDue = (at: string | null | undefined, every: number) =>
+    mode === 'social' && freshNow.length > 0 && minutesSince(at ?? null) >= every - 5;
+const ratingsDue = freshDue(social.ratingsAt, unrated ? 60 : everyMinutes);
+const newsDue = freshDue(social.newsAt, everyMinutes);
 function budgetSteps(): readonly Step[] {
     if (mode !== 'social') return STEPS;
-    return ratingsDue ? ['social', 'llm', 'episodes'] : ['social', 'llm'];
+    return ['social', 'llm', ...(ratingsDue ? ['episodes' as const] : []), ...(newsDue ? ['news' as const] : [])];
 }
 const budget = await Budget.create(client, Actor.getEnv().actorRunId ?? undefined, budgetSteps());
 
@@ -160,11 +170,61 @@ if (!fan.youtube.since) {
 /** Today's rating point and any new reviews, merged into an episode's stored record. */
 async function saveRatings(snap: EpisodeSnapshot) {
     const rec = await store.episode(snap.number);
-    rec.ratings = [...rec.ratings.filter((r) => r.date !== today), ratingPoint(today, snap)];
+    const point = ratingPoint(today, snap);
+    // A scraper that failed this time must not blank out a score read earlier today.
+    const before = rec.ratings.find((r) => r.date === today);
+    if (before && point.imdbRating == null)
+        Object.assign(point, { imdbRating: before.imdbRating, imdbVotes: before.imdbVotes });
+    if (before && point.tomatometer == null)
+        Object.assign(point, {
+            tomatometer: before.tomatometer,
+            criticReviews: Math.max(before.criticReviews, point.criticReviews),
+        });
+    point.popcornmeter ??= before?.popcornmeter ?? null;
+    rec.ratings = [...rec.ratings.filter((r) => r.date !== today), point];
     const byKey = new Map<string, Review>(rec.reviews.map((r) => [r.url ?? r.text, r]));
     for (const r of snap.reviews) byKey.set(r.url ?? r.text, r);
     rec.reviews = [...byKey.values()];
     await store.write(`episode-${snap.number}`, rec);
+}
+
+/** Reviews of the series since a release date; episodes that air together share one search. */
+const seriesReviews = new Map<string, Promise<NewsArticle[]>>();
+
+/**
+ * Google News for one episode: articles that name it, and reviews of the series that came out while it was the newest.
+ * Two searches, because Google returns far fewer articles when both are joined with OR.
+ */
+async function episodeArticles(e: Episode, label: string) {
+    const since = e.releaseDate;
+    if (!seriesReviews.has(since))
+        seriesReviews.set(
+            since,
+            collectNews(client, budget, [CONFIG.news.reviewQuery], since, `news-reviews-${since}-${label}`, 50),
+        );
+    const query = CONFIG.news.episodeQuery.replace('{n}', String(e.number));
+    const [named, general] = await Promise.all([
+        collectNews(client, budget, [query], since, `news-e${e.number}-${label}`, 30),
+        seriesReviews.get(since)!,
+    ]);
+    const byTitle = new Map([...named, ...general].map((a) => [a.title.toLowerCase(), a]));
+    // Copies: a double bill's episodes share articles, and each letter summarises its own.
+    return [...byTitle.values()].filter((a) => newsFitsEpisode(a, e.number)).map((a) => ({ ...a }));
+}
+
+/** Merge new articles into an episode's record, read and summarise them, and refresh its press digest. */
+async function saveNews(e: Episode, found: NewsArticle[], label: string) {
+    const rec = await store.episode(e.number);
+    const urls = new Map(rec.news.map((a) => [a.url, a]));
+    const titles = new Set(rec.news.map((a) => a.title.toLowerCase()));
+    for (const a of found) if (!urls.has(a.url) && !titles.has(a.title.toLowerCase())) urls.set(a.url, a);
+    rec.news = [...urls.values()].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+    await readArticles(client, budget, rec.news, `read-e${e.number}-${label}`);
+    rec.newsDigest =
+        (await summarizeNews(budget, rec.news, `episode ${e.number} of the HBO Harry Potter series`)) ?? rec.newsDigest;
+    rec.news = rec.news.map((a) => ({ ...a, body: a.summary ? '' : a.body }));
+    rec.newsUpdated = today;
+    await store.write(`episode-${e.number}`, rec);
 }
 
 /** Drop posts seen before, score the new ones, fold them into the daily history and the rolling week. */
@@ -223,9 +283,11 @@ if (mode === 'social') {
     for (const f of [...runNow, ...(commentsNow ? ['facebookComments'] : [])]) feedAt[f] = now.toISOString();
     log.info(`Feeds this update: ${runNow.join(', ')}${commentsNow ? ', facebook comments' : ''}`);
     if (ratingsDue) log.info(`Ratings refresh for episode ${freshNow.map((e) => e.number).join(', ')}`);
-    const [posts, ratings] = await Promise.all([
+    if (newsDue) log.info(`Press refresh for episode ${freshNow.map((e) => e.number).join(', ')}`);
+    const [posts, ratings, press] = await Promise.all([
         collectSocial(client, budget, { ...w, monitor: true }, runNow, commentsNow ? await officialPosts() : []),
         ratingsDue ? collectEpisodes(client, budget, freshNow) : Promise.resolve(null),
+        newsDue ? Promise.all(freshNow.map(async (e) => episodeArticles(e, w.label))) : Promise.resolve(null),
     ]);
     social = { ...social, feedAt };
     if (aborting) process.exit(0);
@@ -235,6 +297,11 @@ if (mode === 'social') {
         if (ratings.seasonAudience.length)
             await store.write('season-audience-reviews', ratings.seasonAudience.slice(0, 50));
         social = { ...social, ratingsAt: now.toISOString() };
+    }
+    if (press) {
+        for (const [idx, e] of freshNow.entries()) await saveNews(e, press[idx], w.label);
+        // Nothing found means Google News failed: try again on the next update.
+        if (press.some((found) => found.length)) social = { ...social, newsAt: now.toISOString() };
     }
     social = { ...social, lastRun: now.toISOString(), cursor: w.until };
 }
@@ -290,16 +357,7 @@ if (mode === 'daily') {
               })()
             : Promise.resolve<PlaceSnapshot[] | null>(null),
         collectNews(client, budget, CONFIG.news.queries, addDays(today, -2), `news-series-${day}`, 20),
-        ...watchEpisodes.map(async (e) =>
-            collectNews(
-                client,
-                budget,
-                [CONFIG.news.episodeQuery.replace('{n}', String(e.number))],
-                e.releaseDate,
-                `news-e${e.number}-${day}`,
-                30,
-            ),
-        ),
+        ...watchEpisodes.map(async (e) => episodeArticles(e, day)),
     ]);
     if (aborting) process.exit(0);
     if (trendsRes.pulse.length) trends = trendsRes;
@@ -328,17 +386,7 @@ if (mode === 'daily') {
     for (const [idx, e] of watchEpisodes.entries()) {
         const snap = epRes.episodes.find((s) => s.number === e.number);
         if (snap) await saveRatings(snap);
-        const rec = await store.episode(e.number);
-        const urls = new Map(rec.news.map((a) => [a.url, a]));
-        for (const a of episodeNews[idx] ?? []) if (!urls.has(a.url)) urls.set(a.url, a);
-        rec.news = [...urls.values()].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
-        await readArticles(client, budget, rec.news, `read-e${e.number}-${day}`);
-        rec.newsDigest =
-            (await summarizeNews(budget, rec.news, `episode ${e.number} of the HBO Harry Potter series`)) ??
-            rec.newsDigest;
-        rec.news = rec.news.map((a) => ({ ...a, body: a.summary ? '' : a.body }));
-        rec.newsUpdated = today;
-        await store.write(`episode-${e.number}`, rec);
+        await saveNews(e, episodeNews[idx] ?? [], day);
     }
     if (epRes.seasonAudience.length) await store.write('season-audience-reviews', epRes.seasonAudience.slice(0, 50));
 }
@@ -382,6 +430,7 @@ for (const e of CONFIG.episodes) {
     const isOut = released.includes(e);
     const opens = letterOpensAt(e);
     const rec = isOut ? await store.episode(e.number) : null;
+    const press = (rec?.news ?? []).filter((a) => a.review !== false);
     const win = episodeWindow(e.number);
     // Once the next episode airs, this letter's social side is final: keep what it showed at that moment.
     const prevSocial = previous?.episodes?.find((x) => x.number === e.number)?.social;
@@ -433,9 +482,9 @@ for (const e of CONFIG.episodes) {
         ratings: rec?.ratings ?? [],
         reviews: (rec?.reviews ?? []).slice(0, 40),
         news: {
-            count: rec?.news.length ?? 0,
+            count: press.length,
             digest: rec?.newsDigest ?? null,
-            articles: (rec?.news ?? []).map(({ body, ...a }) => a),
+            articles: press.map(({ body, review, ...a }) => a),
         },
         social: epSocial,
     });

@@ -195,6 +195,25 @@ describe('episode times', async () => {
     });
 });
 
+describe('press articles', async () => {
+    const { episodesInTitle, newsFitsEpisode } = await import('../src/config.js');
+    it('reads episode numbers from headlines', () => {
+        expect(episodesInTitle('Harry Potter Review: Episodes 1 & 2 Recap')).toEqual([1, 2]);
+        expect(episodesInTitle('‘Harry Potter’ Ep 1-2 review: Hogwarts looks magical')).toEqual([1, 2]);
+        expect(episodesInTitle('A deep dive into the Philosopher’s Stone Episode One')).toEqual([1]);
+        expect(episodesInTitle('Two perfect episodes of the new Harry Potter')).toEqual([]);
+    });
+    it('gives a review that names no episode to the episodes that aired last', () => {
+        const at = (title: string, publishedAt: string) =>
+            [1, 2, 3].filter((n) => newsFitsEpisode({ title, publishedAt }, n));
+        expect(at('Harry Potter review – full of magical thrills', '2026-12-25T07:59:00Z')).toEqual([1, 2]);
+        expect(at('How to watch the new series', '2026-12-24T20:00:00Z')).toEqual([]);
+        expect(at('Harry Potter episode 2 recap', '2026-12-25T09:00:00Z')).toEqual([2]);
+        expect(at('Harry Potter review', '2027-01-04T00:30:00Z')).toEqual([3]);
+        expect(at('Harry Potter episode 1 recap', '2027-01-06T00:00:00Z')).toEqual([1]);
+    });
+});
+
 describe('filming places', async () => {
     const { matchPlaces, placeIdOf, reviewBaseline } = await import('../src/collectors/places.js');
     const { CONFIG } = await import('../src/config.js');
