@@ -2000,13 +2000,13 @@ async function main() {
 }
 // Start once the whole script has run: with the data already in the page, main() would otherwise
 // reach code further down before it is defined.
-const boot = () => main().catch(e => { $("#verdict-sub").textContent = "The data owl is late: " + e.message; console.error(e); }).then(poll);
+const boot = () => main().catch(e => { $("#verdict-sub").textContent = "The data owl is late: " + e.message; console.error(e); }).then(() => poll(2e3));
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else setTimeout(boot);
 
 // New posts arrive every hour (every 15 minutes after an episode airs), so the page checks for fresh data itself.
 // The map and the search charts change once a day and are left alone.
-function poll() {
-  const wait = DATA?.live ? 2 * 60e3 : 5 * 60e3;
+// The first check comes right after loading: the CDN may have served a page with hours-old data inside.
+function poll(wait = DATA?.live ? 2 * 60e3 : 5 * 60e3) {
   setTimeout(async () => {
     try {
       if (document.visibilityState === "visible") {
