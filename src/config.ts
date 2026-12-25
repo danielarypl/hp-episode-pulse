@@ -60,6 +60,23 @@ export function episodeFor(p: { episode?: number | null; createdAt: string; rele
     return CONFIG.episodes.find((e) => inside(e.number))?.number ?? null;
 }
 
+/** IMDb's title for an episode, or undefined while it is still a placeholder such as "Episode #1.3" or "Episode 3". */
+export function officialTitle(title: string) {
+    const t = title.trim();
+    return t && !/^episode\s*#?\d+(\.\d+)?$/i.test(t) ? t : undefined;
+}
+
+/**
+ * Whether a review of the whole season, dated by day, belongs in an episode's letter: written from the day it aired
+ * until the day the next one aired. Rotten Tomatoes takes audience reviews for seasons only, never for one episode.
+ */
+export function seasonReviewFits(date: string | null, n: number) {
+    if (!date) return false;
+    const w = episodeWindow(n);
+    const day = date.slice(0, 10);
+    return day >= isoDay(new Date(w.start)) && day < isoDay(new Date(w.end));
+}
+
 const NUMBER_WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
 
 /** Episode numbers a headline names: "Episode 3", "Episodes 1 & 2", "Ep 1-2", "Episode One". Empty when it names none. */

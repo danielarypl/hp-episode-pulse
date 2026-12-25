@@ -170,6 +170,7 @@ if (!fan.youtube.since) {
 /** Today's rating point and any new reviews, merged into an episode's stored record. */
 async function saveRatings(snap: EpisodeSnapshot) {
     const rec = await store.episode(snap.number);
+    if (snap.title) rec.title = snap.title;
     const point = ratingPoint(today, snap);
     // A scraper that failed this time must not blank out a score read earlier today.
     const before = rec.ratings.find((r) => r.date === today);
@@ -469,6 +470,7 @@ for (const e of CONFIG.episodes) {
     }
     episodes.push({
         number: e.number,
+        title: rec?.title ?? null,
         releaseDate: e.releaseDate,
         airsAt: e.airsAt,
         released: isOut,
@@ -480,7 +482,7 @@ for (const e of CONFIG.episodes) {
         // Posts, storylines and the House Cup stop here; ratings, reviews and news keep updating for four weeks.
         collectedUntil: new Date(win.end).toISOString(),
         ratings: rec?.ratings ?? [],
-        reviews: (rec?.reviews ?? []).slice(0, 40),
+        reviews: (rec?.reviews ?? []).slice(0, 80),
         news: {
             count: press.length,
             digest: rec?.newsDigest ?? null,

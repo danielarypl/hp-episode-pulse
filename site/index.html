@@ -1506,7 +1506,7 @@ function renderLetters(episodes) {
       ? (e.opensAt ? `opens at ${new Date(e.opensAt).toLocaleTimeString([], {hour: "numeric", minute: "2-digit"})}` : `opens ${dfmt(e.opensOn)}`)
       : `airs ${dfmt(e.releaseDate)}`;
     const imdb = e.ratings.at?.(-1)?.imdbRating, rt = e.ratings.at?.(-1)?.tomatometer;
-    return `<article class="letter${e.open ? " open" : ""}" style="--r:${r}deg" aria-label="Episode ${e.number}" ${e.open ? `tabindex="0" role="button" data-ep="${e.number}"` : ""}>
+    return `<article class="letter${e.open ? " open" : ""}" style="--r:${r}deg" aria-label="Episode ${e.number}${e.title ? `: ${esc(e.title)}` : ""}" ${e.open ? `tabindex="0" role="button" data-ep="${e.number}"` : ""}>
       <div class="seal">${ROMAN[e.number - 1]}</div><div class="meta"><b>Episode ${ROMAN[e.number - 1]}</b><span>${when}</span></div>
       <div class="inside"><small>Episode ${ROMAN[e.number - 1]} · IMDb</small><div class="score num">${imdb ? imdb.toFixed(1) + " ★" : "Opened"}</div>${rt != null ? `<span class="sub2">Rotten Tomatoes ${rt}%</span>` : ""}<span class="read">Read the letter →</span></div>
     </article>`;
@@ -1528,10 +1528,15 @@ function openEpisode(n) {
   const e = DATA.episodes.find(x => x.number === n);
   const last = e.ratings[e.ratings.length - 1] ?? {};
   const s = e.social;
-  const reviews = e.reviews.filter(r => r.text).slice(0, 12);
+  // Viewers first, IMDb and Rotten Tomatoes in turn; critics fill the remaining places.
+  const by = src => e.reviews.filter(r => r.text && r.source === src);
+  const onImdb = by("imdb"), audience = by("rt-audience");
+  const viewers = Array.from({length: Math.max(onImdb.length, audience.length)}, (_, i) => [onImdb[i], audience[i]]).flat().filter(Boolean);
+  const critics = by("rt-critic");
+  const reviews = [...viewers.slice(0, Math.max(8, 12 - critics.length)), ...critics].slice(0, 12);
   $("#ep-body").innerHTML = `
-    <h2 id="ep-title">Episode ${ROMAN[n - 1]}</h2>
-    <p class="sub">Aired ${dfmt(e.releaseDate)} · read on ${dfmt(new Date().toISOString().slice(0, 10))}${e.collectedUntil ? (Date.parse(e.collectedUntil) <= Date.now()
+    <h2 id="ep-title">${e.title ? esc(e.title) : `Episode ${ROMAN[n - 1]}`}</h2>
+    <p class="sub">${e.title ? `Episode ${ROMAN[n - 1]} · aired` : "Aired"} ${dfmt(e.releaseDate)} · read on ${dfmt(new Date().toISOString().slice(0, 10))}${e.collectedUntil ? (Date.parse(e.collectedUntil) <= Date.now()
       ? ` · posts sealed on ${dfmt(e.collectedUntil.slice(0, 10))}, when the next episode aired`
       : ` · posts still coming in until ${dfmt(e.collectedUntil.slice(0, 10))}`) : ""}</p>
     ${e.freshUntil && Date.now() < Date.parse(e.freshUntil) ? `<p class="fresh-note">Still filling in · updates every ${e.ratingsEveryHours ?? 3} hours</p>` : ""}
@@ -1547,7 +1552,7 @@ function openEpisode(n) {
     ${e.news.digest ? `<p class="digest">${esc(e.news.digest)}</p>` : ""}
     ${e.news.articles.length ? `<ul class="articles">${e.news.articles.slice(0, 8).map(articleHtml).join("")}</ul>${e.news.articles.length > 8 ? `<details class="more-articles"><summary>Show ${e.news.articles.length - 8} more</summary><ul class="articles">${e.news.articles.slice(8).map(articleHtml).join("")}</ul></details>` : ""}` : `<p class="muted">No review articles found yet.</p>`}
     <h3>What viewers wrote</h3>
-    ${reviews.length ? `<div class="reviews">${reviews.map(r => `<div class="review">“${esc(r.text.slice(0, 380))}${r.text.length > 380 ? "…" : ""}”<small>${r.source === "imdb" ? "IMDb" : r.source === "rt-critic" ? "Rotten Tomatoes critic" : "Rotten Tomatoes audience"} · ${esc(r.author)}${r.rating != null && r.source === "imdb" ? ` · ${r.rating}/10` : ""}${r.url ? ` · <a href="${safeUrl(r.url)}" target="_blank" rel="noopener">source</a>` : ""}</small></div>`).join("")}</div>` : `<p class="muted">No reviews posted yet.</p>`}
+    ${reviews.length ? `<div class="reviews">${reviews.map(r => `<div class="review">“${esc(r.text.slice(0, 380))}${r.text.length > 380 ? "…" : ""}”<small>${r.source === "imdb" ? "IMDb" : r.source === "rt-critic" ? "Rotten Tomatoes critic" : "Rotten Tomatoes audience"} · ${esc(r.author)}${r.rating != null && r.source !== "rt-critic" ? ` · ${r.rating}/${r.source === "imdb" ? 10 : 5}` : ""}${r.url ? ` · <a href="${safeUrl(r.url)}" target="_blank" rel="noopener">source</a>` : ""}</small></div>`).join("")}</div>` : `<p class="muted">No reviews posted yet.</p>`}
     <h3>The House Cup for this episode</h3>
     <div class="cup-grid"><div class="hourglasses" id="ep-hourglasses"></div><div><ol class="talk" id="ep-talk"></ol></div></div>
     ${s.storylines.length ? `<h3>What people discussed</h3>${storylinesHtml(s.storylines)}` : ""}

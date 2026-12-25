@@ -195,6 +195,22 @@ describe('episode times', async () => {
     });
 });
 
+describe('episode details', async () => {
+    const { officialTitle, seasonReviewFits } = await import('../src/config.js');
+    it('uses the official title and skips IMDb placeholders', () => {
+        expect(officialTitle('The Boy Who Lived')).toBe('The Boy Who Lived');
+        expect(officialTitle('Episode #1.3')).toBeUndefined();
+        expect(officialTitle('Episode 3')).toBeUndefined();
+        expect(officialTitle('')).toBeUndefined();
+    });
+    it('puts a season review in the letters of the episodes out that week', () => {
+        const at = (date: string) => [1, 2, 3, 4].filter((n) => seasonReviewFits(date, n));
+        expect(at('2026-12-24')).toEqual([]);
+        expect(at('2026-12-25')).toEqual([1, 2]);
+        expect(at('2027-01-04')).toEqual([3]);
+    });
+});
+
 describe('press articles', async () => {
     const { episodesInTitle, newsFitsEpisode } = await import('../src/config.js');
     it('reads episode numbers from headlines', () => {

@@ -1,7 +1,7 @@
 import type { ExtendedApifyClient } from 'apify-orchestrator';
 
 import type { Budget } from '../budget.js';
-import { CONFIG } from '../config.js';
+import { CONFIG, officialTitle, seasonReviewFits } from '../config.js';
 import { get, num, runActor, str } from '../run.js';
 import type { Episode, NewsArticle, Review } from '../types.js';
 
@@ -9,6 +9,7 @@ type Item = Record<string, unknown>;
 
 export interface EpisodeSnapshot {
     number: number;
+    title?: string;
     imdb: { rating: number | null; votes: number };
     rt: { tomatometer: number | null; criticReviews: number; popcornmeter: number | null; audienceRatings: number };
     reviews: Review[];
@@ -68,10 +69,8 @@ export async function collectEpisodes(
         else rtByEpisode.set(n, p);
     }
 
-    const episodes = released.map((e, idx): EpisodeSnapshot => {
-        const im = imdbEpisodes.find((x) => str(x.id) === e.imdbId);
-        const rt = rtByEpisode.get(e.number);
-        const critics = ((rt?.critic_reviews as Item[]) ?? []).map((r): Review => ({
+    const criticReviews = (page: Item | undefined) =>
+        ((page?.critic_reviews as Item[]) ?? []).map((r): Review => ({
             source: 'rt-critic',
             author: [str(get(r, 'critic.name')), str(get(r, 'publication.name'))].filter(Boolean).join(', '),
             text: str(r.quote),
@@ -79,6 +78,20 @@ export async function collectEpisodes(
             date: str(r.date) || null,
             url: str(r.review_link) || undefined,
         }));
+    const seasonAudience = ((season?.audience_reviews as Item[]) ?? [])
+        .map((r): Review => ({
+            source: 'rt-audience',
+            author: str(get(r, 'reviewer.name') ?? get(r, 'user.name') ?? r.name),
+            text: str(r.text ?? r.quote ?? r.review),
+            rating: nullable(r.rating ?? r.score),
+            date: str(r.date ?? r.creation_date) || null,
+        }))
+        .filter((r) => r.text);
+    const seasonReviews = [...criticReviews(season), ...seasonAudience].filter((r) => r.text);
+
+    const episodes = released.map((e, idx): EpisodeSnapshot => {
+        const im = imdbEpisodes.find((x) => str(x.id) === e.imdbId);
+        const rt = rtByEpisode.get(e.number);
         const imdbReviews = (imdbReviewSets[idx] ?? []).map((r): Review => ({
             source: 'imdb',
             author: str(r.author),
@@ -89,6 +102,7 @@ export async function collectEpisodes(
         }));
         return {
             number: e.number,
+            title: officialTitle(str(im?.title)),
             imdb: { rating: nullable(im?.aggregateRating), votes: num(im?.voteCount) },
             rt: {
                 tomatometer: nullable(rt?.tomatometer),
@@ -96,18 +110,15 @@ export async function collectEpisodes(
                 popcornmeter: nullable(rt?.popcornmeter),
                 audienceRatings: num(get(rt, 'scores.audience.all.rating_count')),
             },
-            reviews: [...critics, ...imdbReviews],
+            reviews: [
+                ...criticReviews(rt),
+                ...imdbReviews,
+                ...seasonReviews.filter((r) => seasonReviewFits(r.date, e.number)),
+            ],
         };
     });
 
-    const seasonAudience = ((season?.audience_reviews as Item[]) ?? []).map((r): Review => ({
-        source: 'rt-audience',
-        author: str(get(r, 'user.name') ?? r.name),
-        text: str(r.quote ?? r.review ?? r.text),
-        rating: nullable(r.rating ?? r.score),
-        date: str(r.date ?? r.creation_date) || null,
-    }));
-    return { episodes, seasonAudience: seasonAudience.filter((r) => r.text) };
+    return { episodes, seasonAudience };
 }
 
 /**

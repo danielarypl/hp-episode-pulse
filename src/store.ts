@@ -16,6 +16,8 @@ export interface RatingPoint {
 
 export interface EpisodeRecord {
     number: number;
+    /** Official title, from IMDb; missing while IMDb still has a placeholder such as "Episode #1.3". */
+    title?: string;
     ratings: RatingPoint[];
     reviews: Review[];
     news: NewsArticle[];
