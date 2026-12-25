@@ -44,20 +44,20 @@ export function episodeWindow(n: number) {
 }
 
 /**
- * The letter a post belongs to, or null. A post the LLM tied to an episode counts for it if it was posted inside
- * that episode's window. An untagged post about the series counts for the episode whose window it falls in;
- * on a double bill, for the first episode of the night, so no post is counted twice.
+ * The letters a post belongs to. A post the LLM tied to one episode counts for it if it was posted inside that
+ * episode's window. Any other post about the series counts for the episode whose window it falls in; on a double
+ * bill, for both, because most viewers write about the two together.
  */
-export function episodeFor(p: { episode?: number | null; createdAt: string; relevant?: boolean | null }) {
+export function episodesFor(p: { episode?: number | null; createdAt: string; relevant?: boolean | null }) {
     const t = Date.parse(p.createdAt);
-    if (!Number.isFinite(t)) return null;
+    if (!Number.isFinite(t)) return [];
     const inside = (n: number) => {
         const w = episodeWindow(n);
         return t >= w.start && t < w.end;
     };
-    if (p.episode) return inside(p.episode) ? p.episode : null;
-    if (!p.relevant) return null;
-    return CONFIG.episodes.find((e) => inside(e.number))?.number ?? null;
+    if (p.episode) return inside(p.episode) ? [p.episode] : [];
+    if (!p.relevant) return [];
+    return CONFIG.episodes.filter((e) => inside(e.number)).map((e) => e.number);
 }
 
 /** IMDb's title for an episode, or undefined while it is still a placeholder such as "Episode #1.3" or "Episode 3". */

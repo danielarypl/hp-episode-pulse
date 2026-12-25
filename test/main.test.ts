@@ -45,12 +45,12 @@ describe('foldPosts', () => {
     it('splits character attitudes by episode window', () => {
         const history = foldPosts({}, [
             post({ episode: 2, characters: [{ name: 'Severus Snape', attitude: 'like' }] }),
-            // Untagged, in the double bill's window: counts for episode 1 only.
+            // Untagged, in the double bill's window: counts for both episodes.
             post({ characters: [{ name: 'Severus Snape', attitude: 'dislike' }] }),
         ]);
         const d = history['2026-12-26'];
         expect(d.characters['Severus Snape']).toEqual({ like: 1, dislike: 1, neutral: 0 });
-        expect(d.episodes['2'].characters['Severus Snape']).toEqual({ like: 1, dislike: 0, neutral: 0 });
+        expect(d.episodes['2'].characters['Severus Snape']).toEqual({ like: 1, dislike: 1, neutral: 0 });
         expect(d.episodes['1'].characters['Severus Snape']).toEqual({ like: 0, dislike: 1, neutral: 0 });
     });
 

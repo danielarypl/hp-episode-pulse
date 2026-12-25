@@ -1543,6 +1543,7 @@ function openEpisode(n) {
   const e = DATA.episodes.find(x => x.number === n);
   const last = e.ratings[e.ratings.length - 1] ?? {};
   const rt = rtScore(last);
+  const twins = DATA.episodes.filter(x => x.airsAt && x.airsAt === e.airsAt).map(x => x.number);
   // Chart one thing only: the episode's own score, or the season's while the episode has never had one.
   const rtSeason = !e.ratings.some(r => r.tomatometer != null) && e.ratings.some(r => r.seasonTomatometer != null);
   const s = e.social;
@@ -1574,7 +1575,7 @@ function openEpisode(n) {
     <h3>The House Cup for this episode</h3>
     <div class="cup-grid"><div class="hourglasses" id="ep-hourglasses"></div><div><ol class="talk" id="ep-talk"></ol></div></div>
     ${s.storylines.length ? `<h3>What people discussed</h3>${storylinesHtml(s.storylines)}` : ""}
-    <h3>Posts about this episode</h3>
+    <h3>Posts about this episode</h3>${twins.length > 1 ? `<p class="muted">Episodes ${twins.join(" and ")} aired together, so posts about both count in both letters.</p>` : ""}
     <div id="ep-wallbox"></div>`;
   renderCupInto($("#ep-hourglasses"), $("#ep-talk"), s.houseCup, "ep");
   loadEpisodeWall(e).then(w => { if ($("#ep-wallbox")) mountWall($("#ep-wallbox"), w); });

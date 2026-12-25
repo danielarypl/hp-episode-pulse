@@ -1,5 +1,5 @@
 import { isOfficialAccount } from './aggregate.js';
-import { episodeFor } from './config.js';
+import { episodesFor } from './config.js';
 import type { Post } from './types.js';
 
 /**
@@ -39,8 +39,7 @@ export function countYoutube(state: FanState, posts: Post[]): FanState {
         const reaction = isReaction(p.text.split('\n')[0]);
         const day = p.createdAt.slice(0, 10);
         days[day] = bump(days[day], reaction);
-        const ep = episodeFor(p);
-        if (ep) episodes[String(ep)] = bump(episodes[String(ep)], reaction);
+        for (const ep of episodesFor(p)) episodes[String(ep)] = bump(episodes[String(ep)], reaction);
     }
     return { ...state, youtube: { ...state.youtube, days, episodes } };
 }

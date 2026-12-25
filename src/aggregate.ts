@@ -1,4 +1,4 @@
-import { CONFIG, episodeFor } from './config.js';
+import { CONFIG, episodesFor } from './config.js';
 import type { Platform, Post, Topic } from './types.js';
 import { PLATFORMS, TOPICS } from './types.js';
 
@@ -77,8 +77,7 @@ export function foldPosts(history: Record<string, DayStats>, posts: Post[]) {
         t.n++;
         t.sentimentSum += s;
         for (const c of p.characters ?? []) ensure(d.characters, c.name, emptyTally)[c.attitude]++;
-        const epNo = episodeFor(p);
-        if (epNo) {
+        for (const epNo of episodesFor(p)) {
             const e = ensure(d.episodes, String(epNo), () => ({
                 posts: 0,
                 sentimentSum: 0,
@@ -170,7 +169,8 @@ export function sentimentSeries(history: Record<string, DayStats>, from: string)
 
 /** Per topic, this week's warm, mixed and cold counts and the most-engaged posts, for the topic explorer. */
 export function topicDetails(posts: Post[]) {
-    const out: Record<string, { warm: number; mixed: number; cold: number; examples: ReturnType<typeof wallPost>[] }> = {};
+    const out: Record<string, { warm: number; mixed: number; cold: number; examples: ReturnType<typeof wallPost>[] }> =
+        {};
     const scored = posts.filter((p) => p.relevant !== false && p.sentiment != null && p.topic);
     for (const t of TOPICS) {
         const ps = scored.filter((p) => p.topic === t);
@@ -196,7 +196,9 @@ export function topicDetails(posts: Post[]) {
 /** Studio and network accounts. "hbo*" matches every name that starts with "hbo" (HBO Max Latam, HBO Max UK...). */
 export function isOfficialAccount(name: string) {
     const n = name.toLowerCase().replace(/[^a-z0-9]/g, '');
-    return CONFIG.social.voices.officialAccounts.some((a) => (a.endsWith('*') ? n.startsWith(a.slice(0, -1)) : n === a));
+    return CONFIG.social.voices.officialAccounts.some((a) =>
+        a.endsWith('*') ? n.startsWith(a.slice(0, -1)) : n === a,
+    );
 }
 
 export function voices(posts: Post[], limit = 12) {

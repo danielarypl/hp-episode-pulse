@@ -15,7 +15,7 @@ import { collectTrends, isPersonalQuery } from './collectors/trends.js';
 import {
     addDays,
     CONFIG,
-    episodeFor,
+    episodesFor,
     episodeWindow,
     freshEpisodes,
     freshUntil,
@@ -451,8 +451,16 @@ for (const e of CONFIG.episodes) {
     if (frozen) {
         epSocial = prevSocial!;
     } else {
-        const epPosts = isOut ? recent.filter((p) => episodeFor(p) === e.number) : [];
-        const tallies = mergeTallies(dayKeys.map((d) => history[d].episodes[String(e.number)]?.characters ?? {}));
+        const epPosts = isOut ? recent.filter((p) => episodesFor(p).includes(e.number)) : [];
+        // Counted from the posts themselves (kept 35 days, longer than any window), so a change in how posts are
+        // assigned to episodes also applies to the ones already collected.
+        const tallies = mergeTallies(
+            Object.values(foldPosts({}, epPosts)).map((d) => d.episodes[String(e.number)]?.characters ?? {}),
+        );
+        if (isOut) {
+            const videos = countYoutube(emptyFan(), epPosts).youtube.episodes[String(e.number)];
+            if (videos) fan.youtube.episodes[String(e.number)] = videos;
+        }
         const scored = epPosts.filter((p) => p.relevant);
         // The full wall is a record of its own, so the page data stays small: 8 letters × 280 posts would triple it.
         let wallUrl: string | undefined;
@@ -574,6 +582,7 @@ const dashboard = {
     usage,
     sources: [...new Set(SUB_RUNS.map((r) => r.actor))],
 };
+await store.write('fan', fan); // again: the letters above recount their episodes' videos
 if (refreshStorylines) await store.write('dashboard-storylines', dashboard.social.storylines);
 await store.write('social-state', social);
 await store.write('dashboard', dashboard);
