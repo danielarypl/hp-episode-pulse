@@ -24,12 +24,20 @@ export async function chatJson<T>(
         log.warning('LLM step reached its budget share; skipping call');
         return null;
     }
+    // Cutting a post to length can split an emoji in half; the API may refuse the whole request over it.
+    const clean = messages.map((m) => ({ ...m, content: wellFormed(m.content) }));
     for (let attempt = 0; attempt <= retries; attempt++) {
         try {
             const res = await fetch(ENDPOINT, {
                 method: 'POST',
                 headers: { 'content-type': 'application/json', Authorization: `Bearer ${process.env.APIFY_TOKEN}` },
-                body: JSON.stringify({ model, messages, response_format: { type: 'json_object' }, temperature: 0 }),
+                body: JSON.stringify({
+                    model,
+                    messages: clean,
+                    response_format: { type: 'json_object' },
+                    // At 0 a retry would only repeat the same broken answer.
+                    temperature: attempt === 0 ? 0 : 0.4,
+                }),
             });
             if (!res.ok) throw new Error(`OpenRouter ${res.status}: ${(await res.text()).slice(0, 300)}`);
             const json = (await res.json()) as {
@@ -42,8 +50,8 @@ export async function chatJson<T>(
             track('apify/openrouter', 1, cost);
             const content = json.choices[0]?.message?.content ?? '';
             const parsed = parseJson<T>(content);
-            if (!parsed) log.warning(`LLM answer was not valid JSON: ${content.slice(0, 200)}`);
-            return parsed;
+            if (parsed) return parsed;
+            throw new Error(`answer was not valid JSON: ${content.slice(0, 200)}`);
         } catch (err) {
             log.warning(`LLM call failed (attempt ${attempt + 1}): ${(err as Error).message}`);
             await new Promise<void>((resolve) => {
@@ -52,6 +60,11 @@ export async function chatJson<T>(
         }
     }
     return null;
+}
+
+/** Replaces halves of split emoji (lone surrogates), which are not valid text. */
+export function wellFormed(text: string) {
+    return text.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '');
 }
 
 /** Models sometimes wrap JSON in a code fence; take the outermost object. */

@@ -148,7 +148,7 @@ export async function summarizeNews(budget: Budget, articles: NewsArticle[], sub
     return digest?.digest ? wholeSentences(digest.digest, 900) : null;
 }
 
-/** What people are talking about: up to 4 storylines, each citing the posts it rests on. */
+/** What people are talking about: up to 4 storylines, each citing the posts it rests on. Null when the LLM gave none. */
 export async function storylines(budget: Budget, posts: Post[], scope: string) {
     const pool = posts
         .filter((p) => p.relevant && p.text.length > 30)
@@ -187,7 +187,7 @@ export async function storylines(budget: Budget, posts: Post[], scope: string) {
         }))
         .filter((s) => s.title && s.posts.length > 0);
     log.info(`Storylines ${scope}: ${out.length} from ${pool.length} posts`);
-    return out;
+    return out.length ? out : null;
 }
 
 /** What fans say about each place, from its newest Google Maps reviews that mention Harry Potter. */

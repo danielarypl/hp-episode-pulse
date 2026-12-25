@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { foldPosts, houseCup, sentimentSeries, walls } from '../src/aggregate.js';
-import { parseJson } from '../src/llm.js';
+import { parseJson, wellFormed } from '../src/llm.js';
 import type { Location, Post } from '../src/types.js';
 
 const post = (over: Partial<Post>): Post => ({
@@ -108,6 +108,13 @@ describe('walls', () => {
         expect(w.x).toHaveLength(1);
         expect(w.x![0].likes).toBe(10);
         expect(w.reddit).toHaveLength(0);
+    });
+});
+
+describe('wellFormed', () => {
+    it('drops half of a split emoji and keeps whole ones', () => {
+        expect(wellFormed('wand 🪄 ok')).toBe('wand 🪄 ok');
+        expect(wellFormed('wand 🪄'.slice(0, 6))).toBe('wand ');
     });
 });
 

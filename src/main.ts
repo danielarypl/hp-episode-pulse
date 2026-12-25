@@ -414,8 +414,14 @@ const allTallies = mergeTallies(dayKeys.map((d) => history[d].characters));
 const weekTallies = mergeTallies(dayKeys.filter((d) => d >= weekFrom).map((d) => history[d].characters));
 
 // Storylines cost an LLM call each, so they refresh daily and every few hours from social updates.
+const savedStorylines = await store.read<NonNullable<Awaited<ReturnType<typeof storylines>>>>(
+    'dashboard-storylines',
+    [],
+);
 const refreshStorylines =
-    mode === 'daily' || (mode === 'social' && minutesSince(social.storylinesAt) >= (liveEpisode ? 60 : 360));
+    mode === 'daily' ||
+    (mode === 'social' &&
+        (savedStorylines.length === 0 || minutesSince(social.storylinesAt) >= (liveEpisode ? 60 : 360)));
 if (refreshStorylines) social = { ...social, storylinesAt: now.toISOString() };
 interface EpisodeSocial {
     posts: number;
@@ -469,7 +475,7 @@ for (const e of CONFIG.episodes) {
             wallUrl,
             storylines:
                 refreshStorylines && isOut && now.getTime() < win.end
-                    ? await storylines(budget, epPosts, `episode ${e.number}`)
+                    ? ((await storylines(budget, epPosts, `episode ${e.number}`)) ?? prevSocial?.storylines ?? [])
                     : (prevSocial?.storylines ?? []),
         };
     }
@@ -520,9 +526,10 @@ function seasonPhase(out: number) {
     return out < CONFIG.episodes.length ? 'season' : 'after';
 }
 
-const storyList = refreshStorylines
-    ? await storylines(budget, weekPosts, 'in the last 7 days')
-    : await store.read('dashboard-storylines', []);
+const newStorylines = refreshStorylines ? await storylines(budget, weekPosts, 'in the last 7 days') : null;
+// A failed call keeps the storylines we have, and the next update tries again.
+if (refreshStorylines && !newStorylines) social = { ...social, storylinesAt: null };
+const storyList = newStorylines ?? savedStorylines;
 const details = topicDetails(weekPosts);
 
 // This orchestrator's own compute, read near the end of the Run (the last seconds are not counted).
