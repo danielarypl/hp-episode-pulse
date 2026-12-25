@@ -211,6 +211,15 @@ describe('episode details', async () => {
     });
 });
 
+describe('wholeSentences', async () => {
+    const { wholeSentences } = await import('../src/score.js');
+    it('cuts at the end of a sentence', () => {
+        expect(wholeSentences('One two. Three four.', 50)).toBe('One two. Three four.');
+        expect(wholeSentences('One two. Three four.', 14)).toBe('One two.');
+        expect(wholeSentences('One two three', 9)).toBe('One two…');
+    });
+});
+
 describe('press articles', async () => {
     const { episodesInTitle, newsFitsEpisode } = await import('../src/config.js');
     it('reads episode numbers from headlines', () => {

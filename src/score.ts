@@ -94,6 +94,15 @@ export async function scorePosts(budget: Budget, posts: Post[], maxPerPlatform =
     return posts;
 }
 
+/** Cut a text to `max` characters at the end of a sentence, so it never stops halfway through one. */
+export function wholeSentences(text: string, max: number) {
+    const t = text.trim();
+    if (t.length <= max) return t;
+    const cut = t.slice(0, max);
+    const end = Math.max(...['. ', '! ', '? '].map((stop) => cut.lastIndexOf(stop)));
+    return end > 0 ? cut.slice(0, end + 1) : `${cut.slice(0, cut.lastIndexOf(' '))}…`;
+}
+
 /** One-paragraph summary and verdict per review article, then a digest of all of them. */
 export async function summarizeNews(budget: Budget, articles: NewsArticle[], subject: string) {
     for (let start = 0; start < articles.length; start += 6) {
@@ -132,11 +141,11 @@ export async function summarizeNews(budget: Budget, articles: NewsArticle[], sub
     const digest = await chatJson<{ digest: string }>(budget, [
         {
             role: 'system',
-            content: `Write a 3-sentence digest of how the press received ${subject}, based on these article summaries. Name what critics agree on and where they split. Return JSON {"digest":string}.`,
+            content: `Write a 3-sentence digest (at most 90 words) of how the press received ${subject}, based on these article summaries. Name what critics agree on and where they split. Return JSON {"digest":string}.`,
         },
         { role: 'user', content: withSummary.map((a) => `- ${a.publisher}: ${a.summary} (${a.verdict})`).join('\n') },
     ]);
-    return digest?.digest?.slice(0, 700) ?? null;
+    return digest?.digest ? wholeSentences(digest.digest, 900) : null;
 }
 
 /** What people are talking about: up to 4 storylines, each citing the posts it rests on. */
