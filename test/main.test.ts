@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { foldPosts, houseCup, sentimentSeries, walls } from '../src/aggregate.js';
+import { foldPosts, houseCup, keepRecent, sentimentSeries, walls } from '../src/aggregate.js';
 import { parseJson, wellFormed } from '../src/llm.js';
 import type { Location, Post } from '../src/types.js';
 
@@ -66,6 +66,24 @@ describe('foldPosts', () => {
         const d = history['2027-01-05'];
         expect(d.episodes['1']).toBeUndefined();
         expect(d.episodes['3'].characters['Draco Malfoy']).toEqual({ like: 1, dislike: 0, neutral: 0 });
+    });
+});
+
+describe('keepRecent', () => {
+    it('keeps every post of an open episode window and only the biggest older ones', () => {
+        const now = new Date('2027-01-03T12:00:00Z'); // the premiere's window is still open, 9 days in
+        const kept = keepRecent(
+            [
+                post({ id: 'premiere', createdAt: '2026-12-25T09:00:00.000Z', engagement: 0 }),
+                post({ id: 'premiere', createdAt: '2026-12-25T09:00:00.000Z', engagement: 0 }),
+                post({ id: 'old-small', createdAt: '2026-12-10T09:00:00.000Z', engagement: 1 }),
+                post({ id: 'old-big', createdAt: '2026-12-10T09:00:00.000Z', engagement: 9 }),
+                post({ id: 'too-old', createdAt: '2026-11-01T09:00:00.000Z', engagement: 99 }),
+            ],
+            now,
+            1,
+        );
+        expect(kept.map((p) => p.id)).toEqual(['old-big', 'premiere']);
     });
 });
 

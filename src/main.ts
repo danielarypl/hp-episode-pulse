@@ -1,7 +1,16 @@
 import { Actor, log } from 'apify';
 import { Orchestrator } from 'apify-orchestrator';
 
-import { foldPosts, houseCup, mergeTallies, sentimentSeries, topicDetails, voices, walls } from './aggregate.js';
+import {
+    foldPosts,
+    houseCup,
+    keepRecent,
+    mergeTallies,
+    sentimentSeries,
+    topicDetails,
+    voices,
+    walls,
+} from './aggregate.js';
 import type { Step } from './budget.js';
 import { Budget, STEPS } from './budget.js';
 import { discoverLocations } from './collectors/discover.js';
@@ -87,6 +96,8 @@ interface SocialState {
     ratingsAt?: string | null;
     /** Last Google News refresh by a social update (fresh episodes only). */
     newsAt?: string | null;
+    /** When posts dropped by the old size limit were read back from the archive (done once). */
+    recoveredAt?: string | null;
 }
 const now = new Date();
 const { live } = CONFIG.social;
@@ -156,7 +167,17 @@ const released = releasedEpisodes(now);
 const history = await store.history();
 // Posts stored before the keyword check existed (or before it was tightened) are dropped here too, and so are
 // Reddit posts without a subreddit: they come from an earlier source that searched all of Reddit.
-let recent = (await store.recentPosts()).filter((p) => mentionsSeries(p) && (p.platform !== 'reddit' || !!p.community));
+const onTopic = (p: Post) => mentionsSeries(p) && (p.platform !== 'reddit' || !!p.community);
+let recent = (await store.recentPosts()).filter(onTopic);
+if (!social.recoveredAt) {
+    const archived = (await store.archivedPosts(25_000)).filter(
+        (p) => p.relevant !== false && p.createdAt && onTopic(p),
+    );
+    const before = recent.length;
+    recent = keepRecent([...recent, ...archived], now);
+    social = { ...social, recoveredAt: now.toISOString() };
+    log.info(`Recovered posts from the archive: ${before} kept before, ${recent.length} now`);
+}
 let placesLog = await store.places();
 let trends = await store.read<Awaited<ReturnType<typeof collectTrends>> | null>('trends', null);
 let seriesNews = await store.read<Awaited<ReturnType<typeof collectNews>>>('series-news', []);
@@ -245,11 +266,7 @@ async function takePosts(posts: Post[]) {
     await Actor.pushData(scored);
     for (const p of scored) seen.add(`${p.platform}:${p.id}`);
     await store.write('seen-posts', [...seen].slice(-60000));
-    const keepFrom = addDays(today, -35);
-    recent = [...recent, ...scored.filter((p) => p.relevant !== false)]
-        .filter((p) => p.createdAt.slice(0, 10) >= keepFrom)
-        .sort((a, b) => b.engagement - a.engagement)
-        .slice(0, 6000);
+    recent = keepRecent([...recent, ...scored.filter((p) => p.relevant !== false)], now);
     return scored;
 }
 

@@ -1,4 +1,4 @@
-import { CONFIG, episodesFor } from './config.js';
+import { CONFIG, episodesFor, episodeWindow } from './config.js';
 import type { Platform, Post, Topic } from './types.js';
 import { PLATFORMS, TOPICS } from './types.js';
 
@@ -51,6 +51,25 @@ function ensure<V>(obj: Record<string, V>, key: string, make: () => V): V {
 
 export function dayKey(p: Post) {
     return p.createdAt ? p.createdAt.slice(0, 10) : '';
+}
+
+const daysBack = (now: Date, n: number) => new Date(now.getTime() - n * 864e5).toISOString();
+
+/**
+ * Which posts stay in the store. All of the last 8 days and of an episode window that is still open, because the week's
+ * numbers and the letters are counted from them; from before that, the most-engaged `olderMax` of the last 35 days.
+ */
+export function keepRecent(posts: Post[], now: Date, olderMax = 6000) {
+    const open = CONFIG.episodes
+        .map((e) => episodeWindow(e.number))
+        .filter((w) => w.start <= now.getTime() && now.getTime() < w.end)
+        .map((w) => new Date(w.start).toISOString());
+    const allFrom = [daysBack(now, 8), ...open].sort()[0];
+    const byKey = new Map<string, Post>();
+    for (const p of posts) if (!byKey.has(`${p.platform}:${p.id}`)) byKey.set(`${p.platform}:${p.id}`, p);
+    const sorted = [...byKey.values()].sort((a, b) => b.engagement - a.engagement);
+    const older = sorted.filter((p) => p.createdAt < allFrom && p.createdAt >= daysBack(now, 35)).slice(0, olderMax);
+    return [...sorted.filter((p) => p.createdAt >= allFrom), ...older].sort((a, b) => b.engagement - a.engagement);
 }
 
 /** Fold posts into per-day stats (posts are counted on their own createdAt day). */

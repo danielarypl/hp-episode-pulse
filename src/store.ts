@@ -73,8 +73,20 @@ export class Store {
             newsUpdated: null,
         });
 
-    /** Recent relevant posts kept whole for walls and per-episode views (bounded so the record stays small). */
+    /** Recent relevant posts kept whole for walls and per-episode views (what is kept: `keepRecent`). */
     recentPosts = async () => this.read<Post[]>('recent-posts', []);
+
+    /** The newest posts in the archive dataset, newest first. */
+    async archivedPosts(max: number) {
+        const out: Post[] = [];
+        while (out.length < max) {
+            const limit = Math.min(5000, max - out.length);
+            const { items } = await this.posts.getData({ desc: true, offset: out.length, limit });
+            out.push(...(items as unknown as Post[]));
+            if (items.length < limit) break;
+        }
+        return out;
+    }
 
     async addPosts(newPosts: Post[]) {
         if (newPosts.length) await this.posts.pushData(newPosts);
